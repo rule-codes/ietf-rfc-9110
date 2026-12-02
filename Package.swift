@@ -139,7 +139,7 @@ let package = Package(
             name: "RFC 9110 Content Type",
             dependencies: [
                 .target(name: "RFC 9110"),
-                .product(name: "RFC 2045", package: "ietf-rfc-2045", condition: .when(traits: ["RFC2045"])),
+                .product(name: "RFC 2045", package: "ietf-rfc-2045"),
             ]
         ),
         .testTarget(
@@ -147,7 +147,7 @@ let package = Package(
             dependencies: [
                 .target(name: "RFC 9110 Content Type"),
                 .target(name: "RFC 9110"),
-                .product(name: "RFC 2045", package: "ietf-rfc-2045", condition: .when(traits: ["RFC2045"])),
+                .product(name: "RFC 2045", package: "ietf-rfc-2045"),
             ]
         ),
     ],
