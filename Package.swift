@@ -12,15 +12,23 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
+        .library(name: "RFC 9110 Content Type", targets: ["RFC 9110 Content Type"]),
         .library(
             name: "RFC 9110",
             targets: ["RFC 9110"]
-        )
+        ),
+        .library(name: "IETF RFC 6585", targets: ["IETF RFC 6585"]),
     ],
     traits: [
-        .trait(name: "Coder", description: "Wire coders for RFC 9110 types")
+        .trait(name: "Coder", description: "Wire coders for RFC 9110 types"),
+        .trait(name: "RFC2045", description: "Conversions between RFC 9110 media types and RFC 2045 content types"),
     ],
     dependencies: [
+        .package(
+            url: "https://github.com/rule-codes/ietf-rfc-2045",
+            branch: "main",
+            traits: [.trait(name: "Coder", condition: .when(traits: ["RFC2045"]))]
+        ),
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
@@ -110,6 +118,36 @@ let package = Package(
                 .product(name: "Parser", package: "parser"),
                 .product(name: "RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "Serializer", package: "serializer"),
+            ]
+        ),
+        .target(
+            name: "IETF RFC 6585",
+            dependencies: [
+                .product(name: "IETF RFC", package: "ietf-rfc"),
+                .target(name: "RFC 9110"),
+                .product(name: "Byte", package: "byte"),
+            ]
+        ),
+        .testTarget(
+            name: "IETF RFC 6585 Tests",
+            dependencies: [
+                .target(name: "IETF RFC 6585"),
+                .product(name: "Byte", package: "byte"),
+            ]
+        ),
+        .target(
+            name: "RFC 9110 Content Type",
+            dependencies: [
+                .target(name: "RFC 9110"),
+                .product(name: "RFC 2045", package: "ietf-rfc-2045", condition: .when(traits: ["RFC2045"])),
+            ]
+        ),
+        .testTarget(
+            name: "RFC 9110 Content Type Tests",
+            dependencies: [
+                .target(name: "RFC 9110 Content Type"),
+                .target(name: "RFC 9110"),
+                .product(name: "RFC 2045", package: "ietf-rfc-2045", condition: .when(traits: ["RFC2045"])),
             ]
         ),
     ],
