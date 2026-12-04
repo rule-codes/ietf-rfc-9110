@@ -8,7 +8,7 @@
     import Testing
 
     @Suite
-    struct `HTTP.Coder Round Trip Tests` {
+    struct `Coder Tests` {
 
         @Test
         func `A media type with parameters round-trips`() throws {

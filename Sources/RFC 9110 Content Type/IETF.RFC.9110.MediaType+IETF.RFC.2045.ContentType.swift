@@ -10,7 +10,7 @@
                 contentType.subtype,
                 parameters: Dictionary(
                     uniqueKeysWithValues: contentType.parameters.map { name, value in
-                        (name.rawValue, value)
+                        (name.description, value)
                     }
                 )
             )

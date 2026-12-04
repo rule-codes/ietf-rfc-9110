@@ -10,21 +10,21 @@
         func `Parse If-Modified-Since as an HTTP-date`() async throws {
             let precondition = HTTP.Precondition.parseIfModifiedSince("Sun, 06 Nov 1994 08:49:37 GMT")
 
-            #expect(precondition == .ifModifiedSince(HTTP.Date(secondsSinceEpoch: 784_111_777)))
+            #expect(precondition == .ifModifiedSince(IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 784_111_777)))
         }
 
         @Test
         func `Parse If-Unmodified-Since as an HTTP-date`() async throws {
             let precondition = HTTP.Precondition.parseIfUnmodifiedSince("Sun, 06 Nov 1994 08:49:37 GMT")
 
-            #expect(precondition == .ifUnmodifiedSince(HTTP.Date(secondsSinceEpoch: 784_111_777)))
+            #expect(precondition == .ifUnmodifiedSince(IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 784_111_777)))
         }
 
         @Test
         func `Parse If-Range as an HTTP-date`() async throws {
             let precondition = HTTP.Precondition.parseIfRange("Sun, 06 Nov 1994 08:49:37 GMT")
 
-            #expect(precondition == .ifRange(.lastModified(HTTP.Date(secondsSinceEpoch: 784_111_777))))
+            #expect(precondition == .ifRange(.lastModified(IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 784_111_777))))
         }
 
         @Test
@@ -36,7 +36,7 @@
 
         @Test
         func `Serialize a date precondition as an IMF-fixdate`() async throws {
-            let precondition = HTTP.Precondition.ifModifiedSince(HTTP.Date(secondsSinceEpoch: 784_111_777))
+            let precondition = HTTP.Precondition.ifModifiedSince(IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 784_111_777))
 
             #expect(precondition.headerValue == "Sun, 06 Nov 1994 08:49:37 GMT")
             #expect(precondition.description == "If-Modified-Since: Sun, 06 Nov 1994 08:49:37 GMT")
@@ -44,7 +44,7 @@
 
         @Test
         func `Round trip a date precondition`() async throws {
-            let original = HTTP.Precondition.ifUnmodifiedSince(HTTP.Date(secondsSinceEpoch: 784_111_777))
+            let original = HTTP.Precondition.ifUnmodifiedSince(IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 784_111_777))
 
             #expect(HTTP.Precondition.parseIfUnmodifiedSince(original.headerValue) == original)
         }

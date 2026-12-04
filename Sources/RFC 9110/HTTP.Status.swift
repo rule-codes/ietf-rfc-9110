@@ -4,8 +4,8 @@ extension IETF.RFC.`9110` {
 
         public let code: Int
 
-        public init(_ code: Int) {
-            self.code = code
+        public init(_ code: some BinaryInteger) {
+            self.code = Int(code)
         }
     }
 }

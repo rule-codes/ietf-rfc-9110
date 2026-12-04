@@ -13,10 +13,6 @@
         }
 
         public static var coder: Coder<ArraySlice<Byte>, [Byte]> { .init() }
-
-        public enum Error: Swift::Error, Equatable {
-            case expectedOpaqueTag(IETF.RFC.`9110`.QuotedString.Error)
-        }
     }
 
     extension IETF.RFC.`9110`.Representation.Validator.EntityTag.Coder {

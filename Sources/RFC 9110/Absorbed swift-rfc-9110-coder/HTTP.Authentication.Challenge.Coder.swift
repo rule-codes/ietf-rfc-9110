@@ -13,12 +13,6 @@
         }
 
         public static var coder: Coder<ArraySlice<Byte>, [Byte]> { .init() }
-
-        public enum Error: Swift::Error, Equatable {
-            case expectedScheme(IETF.RFC.`9110`.Token.Error)
-            case expectedParameters
-            case invalidParameter(IETF.RFC.`9110`.Parameter.Error)
-        }
     }
 
     extension IETF.RFC.`9110`.Authentication.Challenge.Coder {
@@ -48,7 +42,7 @@
             .map(
                 to: { output in
                     IETF.RFC.`9110`.Authentication.Challenge(
-                        scheme: .init(output.first.rawValue),
+                        scheme: .init(output.first.description),
                         parameters: (output.second.first ?? []).dictionary
                     )
                 },

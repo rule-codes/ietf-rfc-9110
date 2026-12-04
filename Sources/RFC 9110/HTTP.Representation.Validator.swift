@@ -4,11 +4,12 @@ extension IETF.RFC.`9110`.Representation {
 
     public enum Validator: Sendable, Equatable {
         case entityTag(EntityTag)
-        case lastModified(LastModified)
+        case lastModified(IETF.RFC.`5322`.DateTime)
     }
 }
 
 extension IETF.RFC.`9110`.Representation.Validator {
 
-    public typealias LastModified = IETF.RFC.`9110`.Date
+    @available(*, deprecated, message: "rewrite: IETF.RFC.`5322`.DateTime")
+    public typealias LastModified = IETF.RFC.`5322`.DateTime
 }

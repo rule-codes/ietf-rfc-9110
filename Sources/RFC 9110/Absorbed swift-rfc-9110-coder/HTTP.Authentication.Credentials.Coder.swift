@@ -35,7 +35,7 @@
             }
             .map(
                 to: { output in
-                    IETF.RFC.`9110`.Authentication.Credentials(scheme: .init(output.first.rawValue), token: output.second)
+                    IETF.RFC.`9110`.Authentication.Credentials(scheme: .init(output.first.description), token: output.second)
                 },
                 from: { .init(IETF.RFC.`9110`.Token(unchecked: $0.scheme.name), $0.token) }
             )

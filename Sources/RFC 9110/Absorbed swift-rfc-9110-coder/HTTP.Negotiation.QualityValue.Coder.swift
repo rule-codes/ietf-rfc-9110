@@ -11,10 +11,6 @@
         }
 
         public static var coder: Coder<ArraySlice<Byte>, [Byte]> { .init() }
-
-        public enum Error: Swift::Error, Equatable {
-            case invalidQValue
-        }
     }
 
     extension IETF.RFC.`9110`.Negotiation.QualityValue.Coder {

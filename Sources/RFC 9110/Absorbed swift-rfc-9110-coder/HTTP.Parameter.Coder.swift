@@ -14,14 +14,6 @@
         }
 
         public static var coder: Coder<ArraySlice<Byte>, [Byte]> { .init() }
-
-        public enum Error: Swift::Error, Equatable {
-            case expectedPrefix
-            case expectedName(IETF.RFC.`9110`.Token.Error)
-            case invalidTokenValue(IETF.RFC.`9110`.Token.Error)
-            case expectedEquals
-            case invalidValue(IETF.RFC.`9110`.QuotedString.Error)
-        }
     }
 
     extension IETF.RFC.`9110`.Parameter.Coder {
@@ -70,36 +62,6 @@
         }
     }
 
-    extension IETF.RFC.`9110`.Parameter {
-        public struct Prefixed<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
-            public init() {}
-        }
-    }
-
-    extension IETF.RFC.`9110`.Parameter.Prefixed {
-        public typealias Failure = IETF.RFC.`9110`.Parameter.Error
-
-        @Coder::Builder<Input, Buffer>
-        public var body:
-            some Coding
-                & Parsing<Input, IETF.RFC.`9110`.Parameter, Failure>
-                & Serializing<IETF.RFC.`9110`.Parameter, Buffer, Failure>
-        {
-            Coder::Coder(Input.self, Buffer.self) {
-                IETF.RFC.`9110`.OWS.Coder()
-                Coder::ConsumingLiteral<Input, Buffer>([Byte](utf8: ";"))
-                IETF.RFC.`9110`.OWS.Coder(canonical: " ")
-                IETF.RFC.`9110`.Parameter.Coder()
-            }
-            .mapFailure { failure -> Failure in
-                switch failure {
-                case .right(let error): error
-                default: .expectedPrefix
-                }
-            }
-        }
-    }
-
     extension [IETF.RFC.`9110`.Parameter] {
         static func sorted(_ parameters: [String: String]) -> Self {
             parameters.sorted { $0.key < $1.key }.map {
@@ -110,7 +72,7 @@
         var dictionary: [String: String] {
             var result: [String: String] = [:]
             for parameter in self {
-                result[parameter.name.rawValue] = parameter.value
+                result[parameter.name.description] = parameter.value
             }
             return result
         }

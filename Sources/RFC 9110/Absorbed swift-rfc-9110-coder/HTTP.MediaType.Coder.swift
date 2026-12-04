@@ -13,13 +13,6 @@
         }
 
         public static var coder: Coder<ArraySlice<Byte>, [Byte]> { .init() }
-
-        public enum Error: Swift::Error, Equatable {
-            case expectedType(IETF.RFC.`9110`.Token.Error)
-            case expectedSlash
-            case expectedSubtype(IETF.RFC.`9110`.Token.Error)
-            case invalidParameter(IETF.RFC.`9110`.Parameter.Error)
-        }
     }
 
     extension IETF.RFC.`9110`.MediaType.Coder {
@@ -46,7 +39,7 @@
             }
             .map(
                 to: { output in
-                    IETF.RFC.`9110`.MediaType(output.first.first.rawValue, output.first.second.rawValue, parameters: output.second.dictionary)
+                    IETF.RFC.`9110`.MediaType(output.first.first.description, output.first.second.description, parameters: output.second.dictionary)
                 },
                 from: {
                     .init(

@@ -23,7 +23,7 @@
         {
             return IETF.RFC.`9110`.Negotiation.Weighted(IETF.RFC.`9110`.Token.Coder<Input, Buffer>())
                 .map(
-                    to: { IETF.RFC.`9110`.Negotiation.LanguagePreference(language: .init(unchecked: $0.value.rawValue), quality: $0.quality) },
+                    to: { IETF.RFC.`9110`.Negotiation.LanguagePreference(language: .init(unchecked: $0.value.description), quality: $0.quality) },
                     from: { (value: IETF.RFC.`9110`.Token(unchecked: $0.language.value), quality: $0.quality) }
                 )
         }
@@ -32,7 +32,12 @@
     extension IETF.RFC.`9110`.Negotiation.LanguagePreference {
         public static func parse(_ headerValue: String) -> [Self] {
             var input = [Byte](utf8: headerValue)[...]
-            let preferences = (try? IETF.RFC.`9110`.Field.Value.List(coder).parse(&input)) ?? []
+            let preferences: [Self]
+            do throws(IETF.RFC.`9110`.Field.Value.List<Coder<ArraySlice<Byte>, [Byte]>>.Error) {
+                preferences = try IETF.RFC.`9110`.Field.Value.List(coder).parse(&input)
+            } catch {
+                preferences = []
+            }
             return preferences.sorted { lhs, rhs in
                 if lhs.quality != rhs.quality {
                     return lhs.quality > rhs.quality

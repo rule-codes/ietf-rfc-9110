@@ -7,7 +7,7 @@
     struct `HTTP.Date.Coder Tests` {
         @Test
         func `Header value format - IMF-fixdate`() async throws {
-            let httpDate = HTTP.Date(secondsSinceEpoch: 784_111_777)
+            let httpDate = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 784_111_777)
 
             let field = HTTP.Field(dateTime: httpDate)
 
@@ -65,7 +65,7 @@
 
         @Test
         func `Round trip - format and parse`() async throws {
-            let original = HTTP.Date(secondsSinceEpoch: 784_111_777)
+            let original = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 784_111_777)
 
             let field = HTTP.Field(dateTime: original)
             let parsed = IETF.RFC.`5322`.DateTime(field)

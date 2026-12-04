@@ -5,23 +5,12 @@
     import Parser
     import Serializer
 
-    extension IETF.RFC.`9110` {
-        public enum QuotedString {}
-    }
-
     extension IETF.RFC.`9110`.QuotedString {
         public struct Coder<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
             public init() {}
         }
 
         public static var coder: Coder<ArraySlice<Byte>, [Byte]> { .init() }
-
-        public enum Error: Swift::Error, Equatable {
-            case expectedOpenQuote
-            case unexpectedEndOfInput
-            case invalidEscapeSequence
-            case invalidCharacter(Byte)
-        }
     }
 
     extension IETF.RFC.`9110`.QuotedString.Coder {

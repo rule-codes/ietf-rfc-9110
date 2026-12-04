@@ -46,12 +46,22 @@
                 Coder::ConsumingLiteral<ArraySlice<Byte>, [Byte]>([Byte](utf8: "*"))
                 IETF.RFC.`9110`.OWS.Coder()
             }
-            if (try? wildcard.parse(&input)) != nil, input.isEmpty {
-                return [wildcardTag]
+            do {
+                try wildcard.parse(&input)
+                if input.isEmpty {
+                    return [wildcardTag]
+                }
+            } catch {
             }
 
             input = [Byte](utf8: headerValue)[...]
-            let etags = (try? IETF.RFC.`9110`.Field.Value.List(IETF.RFC.`9110`.Representation.Validator.EntityTag.coder).parse(&input)) ?? []
+            let etags: [IETF.RFC.`9110`.Representation.Validator.EntityTag]
+            let list = IETF.RFC.`9110`.Field.Value.List(IETF.RFC.`9110`.Representation.Validator.EntityTag.coder)
+            do {
+                etags = try list.parse(&input)
+            } catch {
+                etags = []
+            }
             return etags.isEmpty ? nil : etags
         }
     }

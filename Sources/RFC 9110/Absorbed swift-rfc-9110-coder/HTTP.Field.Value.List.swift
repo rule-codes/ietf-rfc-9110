@@ -15,14 +15,6 @@
             Element.Output: Copyable & Escapable
         {
 
-            public typealias Input = Element.Input
-
-            public typealias Buffer = Element.Buffer
-
-            public typealias Output = [Element.Output]
-
-            public typealias Failure = Error
-
             public let element: Element
             public let rejected: (Element.Failure) -> Bool
 
@@ -30,120 +22,74 @@
                 self.element = element
                 self.rejected = rejected
             }
-
-            public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
-                IETF.RFC.`9110`.OWS.Coder<Input, Buffer>().parse(&input)
-
-                let mark = input.checkpoint
-                do throws(IETF.RFC.`9110`.Field.Value.Delimiter.Error) {
-                    try IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>().parse(&input)
-                } catch {
-                    input.seek(to: mark)
-                }
-
-                let probe = input.checkpoint
-                let hasElement = input.next() != nil
-                input.seek(to: probe)
-                if !hasElement { return [] }
-
-                do throws(Parser::Many<Input, Element>.Separated<IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>>.Error) {
-                    return try Parser::Many.Separated(
-                        element,
-                        separator: IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>(),
-                        rejected: rejected,
-                        separatorRejected: {
-                            if case .expectedComma = $0 { return true }
-                            return false
-                        }
-                    )
-                    .parse(&input)
-                } catch {
-                    throw Self.error(error)
-                }
-            }
-
-            public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
-                do throws(Parser::Many<Input, Element>.Separated<IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>>.Error) {
-                    try Parser::Many.Separated(
-                        element,
-                        separator: IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>(),
-                        rejected: rejected,
-                        separatorRejected: {
-                            if case .expectedComma = $0 { return true }
-                            return false
-                        }
-                    )
-                    .serialize(output, into: &buffer)
-                } catch {
-                    throw Self.error(error)
-                }
-            }
-
-            static func error(
-                _ failure: Parser::Many<Input, Element>.Separated<IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>>.Error
-            ) -> Failure {
-                switch failure {
-                case .element(let error): .element(error)
-                default: .delimiter
-                }
-            }
         }
     }
 
     extension IETF.RFC.`9110`.Field.Value.List {
 
-        public enum Error: Swift::Error {
-            case element(Element.Failure)
-            case delimiter
-        }
-    }
+        public typealias Input = Element.Input
 
-    extension IETF.RFC.`9110`.Field.Value.List.Error: Equatable where Element.Failure: Equatable {}
+        public typealias Buffer = Element.Buffer
 
-    extension IETF.RFC.`9110`.Field.Value {
+        public typealias Output = [Element.Output]
 
-        public enum Delimiter {}
-    }
+        public typealias Failure = IETF.RFC.`9110`.Field.Value.List<Element>.Error
 
-    extension IETF.RFC.`9110`.Field.Value.Delimiter {
+        public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
+            IETF.RFC.`9110`.OWS.Coder<Input, Buffer>().parse(&input)
 
-        public struct Coder<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
-
-            public typealias Output = Void
-
-            public typealias Failure = Error
-
-            public let canonical: [Byte]
-
-            public init(canonical: [Byte] = [Byte(bitPattern: 0x2C), Byte(bitPattern: 0x20)]) {
-                self.canonical = canonical
+            let mark = input.checkpoint
+            do throws(IETF.RFC.`9110`.Field.Value.Delimiter.Error) {
+                try IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>().parse(&input)
+            } catch {
+                input.seek(to: mark)
             }
 
-            public borrowing func parse(_ input: inout Input) throws(Failure) {
-                var commas = 0
-                while true {
-                    let mark = input.checkpoint
-                    _ = IETF.RFC.`9110`.Whitespace.skip(&input)
-                    guard let byte = input.next(), byte.bitPattern == 0x2C else {
-                        input.seek(to: mark)
-                        break
+            let probe = input.checkpoint
+            let hasElement = input.next() != nil
+            input.seek(to: probe)
+            if !hasElement { return [] }
+
+            do throws(Parser::Many<Input, Element>.Separated<IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>>.Error) {
+                return try Parser::Many.Separated(
+                    element,
+                    separator: IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>(),
+                    rejected: rejected,
+                    separatorRejected: {
+                        if case .expectedComma = $0 { return true }
+                        return false
                     }
-                    commas += 1
-                }
-                guard commas > 0 else { throw .expectedComma }
-                _ = IETF.RFC.`9110`.Whitespace.skip(&input)
-            }
-
-            public borrowing func serialize(_ output: Void, into buffer: inout Buffer) throws(Failure) {
-                buffer.append(contentsOf: canonical)
+                )
+                .parse(&input)
+            } catch {
+                throw Self.error(error)
             }
         }
-    }
 
-    extension IETF.RFC.`9110`.Field.Value.Delimiter {
+        public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
+            do throws(Parser::Many<Input, Element>.Separated<IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>>.Error) {
+                try Parser::Many.Separated(
+                    element,
+                    separator: IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>(),
+                    rejected: rejected,
+                    separatorRejected: {
+                        if case .expectedComma = $0 { return true }
+                        return false
+                    }
+                )
+                .serialize(output, into: &buffer)
+            } catch {
+                throw Self.error(error)
+            }
+        }
 
-        public enum Error: Swift::Error, Equatable {
-            case expectedComma
+        static func error(
+            _ failure: Parser::Many<Input, Element>.Separated<IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>>.Error
+        ) -> Failure {
+            switch failure {
+            case .element(let error): .element(error)
+            default: .delimiter
+            }
         }
     }
 
@@ -151,13 +97,22 @@
 
         public static func tokens(in headerValue: String) -> [String] {
             var input = [Byte](utf8: headerValue)[...]
-            let tokens = (try? List(IETF.RFC.`9110`.Token.coder, rejected: { $0 == .empty }).parse(&input)) ?? []
-            return tokens.map { $0.rawValue }
+            let list = List(IETF.RFC.`9110`.Token.coder, rejected: { $0 == .empty })
+            do throws(List<IETF.RFC.`9110`.Token.Coder<ArraySlice<Byte>, [Byte]>>.Error) {
+                return try list.parse(&input).map(\.description)
+            } catch {
+                return []
+            }
         }
 
         public static func directives(in headerValue: String) -> [(name: String, value: String?)] {
             var input = [Byte](utf8: headerValue)[...]
-            return (try? List(IETF.RFC.`9110`.Field.Value.Directive.Coder<ArraySlice<Byte>, [Byte]>()).parse(&input)) ?? []
+            let list = List(IETF.RFC.`9110`.Field.Value.Directive.Coder<ArraySlice<Byte>, [Byte]>())
+            do throws(List<IETF.RFC.`9110`.Field.Value.Directive.Coder<ArraySlice<Byte>, [Byte]>>.Error) {
+                return try list.parse(&input)
+            } catch {
+                return []
+            }
         }
     }
 #endif

@@ -4,8 +4,8 @@ extension IETF.RFC.`9110`.Negotiation {
 
         public let thousandths: Int
 
-        public init?(_ thousandths: Int) {
-            guard (0...1000).contains(thousandths) else { return nil }
+        public init?(_ thousandths: some BinaryInteger) {
+            guard let thousandths = Int(exactly: thousandths), (0...1000).contains(thousandths) else { return nil }
             self.thousandths = thousandths
         }
 

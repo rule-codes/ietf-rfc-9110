@@ -28,7 +28,7 @@
                 .map(
                     to: {
                         IETF.RFC.`9110`.Negotiation.EncodingPreference(
-                            encoding: IETF.RFC.`9110`.Representation.Encoding($0.value.rawValue),
+                            encoding: IETF.RFC.`9110`.Representation.Encoding($0.value.description),
                             quality: $0.quality
                         )
                     },
@@ -40,7 +40,12 @@
     extension IETF.RFC.`9110`.Negotiation.EncodingPreference {
         public static func parse(_ headerValue: String) -> [Self] {
             var input = [Byte](utf8: headerValue)[...]
-            let preferences = (try? IETF.RFC.`9110`.Field.Value.List(coder).parse(&input)) ?? []
+            let preferences: [Self]
+            do throws(IETF.RFC.`9110`.Field.Value.List<Coder<ArraySlice<Byte>, [Byte]>>.Error) {
+                preferences = try IETF.RFC.`9110`.Field.Value.List(coder).parse(&input)
+            } catch {
+                preferences = []
+            }
             return preferences.sorted { $0.quality > $1.quality }
         }
     }

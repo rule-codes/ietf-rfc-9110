@@ -21,12 +21,18 @@ extension IETF.RFC.`9110`.Field {
 extension IETF.RFC.`9110`.Field.Name {
 
     public func hash(into hasher: inout Hasher) {
-        hasher.combine(rawValue.lowercased())
+        hasher.combine(folded)
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.folded == rhs.folded
+    }
+}
 
-        lhs.rawValue.lowercased() == rhs.rawValue.lowercased()
+extension IETF.RFC.`9110`.Field.Name {
+
+    var folded: String {
+        rawValue.lowercased()
     }
 }
 

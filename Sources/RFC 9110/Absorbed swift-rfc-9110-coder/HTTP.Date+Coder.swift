@@ -127,15 +127,19 @@
         time: (hour: Int, minute: Int, second: Int)
     ) -> IETF.RFC.`5322`.DateTime? {
 
-        try? IETF.RFC.`5322`.DateTime(
-            year: year,
-            month: month,
-            day: day,
-            hour: time.hour,
-            minute: time.minute,
-            second: time.second,
-            timezoneOffsetSeconds: 0
-        )
+        do {
+            return try IETF.RFC.`5322`.DateTime(
+                year: year,
+                month: month,
+                day: day,
+                hour: time.hour,
+                minute: time.minute,
+                second: time.second,
+                timezoneOffsetSeconds: 0
+            )
+        } catch {
+            return nil
+        }
     }
 
     private func isHTTPDateSpace(_ character: Character) -> Bool {

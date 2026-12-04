@@ -19,6 +19,10 @@ extension IETF.RFC.`9110` {
 }
 
 extension IETF.RFC.`9110`.Token {
+
+    var utf8: String.UTF8View {
+        rawValue.utf8
+    }
 }
 
 extension IETF.RFC.`9110`.Token {
