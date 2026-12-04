@@ -2,4 +2,4 @@ version: 1
 builder:
   configs:
   - documentation_targets:
-    - RFC 9110
+    - IETF RFC 9110

@@ -1,5 +1,5 @@
 public import IETF_RFC
-public import RFC_9110
+public import IETF_RFC_9110
 
 extension IETF.RFC {
     /// RFC 6585: Additional HTTP Status Codes.
