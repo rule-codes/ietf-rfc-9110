@@ -58,7 +58,7 @@
                 to: { output in IETF.RFC.`9110`.Parameter(name: output.first, value: output.second) },
                 from: { .init($0.name, $0.value) }
             )
-            .mapFailure { (failure) -> Failure in
+            .mapFailure { failure -> Failure in
                 switch failure {
                 case .left(.left(let error)): .expectedName(error)
                 case .left(.right): .expectedEquals
@@ -91,7 +91,7 @@
                 IETF.RFC.`9110`.OWS.Coder(canonical: " ")
                 IETF.RFC.`9110`.Parameter.Coder()
             }
-            .mapFailure { (failure) -> Failure in
+            .mapFailure { failure -> Failure in
                 switch failure {
                 case .right(let error): error
                 default: .expectedPrefix

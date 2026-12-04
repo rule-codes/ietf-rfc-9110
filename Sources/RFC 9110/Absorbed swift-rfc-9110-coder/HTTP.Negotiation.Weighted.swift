@@ -116,7 +116,7 @@
                     )
                     IETF.RFC.`9110`.Negotiation.QualityValue.Coder()
                 }
-                .mapFailure { (failure) -> Failure in
+                .mapFailure { failure -> Failure in
                     switch failure {
                     case .right(let error): .quality(error)
                     default: .expectedWeight

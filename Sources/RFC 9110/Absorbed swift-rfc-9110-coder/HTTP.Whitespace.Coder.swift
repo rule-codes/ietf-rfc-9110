@@ -8,6 +8,9 @@
     extension IETF.RFC.`9110` {
 
         public enum OWS {}
+    }
+
+    extension IETF.RFC.`9110` {
 
         public enum RWS {}
     }
@@ -58,33 +61,12 @@
                 buffer.append(contentsOf: canonical)
             }
         }
+    }
+
+    extension IETF.RFC.`9110`.RWS {
 
         public enum Error: Swift::Error, Equatable {
             case expectedWhitespace
-        }
-    }
-
-    extension IETF.RFC.`9110` {
-
-        enum Whitespace {}
-    }
-
-    extension IETF.RFC.`9110`.Whitespace {
-
-        static func isWhitespace(_ byte: Byte) -> Bool {
-            byte.bitPattern == 0x20 || byte.bitPattern == 0x09
-        }
-
-        static func skip<Input: Cursor.`Protocol`<Byte, Never>>(_ input: inout Input) -> Int {
-            var count = 0
-            while true {
-                let mark = input.checkpoint
-                guard let byte = input.next(), isWhitespace(byte) else {
-                    input.seek(to: mark)
-                    return count
-                }
-                count += 1
-            }
         }
     }
 #endif

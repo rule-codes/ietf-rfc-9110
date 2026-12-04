@@ -37,7 +37,7 @@
                 to: { output in IETF.RFC.`9110`.Representation.Validator.EntityTag(value: output.second, isWeak: output.first != nil) },
                 from: { .init($0.isWeak ? Optional(()) : nil, $0.value) }
             )
-            .mapFailure { (failure) -> Failure in
+            .mapFailure { failure -> Failure in
                 switch failure {
                 case .left: .expectedOpaqueTag(.expectedOpenQuote)
                 case .right(let error): .expectedOpaqueTag(error)
