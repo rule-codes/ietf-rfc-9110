@@ -91,9 +91,9 @@ let package = Package(
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
-                .product(name: "RFC 5322", package: "ietf-rfc-5322"),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
                 .product(
                     name: "Standard Library Extensions",
                     package: "standard-library-extensions"
@@ -111,12 +111,12 @@ let package = Package(
             name: "IETF RFC 9110 Tests",
             dependencies: [
                 .target(name: "IETF RFC 9110"),
-                .product(name: "RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cursor", package: "cursor"),
                 .product(name: "Coder", package: "coder"),
                 .product(name: "Parser", package: "parser"),
-                .product(name: "RFC 5322", package: "ietf-rfc-5322"),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "Serializer", package: "serializer"),
             ]
         ),
@@ -139,7 +139,7 @@ let package = Package(
             name: "IETF RFC 9110 Content Type",
             dependencies: [
                 .target(name: "IETF RFC 9110"),
-                .product(name: "RFC 2045", package: "ietf-rfc-2045"),
+                .product(name: "IETF RFC 2045", package: "ietf-rfc-2045"),
             ]
         ),
         .testTarget(
@@ -147,7 +147,7 @@ let package = Package(
             dependencies: [
                 .target(name: "IETF RFC 9110 Content Type"),
                 .target(name: "IETF RFC 9110"),
-                .product(name: "RFC 2045", package: "ietf-rfc-2045"),
+                .product(name: "IETF RFC 2045", package: "ietf-rfc-2045"),
             ]
         ),
     ],

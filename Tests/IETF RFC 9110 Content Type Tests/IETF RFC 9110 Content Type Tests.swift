@@ -1,6 +1,6 @@
 #if RFC2045
     import IETF_RFC_9110_Content_Type
-    import RFC_2045
+    import IETF_RFC_2045
     import IETF_RFC_9110
     import Testing
 

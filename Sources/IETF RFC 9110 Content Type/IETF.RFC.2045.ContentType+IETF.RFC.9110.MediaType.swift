@@ -1,5 +1,5 @@
 #if RFC2045
-    public import RFC_2045
+    public import IETF_RFC_2045
     public import IETF_RFC_9110
 
     extension IETF.RFC.`2045`.ContentType {

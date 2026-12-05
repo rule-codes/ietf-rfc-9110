@@ -1,5 +1,5 @@
 #if Coder
-    import RFC_5322
+    import IETF_RFC_5322
     import IETF_RFC_9110
     import Testing
 

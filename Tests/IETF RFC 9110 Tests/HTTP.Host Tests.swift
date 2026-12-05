@@ -1,4 +1,4 @@
-import RFC_3986
+import IETF_RFC_3986
 import Testing
 
 @testable import IETF_RFC_9110
