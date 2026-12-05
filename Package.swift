@@ -12,12 +12,12 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "RFC 9110 Content Type", targets: ["RFC 9110 Content Type"]),
+        .library(name: "IETF RFC 9110 Content Type", targets: ["IETF RFC 9110 Content Type"]),
         .library(
-            name: "RFC 9110",
-            targets: ["RFC 9110"]
+            name: "IETF RFC 9110",
+            targets: ["IETF RFC 9110"]
         ),
-        .library(name: "IETF RFC 6585", targets: ["IETF RFC 6585"]),
+        .library(name: "IETF RFC 9110 Additional Status Codes", targets: ["IETF RFC 6585"]),
     ],
     traits: [
         .trait(name: "Coder", description: "Wire coders for RFC 9110 types"),
@@ -87,7 +87,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "RFC 9110",
+            name: "IETF RFC 9110",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "Byte", package: "byte"),
@@ -108,9 +108,9 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "RFC 9110 Tests",
+            name: "IETF RFC 9110 Tests",
             dependencies: [
-                .target(name: "RFC 9110"),
+                .target(name: "IETF RFC 9110"),
                 .product(name: "RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cursor", package: "cursor"),
@@ -124,7 +124,7 @@ let package = Package(
             name: "IETF RFC 6585",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
-                .target(name: "RFC 9110"),
+                .target(name: "IETF RFC 9110"),
                 .product(name: "Byte", package: "byte"),
             ]
         ),
@@ -136,17 +136,17 @@ let package = Package(
             ]
         ),
         .target(
-            name: "RFC 9110 Content Type",
+            name: "IETF RFC 9110 Content Type",
             dependencies: [
-                .target(name: "RFC 9110"),
+                .target(name: "IETF RFC 9110"),
                 .product(name: "RFC 2045", package: "ietf-rfc-2045"),
             ]
         ),
         .testTarget(
-            name: "RFC 9110 Content Type Tests",
+            name: "IETF RFC 9110 Content Type Tests",
             dependencies: [
-                .target(name: "RFC 9110 Content Type"),
-                .target(name: "RFC 9110"),
+                .target(name: "IETF RFC 9110 Content Type"),
+                .target(name: "IETF RFC 9110"),
                 .product(name: "RFC 2045", package: "ietf-rfc-2045"),
             ]
         ),
