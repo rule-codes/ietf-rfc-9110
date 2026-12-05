@@ -92,7 +92,7 @@ let package = Package(
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "RFC 3986", package: "ietf-rfc-3986"),
-                .product(name: "RFC 4648", package: "ietf-rfc-4648"),
+                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
                 .product(name: "RFC 5322", package: "ietf-rfc-5322"),
                 .product(
                     name: "Standard Library Extensions",

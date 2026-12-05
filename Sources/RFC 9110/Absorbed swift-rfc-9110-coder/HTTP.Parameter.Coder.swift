@@ -35,8 +35,8 @@
         {
             Coder::Coder(Input.self, Buffer.self) {
                 IETF.RFC.`9110`.Token.Coder()
-                Coder::ConsumingLiteral<Input, Buffer>([Byte](utf8: "="))
-                Parser::OneOf.Two(
+                Parser.First.Coder.Literal<Input, Buffer>([Byte](utf8: "="))
+                Parser.Choice.Two(
                     IETF.RFC.`9110`.Token.Coder().map(to: \.rawValue, from: { IETF.RFC.`9110`.Token(unchecked: $0) }),
                     IETF.RFC.`9110`.QuotedString.Coder(),
                     rejectFirst: {
@@ -87,7 +87,7 @@
         {
             Coder::Coder(Input.self, Buffer.self) {
                 IETF.RFC.`9110`.OWS.Coder()
-                Coder::ConsumingLiteral<Input, Buffer>([Byte](utf8: ";"))
+                Parser.First.Coder.Literal<Input, Buffer>([Byte](utf8: ";"))
                 IETF.RFC.`9110`.OWS.Coder(canonical: " ")
                 IETF.RFC.`9110`.Parameter.Coder()
             }

@@ -34,9 +34,9 @@
             Coder::Coder(Input.self, Buffer.self) {
                 IETF.RFC.`9110`.OWS.Coder()
                 IETF.RFC.`9110`.Token.Coder()
-                Coder::ConsumingLiteral<Input, Buffer>([Byte](utf8: "/"))
+                Parser.First.Coder.Literal<Input, Buffer>([Byte](utf8: "/"))
                 IETF.RFC.`9110`.Token.Coder()
-                Parser::Many(
+                Parser.Many(
                     IETF.RFC.`9110`.Parameter.Prefixed(),
                     rejected: {
                         if case .expectedPrefix = $0 { return true }

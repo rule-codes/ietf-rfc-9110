@@ -30,7 +30,7 @@
         {
             Coder::Coder(Input.self, Buffer.self) {
                 IETF.RFC.`9110`.OWS.Coder()
-                Parser::Optionally(Coder::ConsumingLiteral<Input, Buffer>([Byte](utf8: "W/")), rejected: { _ in true })
+                Parser.Optionally(Parser.First.Coder.Literal<Input, Buffer>([Byte](utf8: "W/")), rejected: { _ in true })
                 IETF.RFC.`9110`.QuotedString.Coder()
             }
             .map(

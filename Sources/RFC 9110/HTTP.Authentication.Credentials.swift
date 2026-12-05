@@ -1,5 +1,5 @@
 import Byte
-import RFC_4648
+import IETF_RFC_4648
 
 extension IETF.RFC.`9110`.Authentication {
 

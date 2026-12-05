@@ -33,7 +33,7 @@
             Coder::Coder(Input.self, Buffer.self) {
                 IETF.RFC.`9110`.OWS.Coder()
                 IETF.RFC.`9110`.Token.Coder()
-                Parser::Many(
+                Parser.Many(
                     0...1,
                     Coder::Coder(Input.self, Buffer.self) {
                         IETF.RFC.`9110`.RWS.Coder()

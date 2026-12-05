@@ -43,7 +43,7 @@
             var input = [Byte](utf8: headerValue)[...]
             let wildcard = Coder::Coder(ArraySlice<Byte>.self, [Byte].self) {
                 IETF.RFC.`9110`.OWS.Coder()
-                Coder::ConsumingLiteral<ArraySlice<Byte>, [Byte]>([Byte](utf8: "*"))
+                Parser.First.Coder.Literal<ArraySlice<Byte>, [Byte]>([Byte](utf8: "*"))
                 IETF.RFC.`9110`.OWS.Coder()
             }
             if (try? wildcard.parse(&input)) != nil, input.isEmpty {

@@ -47,7 +47,7 @@
                 if !hasElement { return [] }
 
                 do throws(Parser::Many<Input, Element>.Separated<IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>>.Error) {
-                    return try Parser::Many.Separated(
+                    return try Parser.Many.Separated(
                         element,
                         separator: IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>(),
                         rejected: rejected,
@@ -64,7 +64,7 @@
 
             public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
                 do throws(Parser::Many<Input, Element>.Separated<IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>>.Error) {
-                    try Parser::Many.Separated(
+                    try Parser.Many.Separated(
                         element,
                         separator: IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>(),
                         rejected: rejected,
@@ -80,7 +80,7 @@
             }
 
             static func error(
-                _ failure: Parser::Many<Input, Element>.Separated<IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>>.Error
+                _ failure: Parser.Many<Input, Element>.Separated<IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>>.Error
             ) -> Failure {
                 switch failure {
                 case .element(let error): .element(error)

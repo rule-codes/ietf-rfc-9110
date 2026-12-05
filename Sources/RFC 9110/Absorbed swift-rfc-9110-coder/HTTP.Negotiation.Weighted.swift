@@ -106,11 +106,11 @@
             {
                 Coder::Coder(Input.self, Buffer.self) {
                     IETF.RFC.`9110`.OWS.Coder()
-                    Coder::ConsumingLiteral<Input, Buffer>([Byte](utf8: ";"))
+                    Parser.First.Coder.Literal<Input, Buffer>([Byte](utf8: ";"))
                     IETF.RFC.`9110`.OWS.Coder()
-                    Parser::OneOf.Two(
-                        Coder::ConsumingLiteral<Input, Buffer>([Byte](utf8: "q=")),
-                        Coder::ConsumingLiteral<Input, Buffer>([Byte](utf8: "Q=")),
+                    Parser.Choice.Two(
+                        Parser.First.Coder.Literal<Input, Buffer>([Byte](utf8: "q=")),
+                        Parser.First.Coder.Literal<Input, Buffer>([Byte](utf8: "Q=")),
                         rejectFirst: { _ in true },
                         rejectSecond: { _ in true }
                     )
