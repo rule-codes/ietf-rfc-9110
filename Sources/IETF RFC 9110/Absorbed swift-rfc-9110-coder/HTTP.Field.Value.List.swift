@@ -2,6 +2,8 @@
     public import Byte
     public import Coder
     public import Cursor
+    import Repetition
+    import Cardinal
     import Either
     import Parser
     import Serializer
@@ -46,46 +48,31 @@
             input.seek(to: probe)
             if !hasElement { return [] }
 
-            do throws(Parser::Parser.Many<Input, Element>.Separated<IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>>.Error) {
-                return try Parser.Many.Separated(
-                    element,
-                    separator: IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>(),
-                    rejected: rejected,
-                    separatorRejected: {
-                        if case .expectedComma = $0 { return true }
-                        return false
-                    }
-                )
-                .parse(&input)
-            } catch {
-                throw Self.error(error)
-            }
+            return try items.parse(&input)
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Element.Buffer) throws(Failure) {
-            do throws(Parser::Parser.Many<Input, Element>.Separated<IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>>.Error) {
-                try Parser.Many.Separated(
-                    element,
-                    separator: IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>(),
-                    rejected: rejected,
-                    separatorRejected: {
-                        if case .expectedComma = $0 { return true }
-                        return false
-                    }
-                )
-                .serialize(output, into: &buffer)
-            } catch {
-                throw Self.error(error)
-            }
+            try items.serialize(output, into: &buffer)
         }
 
-        static func error(
-            _ failure: Parser.Many<Input, Element>.Separated<IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>>.Error
-        ) -> Failure {
-            switch failure {
-            case .element(let error): .element(error)
-            default: .delimiter
-            }
+        var items:
+            some Coding
+                & Parsing<Input, Output, Failure>
+                & Serializing<Output, Buffer, Failure>
+        {
+            let rejected = rejected
+            return Repetition(0..., operation: element.mapFailure { Failure.element($0) })
+                .coder(
+                    separatedBy: IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>()
+                        .mapFailure { _ in Failure.delimiter },
+                    rejected: { failure in
+                        switch failure {
+                        case .element(let error): rejected(error)
+                        case .delimiter: true
+                        }
+                    },
+                    failure: { _ in .delimiter }
+                )
         }
     }
 

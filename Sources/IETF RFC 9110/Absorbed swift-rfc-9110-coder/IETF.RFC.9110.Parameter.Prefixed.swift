@@ -15,15 +15,15 @@
     extension IETF.RFC.`9110`.Parameter.Prefixed {
         public typealias Failure = IETF.RFC.`9110`.Parameter.Error
 
-        @Coder::Builder<Input, Buffer>
+        @Coder::Coder.Builder<Input, Buffer>
         public var body:
             some Coding
                 & Parsing<Input, IETF.RFC.`9110`.Parameter, Failure>
                 & Serializing<IETF.RFC.`9110`.Parameter, Buffer, Failure>
         {
-            Coder::Coder(Input.self, Buffer.self) {
+            Coder::Coder.Witness(Input.self, Buffer.self) {
                 IETF.RFC.`9110`.OWS.Coder()
-                Parser.First.Coder.Literal<Input, Buffer>([Byte](utf8: ";"))
+                Coder::Coder.First.Literal<Input, Buffer>([Byte](utf8: ";"))
                 IETF.RFC.`9110`.OWS.Coder(canonical: " ")
                 IETF.RFC.`9110`.Parameter.Coder()
             }

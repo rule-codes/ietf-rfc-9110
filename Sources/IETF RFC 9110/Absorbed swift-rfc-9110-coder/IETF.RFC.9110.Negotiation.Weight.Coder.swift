@@ -18,22 +18,19 @@
 
         public typealias Failure = IETF.RFC.`9110`.Negotiation.Weight.Error
 
-        @Coder::Builder<Input, Buffer>
+        @Coder::Coder.Builder<Input, Buffer>
         public var body:
             some Coding
                 & Parsing<Input, IETF.RFC.`9110`.Negotiation.QualityValue, Failure>
                 & Serializing<IETF.RFC.`9110`.Negotiation.QualityValue, Buffer, Failure>
         {
-            Coder::Coder(Input.self, Buffer.self) {
+            Coder::Coder.Witness(Input.self, Buffer.self) {
                 IETF.RFC.`9110`.OWS.Coder()
-                Parser.First.Coder.Literal<Input, Buffer>([Byte](utf8: ";"))
+                Coder::Coder.First.Literal<Input, Buffer>([Byte](utf8: ";"))
                 IETF.RFC.`9110`.OWS.Coder()
-                Parser.Choice.Two(
-                    Parser.First.Coder.Literal<Input, Buffer>([Byte](utf8: "q=")),
-                    Parser.First.Coder.Literal<Input, Buffer>([Byte](utf8: "Q=")),
-                    rejectFirst: { _ in true },
-                    rejectSecond: { _ in true }
-                )
+                Coder::Coder.First.Where<Input, Buffer>(expected: "q") { $0.bitPattern == 0x71 || $0.bitPattern == 0x51 }
+                    .map(to: { _ in () }, from: { Byte(bitPattern: 0x71) })
+                Coder::Coder.First.Literal<Input, Buffer>([Byte](utf8: "="))
                 IETF.RFC.`9110`.Negotiation.QualityValue.Coder()
             }
             .mapFailure { failure -> Failure in

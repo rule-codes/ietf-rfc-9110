@@ -19,32 +19,16 @@
     extension IETF.RFC.`9110`.Parameter.Coder {
         public typealias Failure = IETF.RFC.`9110`.Parameter.Error
 
-        @Coder::Builder<Input, Buffer>
+        @Coder::Coder.Builder<Input, Buffer>
         public var body:
             some Coding
                 & Parsing<Input, IETF.RFC.`9110`.Parameter, Failure>
                 & Serializing<IETF.RFC.`9110`.Parameter, Buffer, Failure>
         {
-            Coder::Coder(Input.self, Buffer.self) {
+            Coder::Coder.Witness(Input.self, Buffer.self) {
                 IETF.RFC.`9110`.Token.Coder()
-                Parser.First.Coder.Literal<Input, Buffer>([Byte](utf8: "="))
-                Parser.Choice.Two(
-                    IETF.RFC.`9110`.Token.Coder().map(to: \.rawValue, from: { IETF.RFC.`9110`.Token(unchecked: $0) }),
-                    IETF.RFC.`9110`.QuotedString.Coder(),
-                    rejectFirst: {
-                        if case .empty = $0 { return true }
-                        return false
-                    },
-                    rejectSecond: {
-                        if case .expectedOpenQuote = $0 { return true }
-                        return false
-                    },
-                    serializationRejectFirst: { failure in
-                        switch failure {
-                        case .empty, .invalidCharacter: true
-                        }
-                    }
-                )
+                Coder::Coder.First.Literal<Input, Buffer>([Byte](utf8: "="))
+                IETF.RFC.`9110`.Parameter.Value()
             }
             .map(
                 to: { output in IETF.RFC.`9110`.Parameter(name: output.first, value: output.second) },
@@ -54,9 +38,7 @@
                 switch failure {
                 case .left(.left(let error)): .expectedName(error)
                 case .left(.right): .expectedEquals
-                case .right(.first(let error)): .invalidTokenValue(error)
-                case .right(.second(let error)): .invalidValue(error)
-                case .right(.rejected(_, let error)): .invalidValue(error)
+                case .right(let error): error
                 }
             }
         }

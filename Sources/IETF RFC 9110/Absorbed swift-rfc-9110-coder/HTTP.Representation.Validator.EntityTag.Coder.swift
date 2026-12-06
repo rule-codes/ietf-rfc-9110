@@ -18,15 +18,15 @@
     extension IETF.RFC.`9110`.Representation.Validator.EntityTag.Coder {
         public typealias Failure = IETF.RFC.`9110`.Representation.Validator.EntityTag.Error
 
-        @Coder::Builder<Input, Buffer>
+        @Coder::Coder.Builder<Input, Buffer>
         public var body:
             some Coding
                 & Parsing<Input, IETF.RFC.`9110`.Representation.Validator.EntityTag, Failure>
                 & Serializing<IETF.RFC.`9110`.Representation.Validator.EntityTag, Buffer, Failure>
         {
-            Coder::Coder(Input.self, Buffer.self) {
+            Coder::Coder.Witness(Input.self, Buffer.self) {
                 IETF.RFC.`9110`.OWS.Coder()
-                Parser.Optionally(Parser.First.Coder.Literal<Input, Buffer>([Byte](utf8: "W/")), rejected: { _ in true })
+                Coder::Coder.Choice.Optional(Coder::Coder.First.Literal<Input, Buffer>([Byte](utf8: "W/")), rejected: { _ in true })
                 IETF.RFC.`9110`.QuotedString.Coder()
             }
             .map(

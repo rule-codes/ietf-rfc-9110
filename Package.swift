@@ -54,6 +54,8 @@ let package = Package(
             ]
         ),
         .package(url: "https://github.com/rule-codes/cursor", branch: "main"),
+        .package(url: "https://github.com/rule-codes/repetition", branch: "main"),
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/either", branch: "main"),
         .package(url: "https://github.com/rule-codes/pair", branch: "main"),
         .package(
@@ -100,6 +102,8 @@ let package = Package(
                 ),
                 .product(name: "Coder", package: "coder"),
                 .product(name: "Cursor", package: "cursor"),
+                .product(name: "Repetition", package: "repetition"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Either", package: "either"),
                 .product(name: "Parser", package: "parser"),
                 .product(name: "Product", package: "product"),

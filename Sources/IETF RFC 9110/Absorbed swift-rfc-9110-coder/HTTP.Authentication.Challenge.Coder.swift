@@ -2,6 +2,8 @@
     public import Byte
     public import Coder
     public import Cursor
+    import Repetition
+    import Cardinal
     import Either
     import Pair
     import Parser
@@ -18,25 +20,28 @@
     extension IETF.RFC.`9110`.Authentication.Challenge.Coder {
         public typealias Failure = IETF.RFC.`9110`.Authentication.Challenge.Error
 
-        @Coder::Builder<Input, Buffer>
+        @Coder::Coder.Builder<Input, Buffer>
         public var body:
             some Coding
                 & Parsing<Input, IETF.RFC.`9110`.Authentication.Challenge, Failure>
                 & Serializing<IETF.RFC.`9110`.Authentication.Challenge, Buffer, Failure>
         {
-            Coder::Coder(Input.self, Buffer.self) {
+            Coder::Coder.Witness(Input.self, Buffer.self) {
                 IETF.RFC.`9110`.OWS.Coder()
                 IETF.RFC.`9110`.Token.Coder()
-                Parser.Many(
+                Repetition(
                     0...1,
-                    Coder::Coder(Input.self, Buffer.self) {
+                    operation: Coder::Coder.Witness(Input.self, Buffer.self) {
                         IETF.RFC.`9110`.RWS.Coder()
                         IETF.RFC.`9110`.Field.Value.List(IETF.RFC.`9110`.Parameter.Coder())
-                    },
+                    }
+                )
+                .coder(
                     rejected: {
                         if case .left = $0 { return true }
                         return false
-                    }
+                    },
+                    failure: { _ in .right(.delimiter) }
                 )
             }
             .map(
@@ -56,7 +61,7 @@
             .mapFailure { failure -> Failure in
                 switch failure {
                 case .left(let error): .expectedScheme(error)
-                case .right(.element(.right(.element(let error)))): .invalidParameter(error)
+                case .right(.right(.element(let error))): .invalidParameter(error)
                 case .right: .expectedParameters
                 }
             }

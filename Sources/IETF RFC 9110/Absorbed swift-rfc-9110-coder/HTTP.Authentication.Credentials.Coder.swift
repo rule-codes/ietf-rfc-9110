@@ -21,13 +21,13 @@
     extension IETF.RFC.`9110`.Authentication.Credentials.Coder {
         public typealias Failure = IETF.RFC.`9110`.Authentication.Credentials.Error
 
-        @Coder::Builder<Input, Buffer>
+        @Coder::Coder.Builder<Input, Buffer>
         public var body:
             some Coding
                 & Parsing<Input, IETF.RFC.`9110`.Authentication.Credentials, Failure>
                 & Serializing<IETF.RFC.`9110`.Authentication.Credentials, Buffer, Failure>
         {
-            Coder::Coder(Input.self, Buffer.self) {
+            Coder::Coder.Witness(Input.self, Buffer.self) {
                 IETF.RFC.`9110`.OWS.Coder()
                 IETF.RFC.`9110`.Token.Coder()
                 IETF.RFC.`9110`.RWS.Coder()

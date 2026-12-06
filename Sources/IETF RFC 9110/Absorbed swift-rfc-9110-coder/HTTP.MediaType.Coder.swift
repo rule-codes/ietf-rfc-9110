@@ -2,6 +2,8 @@
     public import Byte
     public import Coder
     public import Cursor
+    import Repetition
+    import Cardinal
     import Either
     import Pair
     import Parser
@@ -18,24 +20,25 @@
     extension IETF.RFC.`9110`.MediaType.Coder {
         public typealias Failure = IETF.RFC.`9110`.MediaType.Error
 
-        @Coder::Builder<Input, Buffer>
+        @Coder::Coder.Builder<Input, Buffer>
         public var body:
             some Coding
                 & Parsing<Input, IETF.RFC.`9110`.MediaType, Failure>
                 & Serializing<IETF.RFC.`9110`.MediaType, Buffer, Failure>
         {
-            Coder::Coder(Input.self, Buffer.self) {
+            Coder::Coder.Witness(Input.self, Buffer.self) {
                 IETF.RFC.`9110`.OWS.Coder()
                 IETF.RFC.`9110`.Token.Coder()
-                Parser.First.Coder.Literal<Input, Buffer>([Byte](utf8: "/"))
+                Coder::Coder.First.Literal<Input, Buffer>([Byte](utf8: "/"))
                 IETF.RFC.`9110`.Token.Coder()
-                Parser.Many(
-                    IETF.RFC.`9110`.Parameter.Prefixed(),
-                    rejected: {
-                        if case .expectedPrefix = $0 { return true }
-                        return false
-                    }
-                )
+                Repetition(0..., operation: IETF.RFC.`9110`.Parameter.Prefixed())
+                    .coder(
+                        rejected: {
+                            if case .expectedPrefix = $0 { return true }
+                            return false
+                        },
+                        failure: { _ in .expectedName(.empty) }
+                    )
             }
             .map(
                 to: { output in
@@ -53,8 +56,7 @@
                 case .left(.left(.left(let error))): .expectedType(error)
                 case .left(.left(.right)): .expectedSlash
                 case .left(.right(let error)): .expectedSubtype(error)
-                case .right(.element(let error)): .invalidParameter(error)
-                case .right: .invalidParameter(.expectedName(.empty))
+                case .right(let error): .invalidParameter(error)
                 }
             }
         }
