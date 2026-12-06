@@ -46,7 +46,7 @@
             input.seek(to: probe)
             if !hasElement { return [] }
 
-            do throws(Parser::Many<Input, Element>.Separated<IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>>.Error) {
+            do throws(Parser::Parser.Many<Input, Element>.Separated<IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>>.Error) {
                 return try Parser.Many.Separated(
                     element,
                     separator: IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>(),
@@ -63,7 +63,7 @@
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Element.Buffer) throws(Failure) {
-            do throws(Parser::Many<Input, Element>.Separated<IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>>.Error) {
+            do throws(Parser::Parser.Many<Input, Element>.Separated<IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>>.Error) {
                 try Parser.Many.Separated(
                     element,
                     separator: IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>(),
