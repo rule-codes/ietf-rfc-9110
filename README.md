@@ -1,6 +1,6 @@
 # ietf-rfc-9110
 
-Use this package when you work with HTTP meaning that does not depend on the protocol version: methods, status codes, header fields, media types, content negotiation, entity tags and conditional requests. Start from `IETF.RFC.`9110`.Message.Request` and `IETF.RFC.`9110`.Message.Response`, or from `IETF.RFC.`9110`.Negotiation` when you choose a representation from an Accept header. To reach the same types as `HTTP.*`, use swift-http. For HTTP/1.1 message framing use ietf-rfc-9112, and for caching rules use ietf-rfc-9111.
+Use this package when you work with HTTP meaning that does not depend on the protocol version: methods, status codes, header fields, media types, content negotiation, entity tags and conditional requests. Start from `IETF.RFC.`9110`.Message.Request` and `IETF.RFC.`9110`.Message.Response`, or from `IETF.RFC.`9110`.Negotiation` when you choose a representation from an Accept header. To reach the same types as `HTTP.*`, use http-router. For HTTP/1.1 message framing use ietf-rfc-9112, and for caching rules use ietf-rfc-9111.
 
 ## Laws
 
