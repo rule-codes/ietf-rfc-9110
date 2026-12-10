@@ -1,3 +1,4 @@
+import Checkpoint
 import IETF_RFC_9110
 import Testing
 
@@ -12,5 +13,16 @@ struct `HTTP.Message.Response Tests` {
 
         #expect(response.status == .ok)
         #expect(response.content == "hello")
+    }
+
+    @Test
+    func `A response seeks back to its checkpoint`() {
+        var response = HTTP.Message.Response<String>(status: .ok, content: "hello")
+        let checkpoint = response.checkpoint
+        response.status = .notFound
+        response.content = nil
+        response.seek(to: checkpoint)
+
+        #expect(response == HTTP.Message.Response<String>(status: .ok, content: "hello"))
     }
 }

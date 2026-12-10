@@ -1,3 +1,4 @@
+import Checkpoint
 import IETF_RFC_3986
 import IETF_RFC_9110
 import Testing
@@ -16,5 +17,16 @@ struct `HTTP.Message.Request Tests` {
         #expect(request.method == .get)
         #expect(request.target == .resource(uri))
         #expect(request.content == "hello")
+    }
+
+    @Test
+    func `A request seeks back to its checkpoint`() {
+        var request = HTTP.Message.Request<String>(method: .post, target: .asterisk, content: "hello")
+        let checkpoint = request.checkpoint
+        request.method = .get
+        request.content = nil
+        request.seek(to: checkpoint)
+
+        #expect(request == HTTP.Message.Request<String>(method: .post, target: .asterisk, content: "hello"))
     }
 }
