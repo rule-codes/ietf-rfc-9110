@@ -24,7 +24,7 @@
             Coder::Coder.Witness(Input.self, Buffer.self) {
                 IETF.RFC.`9110`.OWS.Coder()
                 Coder::Coder.First.Literal<Input, Buffer>([Byte](utf8: ";"))
-                IETF.RFC.`9110`.OWS.Coder(canonical: " ")
+                IETF.RFC.`9110`.OWS.Coder(canonical: [Byte](utf8: " "))
                 IETF.RFC.`9110`.Parameter.Coder()
             }
             .mapFailure { failure -> Failure in
