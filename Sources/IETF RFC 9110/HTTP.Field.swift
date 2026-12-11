@@ -22,6 +22,13 @@ extension IETF.RFC.`9110` {
     }
 }
 
+extension IETF.RFC.`9110`.Field {
+
+    public init(contentType: IETF.RFC.`9110`.MediaType) throws(Error) {
+        self.init(name: .contentType, value: try Value(contentType.value))
+    }
+}
+
 extension IETF.RFC.`9110`.Field: CustomStringConvertible {
 
     public var description: String {

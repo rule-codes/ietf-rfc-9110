@@ -58,4 +58,11 @@ struct `HTTP.Field Tests` {
         #expect(value.text == "a\r\nb")
         #expect(value.utf8.count == 4)
     }
+
+    @Test
+    func `A content type field is written from a media type`() throws {
+        let field = try HTTP.Field(contentType: HTTP.MediaType.json.utf8)
+        #expect(field.name == .contentType)
+        #expect(field.value.text == "application/json; charset=utf-8")
+    }
 }

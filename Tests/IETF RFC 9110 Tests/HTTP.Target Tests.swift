@@ -64,4 +64,19 @@ struct `HTTP.Target Tests` {
         #expect(HTTP.Target(unchecked: "/apps?q=%zz").path?.segments == ["apps"])
         #expect(HTTP.Target.asterisk.path == nil)
     }
+
+    @Test
+    func `a checked target reads origin-form, absolute-form and an asterisk`() throws {
+        #expect(try HTTP.Target("/apps?price=free") == HTTP.Target(unchecked: "/apps?price=free"))
+        #expect(try HTTP.Target("/") == .origin(path: try IETF.RFC.`3986`.URI.Path("/"), query: nil))
+        #expect(try HTTP.Target("https://example.com/a?b") == .resource(try IETF.RFC.`3986`.URI("https://example.com/a?b")))
+        #expect(try HTTP.Target("*") == .asterisk)
+    }
+
+    @Test
+    func `a checked target refuses what no form of a request target holds`() {
+        #expect(throws: HTTP.Target.Error.empty) { try HTTP.Target("") }
+        #expect(throws: HTTP.Target.Error.relative("apps")) { try HTTP.Target("apps") }
+        #expect(throws: (any Swift.Error).self) { try HTTP.Target("/apps?q=%zz") }
+    }
 }
