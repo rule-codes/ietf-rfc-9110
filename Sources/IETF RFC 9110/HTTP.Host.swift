@@ -3,8 +3,7 @@ public import IETF_RFC_3986
 
 extension IETF.RFC.`9110` {
 
-    /// A `Host` field value from RFC 9110 section 7.2: `uri-host [ ":" port ]`, the RFC 3986 authority of the target URI without user information.
-    public struct Host: Sendable, Equatable, Hashable {
+    @frozen public struct Host: Sendable, Equatable, Hashable {
 
         public let host: IETF.RFC.`3986`.URI.Host
 
@@ -19,10 +18,6 @@ extension IETF.RFC.`9110` {
 
 extension IETF.RFC.`9110`.Host {
 
-    /// The host and port a `Host` field value names, such as `example.com`, `example.com:8080` or `[::1]:8080`.
-    ///
-    /// The value is refused when it is empty, carries user information (`user@example.com`), or carries a path, query or fragment (`example.com/a`).
-    /// A `:` with no digits after it, which RFC 3986 section 6.2.3 makes the same as no port, gives no port.
     public init(_ value: some StringProtocol) throws(Error) {
         let value = String(value)
         guard !value.isEmpty else { throw .empty }
@@ -74,7 +69,6 @@ extension IETF.RFC.`9110`.Host {
 
 extension IETF.RFC.`9110`.Host {
 
-    /// The RFC 3986 authority this value names, with no user information.
     public var authority: IETF.RFC.`3986`.URI.Authority {
         IETF.RFC.`3986`.URI.Authority(host: host, port: port)
     }

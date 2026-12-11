@@ -1,6 +1,6 @@
 extension IETF.RFC.`9110`.Negotiation {
 
-    public struct EncodingPreference: Sendable, Equatable {
+    @frozen public struct EncodingPreference: Sendable, Equatable {
 
         public let encoding: IETF.RFC.`9110`.Representation.Encoding
 

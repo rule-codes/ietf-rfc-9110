@@ -9,7 +9,7 @@
     import Serializer
 
     extension IETF.RFC.`9110`.Parameter {
-        public struct Coder<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
+        @frozen public struct Coder<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
             public init() {}
         }
 

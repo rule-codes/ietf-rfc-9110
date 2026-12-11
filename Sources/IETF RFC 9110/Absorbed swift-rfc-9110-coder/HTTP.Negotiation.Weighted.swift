@@ -5,7 +5,7 @@
 
     extension IETF.RFC.`9110`.Negotiation {
 
-        public struct Weighted<Value: Coding>: Coding
+        @frozen public struct Weighted<Value: Coding>: Coding
         where
             Value.Input: Cursor.`Protocol`<Byte, Never> & Copyable & Escapable,
             Value.Buffer: RangeReplaceableCollection<Byte>,

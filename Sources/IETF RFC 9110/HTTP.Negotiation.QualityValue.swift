@@ -1,6 +1,6 @@
 extension IETF.RFC.`9110`.Negotiation {
 
-    public struct QualityValue: Sendable, Equatable, Hashable, Comparable {
+    @frozen public struct QualityValue: Sendable, Equatable, Hashable, Comparable {
 
         public let thousandths: Int
 

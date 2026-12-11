@@ -3,7 +3,7 @@ import IETF_RFC_4648
 
 extension IETF.RFC.`9110`.Authentication {
 
-    public struct Credentials: Sendable, Equatable {
+    @frozen public struct Credentials: Sendable, Equatable {
 
         public let scheme: Scheme
 

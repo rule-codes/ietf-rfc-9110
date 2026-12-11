@@ -1,6 +1,6 @@
 extension IETF.RFC.`9110`.Representation {
 
-    public struct Encoding: Sendable, Equatable, Hashable {
+    @frozen public struct Encoding: Sendable, Equatable, Hashable {
 
         public let value: String
 

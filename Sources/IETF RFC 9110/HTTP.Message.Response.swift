@@ -1,5 +1,5 @@
 extension IETF.RFC.`9110`.Message {
-    public struct Response<Content> {
+    @frozen public struct Response<Content> {
         public var status: IETF.RFC.`9110`.Status
         public var reason: IETF.RFC.`9110`.Status.Reason?
         public var headers: IETF.RFC.`9110`.Message.Headers

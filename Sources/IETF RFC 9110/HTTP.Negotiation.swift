@@ -1,6 +1,6 @@
 extension IETF.RFC.`9110` {
 
-    public enum Negotiation {}
+    @frozen public enum Negotiation {}
 }
 
 extension IETF.RFC.`9110`.Negotiation {

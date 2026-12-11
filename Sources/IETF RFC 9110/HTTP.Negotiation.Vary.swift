@@ -1,6 +1,6 @@
 extension IETF.RFC.`9110`.Negotiation {
 
-    public struct Vary: Sendable, Equatable, Hashable {
+    @frozen public struct Vary: Sendable, Equatable, Hashable {
 
         public let fieldNames: [String]
 

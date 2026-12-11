@@ -3,7 +3,7 @@
 
     extension IETF.RFC.`9110`.QuotedString {
 
-        public enum Error: Swift::Error, Equatable {
+        @frozen public enum Error: Swift::Error, Equatable {
             case expectedOpenQuote
             case unexpectedEndOfInput
             case invalidEscapeSequence

@@ -248,8 +248,6 @@ extension `HTTP.Negotiation Tests` {
             HTTP.Negotiation.LanguagePreference(language: .init(unchecked: range), quality: HTTP.Negotiation.QualityValue(thousandths) ?? .default)
         }
 
-        // The laws of rule-codes/ietf-rfc-9110#15.
-
         @Test
         func `A regional range falls back to its language`() {
             #expect(HTTP.Negotiation.LanguagePreference.lookup(of: ["en", "nl"], accepting: [preference("nl-BE")]) == "nl")
@@ -279,8 +277,6 @@ extension `HTTP.Negotiation Tests` {
             #expect(HTTP.Negotiation.LanguagePreference.best(of: ["en", "nl"], accepting: [preference("nl-BE")]) == nil)
             #expect(HTTP.Negotiation.LanguagePreference.best(of: ["en", "nl"], accepting: [preference("nl-BE"), preference("en", 500)]) == "en")
         }
-
-        // The rest of the rule.
 
         @Test
         func `A lower fallback quality loses to a higher named quality`() {

@@ -4,7 +4,7 @@
     public import Cursor
 
     extension IETF.RFC.`9110`.Parameter {
-        public struct Value<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
+        @frozen public struct Value<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
             public init() {}
         }
     }
@@ -16,7 +16,7 @@
 
         public borrowing func parse(_ input: inout Input) throws(Failure) -> String {
             do throws(IETF.RFC.`9110`.Token.Error) {
-                return try IETF.RFC.`9110`.Token.Coder<Input, Buffer>().parse(&input).rawValue
+                return try IETF.RFC.`9110`.Token.Coder<Input, Buffer>().parse(&input).description
             } catch {
                 guard error == .empty else { throw .invalidTokenValue(error) }
             }

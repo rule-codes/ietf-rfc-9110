@@ -2,7 +2,7 @@ public import IETF_RFC_5322
 
 extension IETF.RFC.`9110` {
 
-    public enum Precondition: Sendable, Equatable {
+    @frozen public enum Precondition: Sendable, Equatable {
 
         case ifMatch([IETF.RFC.`9110`.Representation.Validator.EntityTag])
 

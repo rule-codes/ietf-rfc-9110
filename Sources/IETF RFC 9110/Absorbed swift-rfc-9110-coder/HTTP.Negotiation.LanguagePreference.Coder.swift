@@ -6,7 +6,7 @@
     import Serializer
 
     extension IETF.RFC.`9110`.Negotiation.LanguagePreference {
-        public struct Coder<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
+        @frozen public struct Coder<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
             public init() {}
         }
 
@@ -51,9 +51,6 @@
 #if Coder
     extension IETF.RFC.`9110`.Negotiation.LanguagePreference {
 
-        /// The offered language an `Accept-Language` field value prefers most, by the rules of `best(of:accepting:)` on parsed preferences.
-        ///
-        /// An empty field value, or one that does not parse, has no ranges, and every language is acceptable.
         public static func best(
             of offered: [IETF.RFC.`9110`.Representation.Language],
             accepting field: String
@@ -68,9 +65,6 @@
             return best(of: offered, accepting: preferences)
         }
 
-        /// The offered language an `Accept-Language` field value prefers most, by the rules of `lookup(of:accepting:)` on parsed preferences.
-        ///
-        /// An empty field value, or one that does not parse, has no ranges, and every language is acceptable.
         public static func lookup(
             of offered: [IETF.RFC.`9110`.Representation.Language],
             accepting field: String

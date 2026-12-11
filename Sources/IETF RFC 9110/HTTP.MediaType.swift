@@ -1,6 +1,6 @@
 extension IETF.RFC.`9110` {
 
-    public struct MediaType: Sendable, Equatable, Hashable {
+    @frozen public struct MediaType: Sendable, Equatable, Hashable {
 
         public let type: String
 
@@ -77,7 +77,6 @@ extension IETF.RFC.`9110`.MediaType {
 
     public static let json = IETF.RFC.`9110`.MediaType("application", "json")
 
-    /// A web application manifest, `application/manifest+json`, from the W3C Web Application Manifest.
     public static let webManifest = IETF.RFC.`9110`.MediaType("application", "manifest+json")
 
     public static let xmlApp = IETF.RFC.`9110`.MediaType("application", "xml")
@@ -131,12 +130,10 @@ extension IETF.RFC.`9110`.MediaType {
 
 extension IETF.RFC.`9110`.MediaType {
 
-    /// The `charset` parameter, without regard to the case of its name, or `nil` when the media type has none.
     public var charset: String? {
         parameters.first { $0.key.lowercased() == "charset" }?.value
     }
 
-    /// The same media type with its `charset` parameter set to `charset`, replacing any `charset` it had.
     public func with(charset: String) -> Self {
         var result = self
         for key in result.parameters.keys where key.lowercased() == "charset" {
@@ -146,7 +143,6 @@ extension IETF.RFC.`9110`.MediaType {
         return result
     }
 
-    /// The same media type with `charset=utf-8`, as in `MediaType.html.utf8`, which spells `text/html; charset=utf-8`.
     public var utf8: Self {
         with(charset: "utf-8")
     }
@@ -154,7 +150,6 @@ extension IETF.RFC.`9110`.MediaType {
 
 extension IETF.RFC.`9110`.MediaType {
 
-    /// The media type `text` spells, `type/subtype` with any `; name=value` parameters, or `nil` when it spells none.
     public init?(parsing text: some StringProtocol) {
         let parts = Self.parts(of: String(text)[...]).map { $0.drop { $0.isWhitespace } }
         guard let essence = parts.first else { return nil }

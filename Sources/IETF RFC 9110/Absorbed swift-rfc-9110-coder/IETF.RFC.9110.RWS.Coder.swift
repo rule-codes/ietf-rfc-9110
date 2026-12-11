@@ -5,7 +5,7 @@
 
     extension IETF.RFC.`9110`.RWS {
 
-        public struct Coder<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
+        @frozen public struct Coder<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
 
             public let canonical: [Byte]
 

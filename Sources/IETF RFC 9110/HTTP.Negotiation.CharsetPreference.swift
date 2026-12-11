@@ -1,6 +1,6 @@
 extension IETF.RFC.`9110`.Negotiation {
 
-    public struct CharsetPreference: Sendable, Equatable {
+    @frozen public struct CharsetPreference: Sendable, Equatable {
 
         public let charset: String
 

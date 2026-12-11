@@ -3,7 +3,7 @@
 
     extension IETF.RFC.`9110`.Field.Value.List {
 
-        public enum Error: Swift::Error {
+        @frozen public enum Error: Swift::Error {
             case element(Element.Failure)
             case delimiter
         }

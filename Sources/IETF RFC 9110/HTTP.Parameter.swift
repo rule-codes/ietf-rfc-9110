@@ -1,6 +1,6 @@
 extension IETF.RFC.`9110` {
 
-    public struct Parameter: Hashable {
+    @frozen public struct Parameter: Hashable {
 
         public let name: Token
 

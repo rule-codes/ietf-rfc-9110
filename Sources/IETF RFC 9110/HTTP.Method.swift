@@ -1,6 +1,6 @@
 extension IETF.RFC.`9110` {
 
-    public struct Method: Sendable, Hashable, RawRepresentable {
+    @frozen public struct Method: Sendable, Hashable, RawRepresentable {
 
         public let rawValue: String
 

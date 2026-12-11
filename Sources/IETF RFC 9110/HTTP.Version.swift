@@ -1,5 +1,5 @@
 extension IETF.RFC.`9110` {
-    public struct Version: Equatable, Hashable, Comparable {
+    @frozen public struct Version: Equatable, Hashable, Comparable {
         public let major: UInt
         public let minor: UInt
 

@@ -1,7 +1,6 @@
 extension IETF.RFC.`9110`.Negotiation {
 
-    /// A basic language range from RFC 4647 section 2.1, which Accept-Language carries: `*`, or subtags such as `en-GB`.
-    public struct LanguageRange: Sendable, Equatable, Hashable {
+    @frozen public struct LanguageRange: Sendable, Equatable, Hashable {
 
         public let value: String
 
@@ -36,7 +35,6 @@ extension IETF.RFC.`9110`.Negotiation {
             self.value = value
         }
 
-        /// A field value's token as it came off the wire, which a peer may have sent outside the grammar, such as `en_US`.
         public init(unchecked value: String) {
             self.value = value
         }

@@ -10,7 +10,7 @@
 
     extension IETF.RFC.`9110`.Field.Value {
 
-        public struct List<Element: Coding>: Coding
+        @frozen public struct List<Element: Coding>: Coding
         where
             Element.Input: Cursor.`Protocol`<Byte, Never> & Copyable & Escapable,
             Element.Buffer: RangeReplaceableCollection<Byte>,

@@ -1,4 +1,4 @@
 extension IETF.RFC.`9110` {
 
-    public enum Representation {}
+    @frozen public enum Representation {}
 }

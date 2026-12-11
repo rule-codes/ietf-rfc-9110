@@ -6,6 +6,7 @@
     import Serializer
 
     extension IETF.RFC.`9110`.Negotiation.EncodingPreference {
+        @frozen
         public struct Coder<
             Input: Cursor.`Protocol`<Byte, Never>,
             Buffer: RangeReplaceableCollection<Byte>

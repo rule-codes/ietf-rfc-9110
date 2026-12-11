@@ -1,6 +1,6 @@
 extension IETF.RFC.`9110`.Negotiation {
 
-    public struct MediaTypePreference: Sendable, Equatable {
+    @frozen public struct MediaTypePreference: Sendable, Equatable {
 
         public let mediaType: IETF.RFC.`9110`.MediaType
 

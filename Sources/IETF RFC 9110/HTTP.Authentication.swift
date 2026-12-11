@@ -1,4 +1,4 @@
 extension IETF.RFC.`9110` {
 
-    public enum Authentication {}
+    @frozen public enum Authentication {}
 }

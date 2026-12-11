@@ -1,6 +1,6 @@
 extension IETF.RFC.`9110`.Field {
 
-    public struct Value: Sendable, Hashable {
+    @frozen public struct Value: Sendable, Hashable {
 
         public let rawValue: String
 
@@ -39,14 +39,10 @@ extension IETF.RFC.`9110`.Field.Value: CustomStringConvertible {
 
 extension IETF.RFC.`9110`.Field.Value {
 
-    /// The field value's text, as it was given, such as `https://example.com` for an `Origin` field.
-    ///
-    /// The text contains no CR or LF when the value came from `init(_:)`. Whitespace around it is kept: RFC 9110 section 5.5 leaves removing it to the parser of the field.
     public var text: String {
         rawValue
     }
 
-    /// The field value's text as UTF-8 code units, for a parser of the field that reads bytes.
     public var utf8: String.UTF8View {
         text.utf8
     }

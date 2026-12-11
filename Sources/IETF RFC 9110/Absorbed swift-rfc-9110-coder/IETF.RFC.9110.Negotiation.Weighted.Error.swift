@@ -3,7 +3,7 @@
 
     extension IETF.RFC.`9110`.Negotiation.Weighted {
 
-        public enum Error: Swift::Error {
+        @frozen public enum Error: Swift::Error {
             case value(Value.Failure)
             case weight(IETF.RFC.`9110`.Negotiation.Weight.Error)
         }
