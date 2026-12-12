@@ -83,13 +83,14 @@ extension IETF.RFC.`9110`.Negotiation.LanguagePreference {
 
         let tag = tag.lowercased()
         var fallback: (quality: IETF.RFC.`9110`.Negotiation.QualityValue, position: Int, truncation: Int)?
-        if let last = tag.split(separator: "-", omittingEmptySubsequences: false).last, last.count > 1 {
+        let last = tag.lastIndex(of: "-").map { tag[tag.index(after: $0)...] } ?? tag[...]
+        if last.count > 1 {
             for (index, preference) in preferences.enumerated() where preference.quality > .zero {
                 let range = preference.language.value.lowercased()
                 guard range.hasPrefix(tag) else { continue }
                 let rest = range.dropFirst(tag.count)
                 guard rest.first == "-" else { continue }
-                let match = (quality: preference.quality, position: index, truncation: rest.split(separator: "-").count)
+                let match = (quality: preference.quality, position: index, truncation: Self.subtagCount(of: rest))
                 if fallback.map({ Self.precedes(match, $0) }) ?? true {
                     fallback = match
                 }
@@ -97,6 +98,20 @@ extension IETF.RFC.`9110`.Negotiation.LanguagePreference {
         }
         if let fallback { return fallback }
         return direct.map { ($0.quality, $0.position, 0) }
+    }
+
+    static func subtagCount(of text: Substring) -> Int {
+        var count = 0
+        var inSubtag = false
+        for character in text {
+            if character == "-" {
+                inSubtag = false
+            } else if !inSubtag {
+                inSubtag = true
+                count += 1
+            }
+        }
+        return count
     }
 
     static func match(

@@ -3,13 +3,13 @@ public import IETF_RFC_9110
 
 extension IETF.RFC.`9110`.Status.Reason {
 
-    public static var preconditionRequired: Self { Self(ascii: "Precondition Required") }
+    public static let preconditionRequired = Self(ascii: "Precondition Required")
 
-    public static var tooManyRequests: Self { Self(ascii: "Too Many Requests") }
+    public static let tooManyRequests = Self(ascii: "Too Many Requests")
 
-    public static var requestHeaderFieldsTooLarge: Self { Self(ascii: "Request Header Fields Too Large") }
+    public static let requestHeaderFieldsTooLarge = Self(ascii: "Request Header Fields Too Large")
 
-    public static var networkAuthenticationRequired: Self { Self(ascii: "Network Authentication Required") }
+    public static let networkAuthenticationRequired = Self(ascii: "Network Authentication Required")
 }
 
 extension IETF.RFC.`9110`.Status.Reason {

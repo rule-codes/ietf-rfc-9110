@@ -16,10 +16,11 @@ extension IETF.RFC.`9110`.Target {
             self = .resource(IETF.RFC.`3986`.URI(unchecked: resource))
             return
         }
-        let parts = resource.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false)
+        let mark = resource.firstIndex(of: "?")
         do {
-            let path = try IETF.RFC.`3986`.URI.Path(parts[0])
-            self = .origin(path: path, query: parts.count == 2 ? try IETF.RFC.`3986`.URI.Query(parts[1]) : nil)
+            let path = try IETF.RFC.`3986`.URI.Path(resource[..<(mark ?? resource.endIndex)])
+            let query = try mark.map { mark in try IETF.RFC.`3986`.URI.Query(resource[resource.index(after: mark)...]) }
+            self = .origin(path: path, query: query)
         } catch {
             self = .resource(IETF.RFC.`3986`.URI(unchecked: resource))
         }

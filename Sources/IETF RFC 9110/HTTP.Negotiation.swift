@@ -9,35 +9,51 @@ extension IETF.RFC.`9110`.Negotiation {
         from available: [IETF.RFC.`9110`.MediaType],
         preferences: [MediaTypePreference]
     ) -> IETF.RFC.`9110`.MediaType? {
-        selectMediaTypes(from: available, preferences: preferences).first
+        var best: (mediaType: IETF.RFC.`9110`.MediaType, quality: QualityValue)?
+        for availableType in available {
+            guard let quality = Self.quality(of: availableType, in: preferences), quality > .zero else {
+                continue
+            }
+            if best.map({ quality > $0.quality }) ?? true {
+                best = (availableType, quality)
+            }
+        }
+        return best?.mediaType
     }
 
     public static func selectMediaTypes(
         from available: [IETF.RFC.`9110`.MediaType],
         preferences: [MediaTypePreference]
     ) -> [IETF.RFC.`9110`.MediaType] {
-        var results: [(IETF.RFC.`9110`.MediaType, QualityValue)] = []
+        var results: [IETF.RFC.`9110`.MediaType] = []
 
         for availableType in available {
-
-            var bestQuality: QualityValue?
-
-            for preference in preferences {
-                if availableType.matches(preference.mediaType) {
-                    if bestQuality.map({ preference.quality > $0 }) ?? true {
-                        bestQuality = preference.quality
-                    }
-                }
+            guard let quality = Self.quality(of: availableType, in: preferences), quality > .zero else {
+                continue
             }
-
-            if let quality = bestQuality, quality > .zero {
-                results.append((availableType, quality))
+            var position = results.endIndex
+            while position > results.startIndex,
+                let previous = Self.quality(of: results[position - 1], in: preferences),
+                previous < quality
+            {
+                position -= 1
             }
+            results.insert(availableType, at: position)
         }
 
-        return
-            results
-            .sorted { $0.1 > $1.1 }
-            .map { $0.0 }
+        return results
+    }
+
+    private static func quality(
+        of mediaType: IETF.RFC.`9110`.MediaType,
+        in preferences: [MediaTypePreference]
+    ) -> QualityValue? {
+        var bestQuality: QualityValue?
+        for preference in preferences where mediaType.matches(preference.mediaType) {
+            if bestQuality.map({ preference.quality > $0 }) ?? true {
+                bestQuality = preference.quality
+            }
+        }
+        return bestQuality
     }
 }
