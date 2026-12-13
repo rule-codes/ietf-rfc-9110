@@ -1,5 +1,5 @@
 import Byte
-import IETF_RFC_6585
+import IETF_RFC_9110_Additional_Status_Codes
 import Testing
 
 enum `IETF.RFC.6585 Tests` {}

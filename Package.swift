@@ -17,7 +17,7 @@ let package = Package(
             name: "IETF RFC 9110",
             targets: ["IETF RFC 9110"]
         ),
-        .library(name: "IETF RFC 9110 Additional Status Codes", targets: ["IETF RFC 6585"]),
+        .library(name: "IETF RFC 9110 Additional Status Codes", targets: ["IETF RFC 9110 Additional Status Codes"]),
     ],
     traits: [
         .trait(name: "Coder", description: "Wire coders for RFC 9110 types"),
@@ -128,7 +128,7 @@ let package = Package(
             ]
         ),
         .target(
-            name: "IETF RFC 6585",
+            name: "IETF RFC 9110 Additional Status Codes",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .target(name: "IETF RFC 9110"),
@@ -136,9 +136,9 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "IETF RFC 6585 Tests",
+            name: "IETF RFC 9110 Additional Status Codes Tests",
             dependencies: [
-                .target(name: "IETF RFC 6585"),
+                .target(name: "IETF RFC 9110 Additional Status Codes"),
                 .product(name: "Byte", package: "byte"),
             ]
         ),
