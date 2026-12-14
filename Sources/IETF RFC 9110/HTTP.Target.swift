@@ -82,6 +82,21 @@ extension IETF.RFC.`9110`.Target {
 }
 
 extension IETF.RFC.`9110`.Target {
+    public var query: IETF.RFC.`3986`.URI.Query? {
+        switch self {
+        case .origin(_, let query):
+            return query
+
+        case .resource(let resource):
+            return resource.query
+
+        case .authority, .asterisk:
+            return nil
+        }
+    }
+}
+
+extension IETF.RFC.`9110`.Target {
     public var reference: String? {
         switch self {
         case .origin(let path, let query):

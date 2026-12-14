@@ -58,6 +58,14 @@ struct `HTTP.Target Tests` {
     }
 
     @Test
+    func `a target gives its query, whichever form holds it`() throws {
+        #expect(HTTP.Target(unchecked: "/licence/thanks?payment=p").query?.rawValue == "payment=p")
+        #expect(HTTP.Target(unchecked: "https://example.com/a?b=c").query?.rawValue == "b=c")
+        #expect(HTTP.Target(unchecked: "/apps").query == nil)
+        #expect(HTTP.Target.asterisk.query == nil)
+    }
+
+    @Test
     func `a target gives its path, whichever form holds it`() throws {
         #expect(HTTP.Target(unchecked: "//apps?x").path?.segments == ["", "apps"])
         #expect(HTTP.Target(unchecked: "https://example.com/a/b?c").path?.segments == ["a", "b"])
