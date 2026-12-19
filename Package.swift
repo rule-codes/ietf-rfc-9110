@@ -30,6 +30,7 @@ let package = Package(
             traits: [.trait(name: "Coder", condition: .when(traits: ["RFC2045"]))]
         ),
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-6838", branch: "main"),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/checkpoint", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
@@ -93,6 +94,7 @@ let package = Package(
             name: "IETF RFC 9110",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
+                .product(name: "IETF RFC 6838", package: "ietf-rfc-6838"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Checkpoint", package: "checkpoint"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
@@ -117,6 +119,7 @@ let package = Package(
             name: "IETF RFC 9110 Tests",
             dependencies: [
                 .target(name: "IETF RFC 9110"),
+                .product(name: "IETF RFC 6838", package: "ietf-rfc-6838"),
                 .product(name: "Checkpoint", package: "checkpoint"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "Byte", package: "byte"),
@@ -146,7 +149,7 @@ let package = Package(
             name: "IETF RFC 9110 Content Type",
             dependencies: [
                 .target(name: "IETF RFC 9110"),
-                .product(name: "IETF RFC 2045", package: "ietf-rfc-2045"),
+                .product(name: "IETF RFC 2045", package: "ietf-rfc-2045", condition: .when(traits: ["RFC2045"])),
             ]
         ),
         .testTarget(
