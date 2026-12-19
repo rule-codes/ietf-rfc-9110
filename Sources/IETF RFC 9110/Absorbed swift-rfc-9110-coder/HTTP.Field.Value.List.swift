@@ -61,10 +61,10 @@
                 & Serializing<Output, Buffer, Failure>
         {
             let rejected = rejected
-            return Repetition(0..., operation: element.mapFailure { Failure.element($0) })
+            return Repetition(0..., operation: element.failure { Failure.element($0) })
                 .coder(
                     separatedBy: IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>()
-                        .mapFailure { _ in Failure.delimiter },
+                        .failure { _ in Failure.delimiter },
                     rejected: { failure in
                         switch failure {
                         case .element(let error): rejected(error)

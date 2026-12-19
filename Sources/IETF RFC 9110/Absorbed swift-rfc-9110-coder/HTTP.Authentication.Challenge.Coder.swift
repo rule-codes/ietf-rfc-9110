@@ -58,7 +58,7 @@
                     )
                 }
             )
-            .mapFailure { failure -> Failure in
+            .failure { failure -> Failure in
                 switch failure {
                 case .left(let error): .expectedScheme(error)
                 case .right(.right(.element(let error))): .invalidParameter(error)

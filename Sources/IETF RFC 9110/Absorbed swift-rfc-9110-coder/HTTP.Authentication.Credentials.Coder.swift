@@ -39,7 +39,7 @@
                 },
                 from: { .init(IETF.RFC.`9110`.Token(unchecked: $0.scheme.name), $0.token) }
             )
-            .mapFailure { failure -> Failure in
+            .failure { failure -> Failure in
                 switch failure {
                 case .left(.left(let error)): .expectedScheme(error)
                 default: .expectedToken

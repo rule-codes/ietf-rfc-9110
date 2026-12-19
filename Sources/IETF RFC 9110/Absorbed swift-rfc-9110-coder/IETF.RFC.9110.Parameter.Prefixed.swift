@@ -27,7 +27,7 @@
                 IETF.RFC.`9110`.OWS.Coder(canonical: [Byte](utf8: " "))
                 IETF.RFC.`9110`.Parameter.Coder()
             }
-            .mapFailure { failure -> Failure in
+            .failure { failure -> Failure in
                 switch failure {
                 case .right(let error): error
                 default: .expectedPrefix

@@ -51,7 +51,7 @@
                     )
                 }
             )
-            .mapFailure { failure -> Failure in
+            .failure { failure -> Failure in
                 switch failure {
                 case .left(.left(.left(let error))): .expectedType(error)
                 case .left(.left(.right)): .expectedSlash
