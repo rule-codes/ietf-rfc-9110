@@ -1,4 +1,5 @@
 #if Coder
+    import IANA_Media_Types
     import Byte
     import Coder
     import Cursor
@@ -12,7 +13,7 @@
 
         @Test
         func `A media type with parameters round-trips`() throws {
-            let mediaType = HTTP.MediaType("text", "html", parameters: ["charset": "utf-8"])
+            let mediaType = try HTTP.MediaType("text/html; charset=utf-8")
             var bytes: [Byte] = []
             try HTTP.MediaType.coder.serialize(mediaType, into: &bytes)
             #expect(bytes == "text/html; charset=utf-8".utf8.map(Byte.init(bitPattern:)))
@@ -26,11 +27,11 @@
 
         @Test
         func `A media type value agrees with its coder`() throws {
-            let mediaType = HTTP.MediaType("multipart", "form-data", parameters: ["boundary": "a b; c", "charset": "utf-8"])
+            let mediaType = try HTTP.MediaType("multipart/form-data; boundary=\"a b; c\"; charset=utf-8")
             var bytes: [Byte] = []
             try HTTP.MediaType.coder.serialize(mediaType, into: &bytes)
-            #expect(bytes == mediaType.value.utf8.map(Byte.init(bitPattern:)))
-            #expect(HTTP.MediaType.parse(mediaType.value)?.parameters == mediaType.parameters)
+            #expect(bytes == mediaType.description.utf8.map(Byte.init(bitPattern:)))
+            #expect(HTTP.MediaType.parse(mediaType.description)?.parameters == mediaType.parameters)
         }
 
         @Test
@@ -60,13 +61,13 @@
 
         @Test
         func `A media type preference serializes its weight only when it is not the default`() throws {
-            let plain = HTTP.Negotiation.MediaTypePreference(mediaType: .json)
+            let plain = HTTP.Negotiation.MediaTypePreference(range: .init(.json))
             var bytes: [Byte] = []
             try HTTP.Negotiation.MediaTypePreference.coder.serialize(plain, into: &bytes)
             #expect(bytes == "application/json".utf8.map(Byte.init(bitPattern:)))
 
             let weighted = HTTP.Negotiation.MediaTypePreference(
-                mediaType: .json,
+                range: .init(.json),
                 quality: try #require(HTTP.Negotiation.QualityValue(900))
             )
             bytes = []

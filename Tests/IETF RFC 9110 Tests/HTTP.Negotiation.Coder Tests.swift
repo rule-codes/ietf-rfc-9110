@@ -1,4 +1,5 @@
 #if Coder
+    import IANA_Media_Types
     import Foundation
     import IETF_RFC_9110
     import Testing
@@ -26,7 +27,7 @@
             let prefs = HTTP.Negotiation.MediaTypePreference.parse("application/json")
 
             #expect(prefs.count == 1)
-            #expect(prefs[0].mediaType == .json)
+            #expect(prefs[0].range == .init(.json))
             #expect(prefs[0].quality.thousandths == 1000)
         }
 
@@ -35,7 +36,7 @@
             let prefs = HTTP.Negotiation.MediaTypePreference.parse("application/json;q=0.9")
 
             #expect(prefs.count == 1)
-            #expect(prefs[0].mediaType == .json)
+            #expect(prefs[0].range == .init(.json))
             #expect(prefs[0].quality.thousandths == 900)
         }
 
@@ -64,13 +65,13 @@
 
             #expect(prefs.count == 3)
 
-            #expect(prefs[0].mediaType == .html)
+            #expect(prefs[0].range == .init(.html))
             #expect(prefs[0].quality.thousandths == 1000)
 
-            #expect(prefs[1].mediaType == .json)
+            #expect(prefs[1].range == .init(.json))
             #expect(prefs[1].quality.thousandths == 900)
 
-            #expect(prefs[2].mediaType.type == "*")
+            #expect(prefs[2].range == .any)
             #expect(prefs[2].quality.thousandths == 100)
         }
 
@@ -83,10 +84,9 @@
 
             #expect(prefs.count == 3)
 
-            #expect(prefs[0].mediaType == .json)
-            #expect(prefs[1].mediaType.type == "application")
-            #expect(prefs[1].mediaType.subtype == "*")
-            #expect(prefs[2].mediaType.type == "*")
+            #expect(prefs[0].range == .init(.json))
+            #expect(prefs[1].range == .init(type: .application))
+            #expect(prefs[2].range == .any)
         }
 
         @Test

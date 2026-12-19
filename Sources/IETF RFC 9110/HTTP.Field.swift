@@ -25,7 +25,7 @@ extension IETF.RFC.`9110` {
 extension IETF.RFC.`9110`.Field {
 
     public init(contentType: IETF.RFC.`9110`.MediaType) throws(Error) {
-        self.init(name: .contentType, value: try Value(contentType.value))
+        self.init(name: .contentType, value: try Value(contentType.description))
     }
 }
 

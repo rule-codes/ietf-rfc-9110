@@ -2,7 +2,7 @@
     extension IETF.RFC.`9110`.Negotiation.MediaTypePreference {
 
         @frozen public enum Error: Swift::Error, Equatable {
-            case mediaType(IETF.RFC.`9110`.MediaType.Error)
+            case range(IETF.RFC.`9110`.MediaRange.Error)
             case weight(IETF.RFC.`9110`.Negotiation.QualityValue.Error)
         }
     }

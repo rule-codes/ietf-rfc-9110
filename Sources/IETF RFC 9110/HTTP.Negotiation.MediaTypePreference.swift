@@ -2,12 +2,12 @@ extension IETF.RFC.`9110`.Negotiation {
 
     @frozen public struct MediaTypePreference: Sendable, Equatable {
 
-        public let mediaType: IETF.RFC.`9110`.MediaType
+        public let range: IETF.RFC.`9110`.MediaRange
 
         public let quality: QualityValue
 
-        public init(mediaType: IETF.RFC.`9110`.MediaType, quality: QualityValue = .default) {
-            self.mediaType = mediaType
+        public init(range: IETF.RFC.`9110`.MediaRange, quality: QualityValue = .default) {
+            self.range = range
             self.quality = quality
         }
 
@@ -17,8 +17,8 @@ extension IETF.RFC.`9110`.Negotiation {
 extension IETF.RFC.`9110`.Negotiation.MediaTypePreference: CustomStringConvertible {
     public var description: String {
         guard quality != .default else {
-            return mediaType.value
+            return range.description
         }
-        return "\(mediaType.value);q=\(quality)"
+        return "\(range);q=\(quality)"
     }
 }

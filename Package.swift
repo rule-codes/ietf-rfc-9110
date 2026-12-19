@@ -12,7 +12,6 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "IETF RFC 9110 Content Type", targets: ["IETF RFC 9110 Content Type"]),
         .library(
             name: "IETF RFC 9110",
             targets: ["IETF RFC 9110"]
@@ -20,17 +19,12 @@ let package = Package(
         .library(name: "IETF RFC 9110 Additional Status Codes", targets: ["IETF RFC 9110 Additional Status Codes"]),
     ],
     traits: [
-        .trait(name: "Coder", description: "Wire coders for RFC 9110 types"),
-        .trait(name: "RFC2045", description: "Conversions between RFC 9110 media types and RFC 2045 content types"),
+        .trait(name: "Coder", description: "Wire coders for RFC 9110 types")
     ],
     dependencies: [
-        .package(
-            url: "https://github.com/rule-codes/ietf-rfc-2045",
-            branch: "main",
-            traits: [.trait(name: "Coder", condition: .when(traits: ["RFC2045"]))]
-        ),
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-6838", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iana-media-types", branch: "main"),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/checkpoint", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
@@ -120,6 +114,7 @@ let package = Package(
             dependencies: [
                 .target(name: "IETF RFC 9110"),
                 .product(name: "IETF RFC 6838", package: "ietf-rfc-6838"),
+                .product(name: "IANA Media Types", package: "iana-media-types"),
                 .product(name: "Checkpoint", package: "checkpoint"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "Byte", package: "byte"),
@@ -143,21 +138,6 @@ let package = Package(
             dependencies: [
                 .target(name: "IETF RFC 9110 Additional Status Codes"),
                 .product(name: "Byte", package: "byte"),
-            ]
-        ),
-        .target(
-            name: "IETF RFC 9110 Content Type",
-            dependencies: [
-                .target(name: "IETF RFC 9110"),
-                .product(name: "IETF RFC 2045", package: "ietf-rfc-2045", condition: .when(traits: ["RFC2045"])),
-            ]
-        ),
-        .testTarget(
-            name: "IETF RFC 9110 Content Type Tests",
-            dependencies: [
-                .target(name: "IETF RFC 9110 Content Type"),
-                .target(name: "IETF RFC 9110"),
-                .product(name: "IETF RFC 2045", package: "ietf-rfc-2045"),
             ]
         ),
     ],

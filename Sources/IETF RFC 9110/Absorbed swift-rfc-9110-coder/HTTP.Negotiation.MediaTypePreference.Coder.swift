@@ -2,6 +2,7 @@
     public import Byte
     public import Coder
     public import Cursor
+    public import IETF_RFC_6838
     import Parser
     import Serializer
 
@@ -19,29 +20,30 @@
         public typealias Failure = IETF.RFC.`9110`.Negotiation.MediaTypePreference.Error
 
         public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
-            var mediaType: IETF.RFC.`9110`.MediaType
-            do throws(IETF.RFC.`9110`.MediaType.Error) {
-                mediaType = try IETF.RFC.`9110`.MediaType.Coder<Input, Buffer>().parse(&input)
+            var range: IETF.RFC.`9110`.MediaRange
+            do throws(IETF.RFC.`9110`.MediaRange.Error) {
+                range = try IETF.RFC.`9110`.MediaRange.Coder<Input, Buffer>().parse(&input)
             } catch {
-                throw .mediaType(error)
+                throw .range(error)
             }
 
             var quality = IETF.RFC.`9110`.Negotiation.QualityValue.default
-            if let weight = mediaType.parameters.removeValue(forKey: "q") {
-                guard let parsed = IETF.RFC.`9110`.Negotiation.QualityValue.parse(weight) else {
+            if let index = range.parameters.firstIndex(where: { $0.name == .q }) {
+                guard let parsed = IETF.RFC.`9110`.Negotiation.QualityValue.parse(range.parameters[index].value) else {
                     throw .weight(.invalidQValue)
                 }
                 quality = parsed
+                range.parameters.removeSubrange(index...)
             }
 
-            return Output(mediaType: mediaType, quality: quality)
+            return Output(range: range, quality: quality)
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
-            do throws(IETF.RFC.`9110`.MediaType.Error) {
-                try IETF.RFC.`9110`.MediaType.Coder<Input, Buffer>().serialize(output.mediaType, into: &buffer)
+            do throws(IETF.RFC.`9110`.MediaRange.Error) {
+                try IETF.RFC.`9110`.MediaRange.Coder<Input, Buffer>().serialize(output.range, into: &buffer)
             } catch {
-                throw .mediaType(error)
+                throw .range(error)
             }
 
             guard output.quality != .default else { return }
@@ -53,6 +55,10 @@
                 throw .weight(error)
             }
         }
+    }
+
+    extension IETF.RFC.`6838`.MediaType.Name {
+        static let q = Self(__unchecked: (), rawValue: "q")
     }
 
     extension IETF.RFC.`9110`.Negotiation.MediaTypePreference {
@@ -69,11 +75,7 @@
                 if lhs.quality != rhs.quality {
                     return lhs.quality > rhs.quality
                 }
-                if lhs.mediaType.type == "*" && rhs.mediaType.type != "*" { return false }
-                if lhs.mediaType.type != "*" && rhs.mediaType.type == "*" { return true }
-                if lhs.mediaType.subtype == "*" && rhs.mediaType.subtype != "*" { return false }
-                if lhs.mediaType.subtype != "*" && rhs.mediaType.subtype == "*" { return true }
-                return false
+                return lhs.range.specificity > rhs.range.specificity
             }
         }
     }

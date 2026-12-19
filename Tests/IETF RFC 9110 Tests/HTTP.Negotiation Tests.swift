@@ -1,4 +1,5 @@
 import Foundation
+import IANA_Media_Types
 import Testing
 
 @testable import IETF_RFC_9110
@@ -47,17 +48,17 @@ struct `HTTP.Negotiation Tests` {
     @Test
     func `Media type preference creation`() async throws {
         let pref = HTTP.Negotiation.MediaTypePreference(
-            mediaType: .json,
+            range: .init(.json),
             quality: try #require(HTTP.Negotiation.QualityValue(900))
         )
 
-        #expect(pref.mediaType == .json)
+        #expect(pref.range == .init(.json))
         #expect(pref.quality.thousandths == 900)
     }
 
     @Test
     func `Media type preference default quality`() async throws {
-        let pref = HTTP.Negotiation.MediaTypePreference(mediaType: .json)
+        let pref = HTTP.Negotiation.MediaTypePreference(range: .init(.json))
 
         #expect(pref.quality == .default)
         #expect(pref.quality.thousandths == 1000)
@@ -77,11 +78,11 @@ struct `HTTP.Negotiation Tests` {
 
     @Test
     func `Media type preference description`() async throws {
-        let pref1 = HTTP.Negotiation.MediaTypePreference(mediaType: .json)
+        let pref1 = HTTP.Negotiation.MediaTypePreference(range: .init(.json))
         #expect(pref1.description == "application/json")
 
         let pref2 = HTTP.Negotiation.MediaTypePreference(
-            mediaType: .json,
+            range: .init(.json),
             quality: try #require(HTTP.Negotiation.QualityValue(900))
         )
         #expect(pref2.description.contains("application/json"))
@@ -91,10 +92,10 @@ struct `HTTP.Negotiation Tests` {
     @Test
     func `Select media type skips zero quality preferences`() async throws {
         let refused = HTTP.Negotiation.MediaTypePreference(
-            mediaType: .json,
+            range: .init(.json),
             quality: try #require(HTTP.Negotiation.QualityValue(0))
         )
-        let accepted = HTTP.Negotiation.MediaTypePreference(mediaType: .html)
+        let accepted = HTTP.Negotiation.MediaTypePreference(range: .init(.html))
 
         #expect(HTTP.Negotiation.selectMediaType(from: [.json], preferences: [refused]) == nil)
         #expect(HTTP.Negotiation.selectMediaType(from: [.json, .html], preferences: [refused, accepted]) == .html)

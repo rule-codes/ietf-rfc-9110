@@ -1,5 +1,5 @@
 #if Coder
-    import Foundation
+    import IANA_Media_Types
     import IETF_RFC_9110
     import Testing
 
@@ -7,90 +7,34 @@
     struct `HTTP.MediaType.Coder Tests` {
 
         @Test
-        func `Media type parsing - simple`() async throws {
-            let mt = HTTP.MediaType.parse("application/json")
-
-            #expect(mt?.type == "application")
-            #expect(mt?.subtype == "json")
-            #expect(mt?.parameters.isEmpty == true)
+        func `A media type parses with its parameters`() throws {
+            let mediaType = try #require(HTTP.MediaType.parse("text/html; charset=\"utf-8\"; level=1"))
+            #expect(mediaType.type == .text)
+            #expect(mediaType.charset == "utf-8")
+            #expect(mediaType.description == "text/html; charset=utf-8; level=1")
         }
 
         @Test
-        func `Media type parsing - with parameters`() async throws {
-            let mt = HTTP.MediaType.parse("text/html; charset=utf-8")
-
-            #expect(mt?.type == "text")
-            #expect(mt?.subtype == "html")
-            #expect(mt?.parameters["charset"] == "utf-8")
+        func `A media range is no media type`() {
+            #expect(HTTP.MediaType.parse("text/*") == nil)
+            #expect(HTTP.MediaType.parse("*/*") == nil)
+            #expect(HTTP.MediaType.parse("text") == nil)
         }
 
         @Test
-        func `Media type parsing - multiple parameters`() async throws {
-            let mt = HTTP.MediaType.parse(
-                "multipart/form-data; boundary=----WebKitFormBoundary; charset=utf-8"
-            )
-
-            #expect(mt?.type == "multipart")
-            #expect(mt?.subtype == "form-data")
-            #expect(mt?.parameters["boundary"] == "----WebKitFormBoundary")
-            #expect(mt?.parameters["charset"] == "utf-8")
+        func `A media range parses its stars`() throws {
+            #expect(HTTP.MediaRange.parse("*/*") == .any)
+            #expect(HTTP.MediaRange.parse("text/*") == .init(type: .text))
+            #expect(HTTP.MediaRange.parse("application/json") == .init(.json))
+            #expect(HTTP.MediaRange.parse("*/json") == nil)
         }
 
         @Test
-        func `Media type parsing - quoted parameter`() async throws {
-            let mt = HTTP.MediaType.parse("text/html; charset=\"utf-8\"")
-
-            #expect(mt?.parameters["charset"] == "utf-8")
+        func `A media type matches a pattern`() {
+            #expect(HTTP.MediaType.json.matches("application/json"))
+            #expect(HTTP.MediaType.json.matches("application/*"))
+            #expect(HTTP.MediaType.json.matches("*/*"))
+            #expect(!HTTP.MediaType.json.matches("text/*"))
         }
-
-        @Test
-        func `Media type parsing - invalid`() async throws {
-            #expect(HTTP.MediaType.parse("invalid") == nil)
-            #expect(HTTP.MediaType.parse("") == nil)
-            #expect(HTTP.MediaType.parse("/json") == nil)
-            #expect(HTTP.MediaType.parse("application/") == nil)
-        }
-
-        @Test
-        func `Media type matching - exact`() async throws {
-            let json = HTTP.MediaType.json
-
-            #expect(json.matches("application/json"))
-            #expect(!json.matches("text/html"))
-        }
-
-        @Test
-        func `Media type matching - wildcard subtype`() async throws {
-            let json = HTTP.MediaType.json
-
-            #expect(json.matches("application/*"))
-            #expect(!json.matches("text/*"))
-        }
-
-        @Test
-        func `Media type matching - wildcard all`() async throws {
-            let json = HTTP.MediaType.json
-
-            #expect(json.matches("*/*"))
-        }
-
-        @Test
-        func `Media type codable`() async throws {
-            let encoder = JSONEncoder()
-            let decoder = JSONDecoder()
-
-            let encoded = try encoder.encode(HTTP.MediaType.json)
-            let decoded = try decoder.decode(HTTP.MediaType.self, from: encoded)
-
-            #expect(decoded == .json)
-        }
-
-        @Test
-        func `Media type string literal`() async throws {
-            let json = try #require(HTTP.MediaType("application/json"))
-
-            #expect(json == .json)
-        }
-
     }
 #endif

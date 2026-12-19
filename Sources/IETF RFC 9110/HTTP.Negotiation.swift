@@ -49,7 +49,7 @@ extension IETF.RFC.`9110`.Negotiation {
         in preferences: [MediaTypePreference]
     ) -> QualityValue? {
         var bestQuality: QualityValue?
-        for preference in preferences where mediaType.matches(preference.mediaType) {
+        for preference in preferences where mediaType.matches(preference.range) {
             if bestQuality.map({ preference.quality > $0 }) ?? true {
                 bestQuality = preference.quality
             }
