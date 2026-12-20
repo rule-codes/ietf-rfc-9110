@@ -24,7 +24,7 @@
         public init(dateTime: IETF.RFC.`5322`.DateTime, name: Name = .date) {
             self.init(
                 name: name,
-                value: .init(unchecked: imfFixdate(dateTime))
+                value: dateTime.httpDate
             )
         }
     }
@@ -148,8 +148,8 @@
 
     extension IETF.RFC.`5322`.DateTime {
 
-        var httpDate: String {
-            imfFixdate(self)
+        var httpDate: IETF.RFC.`9110`.Field.Value {
+            .init(unchecked: imfFixdate(self))
         }
     }
 #endif

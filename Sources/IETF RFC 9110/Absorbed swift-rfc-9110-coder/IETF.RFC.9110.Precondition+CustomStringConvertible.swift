@@ -83,16 +83,16 @@
                 return etags.map { $0.headerValue }.joined(separator: ", ")
 
             case .ifModifiedSince(let date):
-                return date.httpDate
+                return date.httpDate.description
 
             case .ifUnmodifiedSince(let date):
-                return date.httpDate
+                return date.httpDate.description
 
             case .ifRange(.entityTag(let etag)):
                 return etag.headerValue
 
             case .ifRange(.lastModified(let date)):
-                return date.httpDate
+                return date.httpDate.description
             }
         }
     }

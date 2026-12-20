@@ -7,7 +7,7 @@
                 return entityTag.headerValue
 
             case .lastModified(let lastModified):
-                return lastModified.httpDate
+                return lastModified.httpDate.description
             }
         }
     }
