@@ -30,10 +30,14 @@ extension IETF.RFC.`9110`.Negotiation.EncodingPreference {
         accepting preferences: [Self]
     ) -> IETF.RFC.`9110`.Representation.Encoding? {
         let wildcard = preferences.first { $0.encoding.value == "*" }?.quality
+        var qualities: [IETF.RFC.`9110`.Representation.Encoding: IETF.RFC.`9110`.Negotiation.QualityValue] = [:]
+        for preference in preferences where qualities[preference.encoding] == nil {
+            qualities[preference.encoding] = preference.quality
+        }
         var best: (encoding: IETF.RFC.`9110`.Representation.Encoding, quality: IETF.RFC.`9110`.Negotiation.QualityValue, named: Bool)?
 
         for encoding in offered {
-            let named = preferences.first { $0.encoding == encoding }?.quality
+            let named = qualities[encoding]
             let quality: IETF.RFC.`9110`.Negotiation.QualityValue
             let isNamed: Bool
             if let named {
