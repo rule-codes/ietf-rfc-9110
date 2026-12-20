@@ -9,7 +9,7 @@ struct `HTTP.Authentication Tests` {
     @Suite struct `Edge Case` {}
     @Suite struct Integration {}
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Authentication scheme creation`() async throws {
         let basic = HTTP.Authentication.Scheme("Basic")
         #expect(basic.name == "Basic")
@@ -18,7 +18,7 @@ struct `HTTP.Authentication Tests` {
         #expect(custom.name == "CustomScheme")
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Standard authentication schemes`() async throws {
         #expect(HTTP.Authentication.Scheme.basic.name == "Basic")
         #expect(HTTP.Authentication.Scheme.bearer.name == "Bearer")
@@ -27,7 +27,7 @@ struct `HTTP.Authentication Tests` {
         #expect(HTTP.Authentication.Scheme.oauth.name == "OAuth")
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Scheme equality (case-insensitive)`() async throws {
         let basic1 = HTTP.Authentication.Scheme("Basic")
         let basic2 = HTTP.Authentication.Scheme("basic")
@@ -38,7 +38,7 @@ struct `HTTP.Authentication Tests` {
         #expect(basic1 == basic3)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Scheme hashable (case-insensitive)`() async throws {
         var set: Set<HTTP.Authentication.Scheme> = []
         set.insert("Basic")
@@ -48,7 +48,7 @@ struct `HTTP.Authentication Tests` {
         #expect(set.count == 2)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Challenge creation - simple`() async throws {
         let challenge = HTTP.Authentication.Challenge(scheme: .basic)
 
@@ -57,7 +57,7 @@ struct `HTTP.Authentication Tests` {
         #expect(challenge.realm == nil)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Challenge creation - with realm`() async throws {
         let challenge = HTTP.Authentication.Challenge(scheme: .basic, realm: "API Access")
 
@@ -65,7 +65,7 @@ struct `HTTP.Authentication Tests` {
         #expect(challenge.realm == "API Access")
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Challenge creation - with parameters`() async throws {
         let challenge = HTTP.Authentication.Challenge(
             scheme: .bearer,
@@ -77,14 +77,14 @@ struct `HTTP.Authentication Tests` {
         #expect(challenge.parameters["scope"] == "read write")
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Challenge header value - no parameters`() async throws {
         let challenge = HTTP.Authentication.Challenge(scheme: .basic)
 
         #expect(challenge.headerValue == "Basic")
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Challenge header value - with realm`() async throws {
         let challenge = HTTP.Authentication.Challenge(scheme: .basic, realm: "API Access")
 
@@ -94,7 +94,7 @@ struct `HTTP.Authentication Tests` {
         #expect(headerValue.contains("API Access"))
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Challenge header value - multiple parameters`() async throws {
         let challenge = HTTP.Authentication.Challenge(
             scheme: .bearer,
@@ -107,7 +107,7 @@ struct `HTTP.Authentication Tests` {
         #expect(headerValue.contains("scope="))
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Credentials creation`() async throws {
         let creds = HTTP.Authentication.Credentials(scheme: .bearer, token: "abc123")
 
@@ -115,7 +115,7 @@ struct `HTTP.Authentication Tests` {
         #expect(creds.token == "abc123")
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Credentials - basic authentication`() async throws {
         let creds = try HTTP.Authentication.Credentials.basic(username: "user", password: "pass")
 
@@ -128,7 +128,7 @@ struct `HTTP.Authentication Tests` {
         #expect(decodedString == "user:pass")
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Credentials - basic authentication refuses a username containing a colon`() async throws {
         #expect(throws: HTTP.Authentication.Credentials.Error.usernameContainsColon) {
             try HTTP.Authentication.Credentials.basic(username: "us:er", password: "pass")
@@ -137,7 +137,7 @@ struct `HTTP.Authentication Tests` {
         #expect(creds.scheme == .basic)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Credentials - bearer token`() async throws {
         let creds = HTTP.Authentication.Credentials.bearer("token123")
 
@@ -145,7 +145,7 @@ struct `HTTP.Authentication Tests` {
         #expect(creds.token == "token123")
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Credentials header value`() async throws {
         let basic = try HTTP.Authentication.Credentials.basic(username: "user", password: "pass")
         #expect(basic.headerValue.hasPrefix("Basic "))
@@ -154,7 +154,7 @@ struct `HTTP.Authentication Tests` {
         #expect(bearer.headerValue == "Bearer token123")
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Scheme codable`() async throws {
         let encoder = JSONEncoder()
         let decoder = JSONDecoder()
@@ -165,7 +165,7 @@ struct `HTTP.Authentication Tests` {
         #expect(decoded == .basic)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Challenge codable`() async throws {
         let encoder = JSONEncoder()
         let decoder = JSONDecoder()
@@ -177,7 +177,7 @@ struct `HTTP.Authentication Tests` {
         #expect(decoded == challenge)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Credentials codable`() async throws {
         let encoder = JSONEncoder()
         let decoder = JSONDecoder()
@@ -189,13 +189,13 @@ struct `HTTP.Authentication Tests` {
         #expect(decoded == creds)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Scheme description`() async throws {
         #expect(HTTP.Authentication.Scheme.basic.description == "Basic")
         #expect(HTTP.Authentication.Scheme.bearer.description == "Bearer")
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Challenge description`() async throws {
         let challenge = HTTP.Authentication.Challenge(scheme: .basic, realm: "API")
         let description = challenge.description
@@ -204,13 +204,13 @@ struct `HTTP.Authentication Tests` {
         #expect(description.contains("realm"))
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Credentials description`() async throws {
         let creds = HTTP.Authentication.Credentials.bearer("token123")
         #expect(creds.description == "Bearer token123")
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Scheme string literal`() async throws {
         let scheme: HTTP.Authentication.Scheme = "Basic"
         #expect(scheme == .basic)

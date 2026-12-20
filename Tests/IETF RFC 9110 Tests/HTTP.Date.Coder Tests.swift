@@ -5,7 +5,7 @@
 
     @Suite
     struct `HTTP.Date.Coder Tests` {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Header value format - IMF-fixdate`() async throws {
             let httpDate = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 784_111_777)
 
@@ -18,7 +18,7 @@
             #expect(!headerValue.contains("+0000"))
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Parse IMF-fixdate format`() async throws {
             let field = try HTTP.Field(name: "Date", value: "Sun, 06 Nov 1994 08:49:37 GMT")
             let parsed = IETF.RFC.`5322`.DateTime(field)
@@ -30,7 +30,7 @@
             #expect(diff < 1)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Parse RFC 850 format (obsolete)`() async throws {
 
             let field = try HTTP.Field(name: "Date", value: "Sunday, 06-Nov-94 08:49:37 GMT")
@@ -42,7 +42,7 @@
             #expect(abs(parsed!.secondsSinceEpoch - expectedTimestamp) < 1)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Parse asctime format (obsolete)`() async throws {
 
             let field = try HTTP.Field(name: "Date", value: "Sun Nov  6 08:49:37 1994")
@@ -54,7 +54,7 @@
             #expect(abs(parsed!.secondsSinceEpoch - expectedTimestamp) < 1)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Parse invalid date`() async throws {
             #expect(IETF.RFC.`5322`.DateTime(try HTTP.Field(name: "Date", value: "invalid")) == nil)
             #expect(IETF.RFC.`5322`.DateTime(try HTTP.Field(name: "Date", value: "")) == nil)
@@ -63,7 +63,7 @@
             )
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Round trip - format and parse`() async throws {
             let original = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 784_111_777)
 

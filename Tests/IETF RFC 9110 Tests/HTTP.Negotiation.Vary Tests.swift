@@ -6,7 +6,7 @@ import Testing
 @Suite
 struct `HTTP.Negotiation.Vary Tests` {
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Vary creation with field names`() async throws {
         let vary = HTTP.Negotiation.Vary(fieldNames: ["Accept-Encoding", "Accept-Language"])
 
@@ -14,7 +14,7 @@ struct `HTTP.Negotiation.Vary Tests` {
         #expect(!vary.variesOnAllAspects)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Vary.all - varies on all aspects`() async throws {
         let vary = HTTP.Negotiation.Vary.all
 
@@ -22,21 +22,21 @@ struct `HTTP.Negotiation.Vary Tests` {
         #expect(vary.variesOnAllAspects)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Header value - field names`() async throws {
         let vary = HTTP.Negotiation.Vary(fieldNames: ["Accept-Encoding", "Accept-Language"])
 
         #expect(vary.headerValue == "accept-encoding, accept-language")
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Header value - all aspects`() async throws {
         let vary = HTTP.Negotiation.Vary.all
 
         #expect(vary.headerValue == "*")
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `includes - field name present`() async throws {
         let vary = HTTP.Negotiation.Vary(fieldNames: ["Accept-Encoding", "User-Agent"])
 
@@ -45,7 +45,7 @@ struct `HTTP.Negotiation.Vary Tests` {
         #expect(vary.includes("User-Agent"))
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `includes - field name absent`() async throws {
         let vary = HTTP.Negotiation.Vary(fieldNames: ["Accept-Encoding"])
 
@@ -53,7 +53,7 @@ struct `HTTP.Negotiation.Vary Tests` {
         #expect(!vary.includes("User-Agent"))
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `includes - all aspects`() async throws {
         let vary = HTTP.Negotiation.Vary.all
 
@@ -62,7 +62,7 @@ struct `HTTP.Negotiation.Vary Tests` {
         #expect(vary.includes("anything"))
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `matches - same headers`() async throws {
         let vary = HTTP.Negotiation.Vary(fieldNames: ["Accept-Encoding"])
 
@@ -74,7 +74,7 @@ struct `HTTP.Negotiation.Vary Tests` {
         #expect(result == true)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `matches - different headers`() async throws {
         let vary = HTTP.Negotiation.Vary(fieldNames: ["Accept-Encoding"])
 
@@ -86,7 +86,7 @@ struct `HTTP.Negotiation.Vary Tests` {
         #expect(result == false)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `matches - all aspects never matches`() async throws {
         let vary = HTTP.Negotiation.Vary.all
 
@@ -98,7 +98,7 @@ struct `HTTP.Negotiation.Vary Tests` {
         #expect(result == false)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `matches - multiple fields`() async throws {
         let vary = HTTP.Negotiation.Vary(fieldNames: ["Accept-Encoding", "User-Agent"])
 
@@ -115,7 +115,7 @@ struct `HTTP.Negotiation.Vary Tests` {
         #expect(result2 == false)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Equality`() async throws {
         let vary1 = HTTP.Negotiation.Vary(fieldNames: ["Accept-Encoding"])
         let vary2 = HTTP.Negotiation.Vary(fieldNames: ["Accept-Encoding"])
@@ -127,7 +127,7 @@ struct `HTTP.Negotiation.Vary Tests` {
         #expect(vary1 != vary4)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Hashable`() async throws {
         var set: Set<HTTP.Negotiation.Vary> = []
 
@@ -139,7 +139,7 @@ struct `HTTP.Negotiation.Vary Tests` {
         #expect(set.count == 3)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Codable`() async throws {
         let encoder = JSONEncoder()
         let decoder = JSONDecoder()
@@ -151,14 +151,14 @@ struct `HTTP.Negotiation.Vary Tests` {
         #expect(decoded == vary)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Description`() async throws {
         let vary = HTTP.Negotiation.Vary(fieldNames: ["Accept-Encoding"])
 
         #expect(vary.description == "accept-encoding")
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `ExpressibleByArrayLiteral`() async throws {
         let vary: HTTP.Negotiation.Vary = ["Accept-Encoding", "User-Agent"]
 

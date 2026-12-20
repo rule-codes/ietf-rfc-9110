@@ -5,7 +5,7 @@
     @Suite
     struct `HTTP.Negotiation.Vary.Coder Tests` {
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Parse field names`() async throws {
             let parsed = HTTP.Negotiation.Vary.parse("Accept-Encoding, User-Agent")
 
@@ -14,7 +14,7 @@
             #expect(parsed?.variesOnAllAspects == false)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Parse all aspects`() async throws {
             let parsed = HTTP.Negotiation.Vary.parse("*")
 
@@ -22,7 +22,7 @@
             #expect(parsed?.variesOnAllAspects == true)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Parse with whitespace`() async throws {
             let parsed = HTTP.Negotiation.Vary.parse("  Accept-Encoding ,  User-Agent  ")
 
@@ -30,13 +30,13 @@
             #expect(parsed?.fieldNames == ["accept-encoding", "user-agent"])
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Parse empty string`() async throws {
             #expect(HTTP.Negotiation.Vary.parse("") == nil)
             #expect(HTTP.Negotiation.Vary.parse("  ") == nil)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `LosslessStringConvertible`() async throws {
             let vary = HTTP.Negotiation.Vary("Accept-Encoding, User-Agent")
 
@@ -44,7 +44,7 @@
             #expect(vary?.fieldNames == ["accept-encoding", "user-agent"])
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Round trip - format and parse`() async throws {
             let original = HTTP.Negotiation.Vary(fieldNames: ["Accept-Encoding", "User-Agent"])
             let headerValue = original.headerValue

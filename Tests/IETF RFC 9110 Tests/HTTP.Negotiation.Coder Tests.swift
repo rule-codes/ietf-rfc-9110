@@ -7,7 +7,7 @@
     @Suite
     struct `HTTP.Negotiation.Coder Tests` {
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Quality value parsing`() async throws {
             let q1 = HTTP.Negotiation.QualityValue.parse("1.0")
             #expect(q1?.thousandths == 1000)
@@ -22,7 +22,7 @@
             #expect(invalid == nil)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Media type preference parsing - simple`() async throws {
             let prefs = HTTP.Negotiation.MediaTypePreference.parse("application/json")
 
@@ -31,7 +31,7 @@
             #expect(prefs[0].quality.thousandths == 1000)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Media type preference parsing - with quality`() async throws {
             let prefs = HTTP.Negotiation.MediaTypePreference.parse("application/json;q=0.9")
 
@@ -40,7 +40,7 @@
             #expect(prefs[0].quality.thousandths == 900)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Malformed explicit weights are rejected by every preference parser`() async throws {
             #expect(
                 HTTP.Negotiation.MediaTypePreference.parse("application/json;q=1.001")
@@ -57,7 +57,7 @@
             )
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Media type preference parsing - multiple`() async throws {
             let prefs = HTTP.Negotiation.MediaTypePreference.parse(
                 "text/html, application/json;q=0.9, */*;q=0.1"
@@ -75,7 +75,7 @@
             #expect(prefs[2].quality.thousandths == 100)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Media type preference parsing - specificity`() async throws {
 
             let prefs = HTTP.Negotiation.MediaTypePreference.parse(
@@ -89,7 +89,7 @@
             #expect(prefs[2].range == .any)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Select media type - exact match`() async throws {
             let available = [HTTP.MediaType.json, HTTP.MediaType.xml]
             let selected = HTTP.Negotiation.selectMediaType(
@@ -100,7 +100,7 @@
             #expect(selected == .json)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Select media type - quality preference`() async throws {
             let available = [HTTP.MediaType.json, HTTP.MediaType.xml]
             let selected = HTTP.Negotiation.selectMediaType(
@@ -111,7 +111,7 @@
             #expect(selected == .json)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Select media type - wildcard`() async throws {
             let available = [HTTP.MediaType.json, HTTP.MediaType.html]
             let selected = HTTP.Negotiation.selectMediaType(
@@ -122,7 +122,7 @@
             #expect(selected == .html)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Select media type - wildcard all`() async throws {
             let available = [HTTP.MediaType.json, HTTP.MediaType.html]
             let selected = HTTP.Negotiation.selectMediaType(
@@ -133,7 +133,7 @@
             #expect(selected == .json)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Select media type - no match`() async throws {
             let available = [HTTP.MediaType.json]
             let selected = HTTP.Negotiation.selectMediaType(
@@ -144,7 +144,7 @@
             #expect(selected == nil)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Select media types - multiple`() async throws {
             let available = [HTTP.MediaType.json, HTTP.MediaType.xmlApp, HTTP.MediaType.html]
             let selected = HTTP.Negotiation.selectMediaTypes(
@@ -158,7 +158,7 @@
             #expect(selected[2] == .html)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Select media types - wildcard`() async throws {
             let available = [HTTP.MediaType.json, HTTP.MediaType.xml, HTTP.MediaType.html]
             let selected = HTTP.Negotiation.selectMediaTypes(
@@ -171,7 +171,7 @@
             #expect(selected[0] == .json || selected[0] == .xml)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Select media types - zero quality excluded`() async throws {
             let available = [HTTP.MediaType.json, HTTP.MediaType.html]
             let selected = HTTP.Negotiation.selectMediaTypes(

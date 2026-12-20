@@ -6,7 +6,7 @@
     @Suite
     struct `HTTP.Representation.Validator.EntityTag.Coder Tests` {
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Parse strong ETag`() async throws {
             let parsed = HTTP.Representation.Validator.EntityTag.parse("\"abc123\"")
 
@@ -14,7 +14,7 @@
             #expect(parsed?.isWeak == false)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Parse weak ETag`() async throws {
             let parsed = HTTP.Representation.Validator.EntityTag.parse("W/\"abc123\"")
 
@@ -22,14 +22,14 @@
             #expect(parsed?.isWeak == true)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Parse invalid ETag`() async throws {
             #expect(HTTP.Representation.Validator.EntityTag.parse("invalid") == nil)
             #expect(HTTP.Representation.Validator.EntityTag.parse("") == nil)
             #expect(HTTP.Representation.Validator.EntityTag.parse("abc123") == nil)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Codable - strong`() async throws {
             let encoder = JSONEncoder()
             let decoder = JSONDecoder()
@@ -41,7 +41,7 @@
             #expect(decoded == etag)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Codable - weak`() async throws {
             let encoder = JSONEncoder()
             let decoder = JSONDecoder()
@@ -53,7 +53,7 @@
             #expect(decoded == etag)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `String literal`() async throws {
             let strong = try #require(HTTP.Representation.Validator.EntityTag("\"abc\""))
             #expect(strong.value == "abc")
