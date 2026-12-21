@@ -147,4 +147,12 @@ extension IETF.RFC.`9110`.Field.Name {
     public static var upgrade: Self { Self(unchecked: "Upgrade") }
 
     public static var allow: Self { Self(unchecked: "Allow") }
+
+    public static var cookie: Self { Self(unchecked: "Cookie") }
+
+    public static var setCookie: Self { Self(unchecked: "Set-Cookie") }
+
+    public static var origin: Self { Self(unchecked: "Origin") }
+
+    public static var strictTransportSecurity: Self { Self(unchecked: "Strict-Transport-Security") }
 }
