@@ -43,8 +43,8 @@
         }
 
         @Test
-        func `a reason phrase keeps its bytes in one array`() {
-            Self.record("IETF.RFC.`9110`.Status.Reason.init(_: IETF.RFC.`9110`.Status)", expected: 1) {
+        func `a standard reason phrase is built once and shared`() {
+            Self.record("IETF.RFC.`9110`.Status.Reason.init(_: IETF.RFC.`9110`.Status)", expected: 0) {
                 Benchmark.consume(IETF.RFC.`9110`.Status.Reason(IETF.RFC.`9110`.Status.ok))
             }
         }
