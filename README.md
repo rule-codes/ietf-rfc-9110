@@ -33,8 +33,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 ### IETF_RFC_9110
 
-- `IETF.RFC.6838.MediaType.Coder` (struct)
-- `IETF.RFC.6838.MediaType.Coder.Failure` (typealias)
 - `IETF.RFC.9110` (enum)
 - `IETF.RFC.9110.Authentication` (enum)
 - `IETF.RFC.9110.Authentication.Challenge` (struct)
