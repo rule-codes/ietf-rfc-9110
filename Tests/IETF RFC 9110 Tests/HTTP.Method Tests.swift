@@ -11,3 +11,44 @@ struct `HTTP.Method Tests` {
         #expect(HTTP.Method(rawValue: "PATCH") == .patch)
     }
 }
+
+extension `HTTP.Method Tests` {
+    @Test(
+        arguments: [
+            (.get, "GET", true, true, true),
+            (.head, "HEAD", true, true, true),
+            (.post, "POST", false, false, true),
+            (.put, "PUT", false, true, false),
+            (.delete, "DELETE", false, true, false),
+            (.connect, "CONNECT", false, false, false),
+            (.options, "OPTIONS", true, true, false),
+            (.trace, "TRACE", true, true, false),
+            (.patch, "PATCH", false, false, false),
+        ] as [(HTTP.Method, String, Bool, Bool, Bool)]
+    )
+    func `a registered method has its token and properties however it is made`(
+        _ method: HTTP.Method,
+        _ token: String,
+        _ safe: Bool,
+        _ idempotent: Bool,
+        _ cacheable: Bool
+    ) {
+        #expect(method.rawValue == token)
+        #expect(method.description == token)
+        #expect(method.isSafe == safe)
+        #expect(method.isIdempotent == idempotent)
+        #expect(method.isCacheable == cacheable)
+        #expect(HTTP.Method(token) == method)
+        #expect(Set([method, HTTP.Method(rawValue: token)]).count == 1)
+        #expect(HTTP.Method.allCases.contains(method))
+    }
+
+    @Test
+    func `a string literal names a method, registered or not`() {
+        let get: HTTP.Method = "GET"
+        let other: HTTP.Method = "PURGE"
+        #expect(get == .get)
+        #expect(!other.isSafe)
+        #expect(HTTP.Method.allCases.count == 9)
+    }
+}

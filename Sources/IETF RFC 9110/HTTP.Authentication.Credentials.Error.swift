@@ -5,3 +5,5 @@ extension IETF.RFC.`9110`.Authentication.Credentials {
         case usernameContainsColon
     }
 }
+
+extension IETF.RFC.`9110`.Authentication.Credentials.Error: Swift.Hashable {}

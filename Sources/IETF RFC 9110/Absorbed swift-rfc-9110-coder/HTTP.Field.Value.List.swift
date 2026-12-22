@@ -79,7 +79,7 @@
     extension IETF.RFC.`9110`.Field.Value {
 
         public static func tokens(in headerValue: String) -> [String] {
-            var input = [Byte](utf8: headerValue)[...]
+            var input = ArraySlice([Byte](utf8: headerValue))
             let list = List(IETF.RFC.`9110`.Token.coder, rejected: { $0 == .empty })
             do throws(List<IETF.RFC.`9110`.Token.Coder<ArraySlice<Byte>, [Byte]>>.Error) {
                 return try list.parse(&input).map(\.description)
@@ -89,7 +89,7 @@
         }
 
         public static func directives(in headerValue: String) -> [(name: String, value: String?)] {
-            var input = [Byte](utf8: headerValue)[...]
+            var input = ArraySlice([Byte](utf8: headerValue))
             let list = List(IETF.RFC.`9110`.Field.Value.Directive.Coder<ArraySlice<Byte>, [Byte]>())
             do throws(List<IETF.RFC.`9110`.Field.Value.Directive.Coder<ArraySlice<Byte>, [Byte]>>.Error) {
                 return try list.parse(&input)

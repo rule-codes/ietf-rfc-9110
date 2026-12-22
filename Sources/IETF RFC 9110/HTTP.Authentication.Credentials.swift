@@ -3,7 +3,7 @@ import IETF_RFC_4648
 
 extension IETF.RFC.`9110`.Authentication {
 
-    @frozen public struct Credentials: Sendable, Equatable {
+    @frozen public struct Credentials: Equatable {
 
         public let scheme: Scheme
 
@@ -51,3 +51,5 @@ extension IETF.RFC.`9110`.Authentication.Credentials {
         Self(scheme: .bearer, token: token)
     }
 }
+
+extension IETF.RFC.`9110`.Authentication.Credentials: Swift.Hashable {}

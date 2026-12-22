@@ -1,6 +1,6 @@
 extension IETF.RFC.`9110`.Negotiation {
 
-    @frozen public struct CharsetPreference: Sendable, Equatable {
+    @frozen public struct CharsetPreference: Equatable {
 
         public let charset: String
 
@@ -22,3 +22,5 @@ extension IETF.RFC.`9110`.Negotiation.CharsetPreference: CustomStringConvertible
         return "\(charset);q=\(quality)"
     }
 }
+
+extension IETF.RFC.`9110`.Negotiation.CharsetPreference: Swift.Hashable {}

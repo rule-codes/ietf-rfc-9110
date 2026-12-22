@@ -2,7 +2,7 @@ public import IETF_RFC_3986
 
 extension IETF.RFC.`9110`.Target {
 
-    @frozen public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Equatable {
 
         case empty
 
@@ -15,3 +15,5 @@ extension IETF.RFC.`9110`.Target {
         case relative(String)
     }
 }
+
+extension IETF.RFC.`9110`.Target.Error: Swift.Hashable {}

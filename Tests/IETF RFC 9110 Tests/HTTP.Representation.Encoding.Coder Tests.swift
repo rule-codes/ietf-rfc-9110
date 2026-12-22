@@ -40,4 +40,11 @@
         }
 
     }
+    extension `HTTP.Representation.Encoding.Coder Tests` {
+        @Test
+        func `a language list is read token by token`() {
+            #expect(HTTP.Representation.Language.parse("en, ,NL") == [.english, .dutch])
+            #expect(HTTP.Representation.Language.parse("@").isEmpty)
+        }
+    }
 #endif

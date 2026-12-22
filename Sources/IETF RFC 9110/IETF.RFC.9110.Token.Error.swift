@@ -4,3 +4,5 @@ extension IETF.RFC.`9110`.Token {
         case invalidCharacter(UInt8)
     }
 }
+
+extension IETF.RFC.`9110`.Token.Error: Swift.Hashable {}

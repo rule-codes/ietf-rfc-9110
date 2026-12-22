@@ -1,6 +1,6 @@
 extension IETF.RFC.`9110`.Negotiation {
 
-    @frozen public struct EncodingPreference: Sendable, Equatable {
+    @frozen public struct EncodingPreference: Equatable {
 
         public let encoding: IETF.RFC.`9110`.Representation.Encoding
 
@@ -64,3 +64,5 @@ extension IETF.RFC.`9110`.Negotiation.EncodingPreference {
         return best?.encoding
     }
 }
+
+extension IETF.RFC.`9110`.Negotiation.EncodingPreference: Swift.Hashable {}

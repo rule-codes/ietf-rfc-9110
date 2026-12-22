@@ -1,6 +1,6 @@
 extension IETF.RFC.`9110`.Negotiation {
 
-    @frozen public struct LanguagePreference: Sendable, Equatable {
+    @frozen public struct LanguagePreference: Equatable {
 
         public let language: LanguageRange
 
@@ -83,7 +83,7 @@ extension IETF.RFC.`9110`.Negotiation.LanguagePreference {
 
         let tag = tag.lowercased()
         var fallback: (quality: IETF.RFC.`9110`.Negotiation.QualityValue, position: Int, truncation: Int)?
-        let last = tag.lastIndex(of: "-").map { tag[tag.index(after: $0)...] } ?? tag[...]
+        let last = tag.lastIndex(of: "-").map { tag[tag.index(after: $0)...] } ?? Substring(tag)
         if last.count > 1 {
             for (index, preference) in preferences.enumerated() where preference.quality > .zero {
                 let range = preference.language.value.lowercased()
@@ -140,3 +140,5 @@ extension IETF.RFC.`9110`.Negotiation.LanguagePreference {
         return best.map { ($0.quality, $0.position) }
     }
 }
+
+extension IETF.RFC.`9110`.Negotiation.LanguagePreference: Swift.Hashable {}

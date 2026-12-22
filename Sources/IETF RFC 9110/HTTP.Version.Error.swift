@@ -3,3 +3,5 @@ extension IETF.RFC.`9110`.Version {
         case invalid(UInt)
     }
 }
+
+extension IETF.RFC.`9110`.Version.Error: Swift.Hashable {}

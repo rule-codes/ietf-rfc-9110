@@ -40,7 +40,7 @@
         }
 
         private static func entityTags(in headerValue: String) -> [IETF.RFC.`9110`.Representation.Validator.EntityTag]? {
-            var input = [Byte](utf8: headerValue)[...]
+            var input = ArraySlice([Byte](utf8: headerValue))
             let wildcard = Coder::Coder.Witness(ArraySlice<Byte>.self, [Byte].self) {
                 IETF.RFC.`9110`.OWS.Coder()
                 Coder::Coder.First.Literal<ArraySlice<Byte>, [Byte]>([Byte](utf8: "*"))
@@ -54,7 +54,7 @@
             } catch {
             }
 
-            input = [Byte](utf8: headerValue)[...]
+            input = ArraySlice([Byte](utf8: headerValue))
             let etags: [IETF.RFC.`9110`.Representation.Validator.EntityTag]
             let list = IETF.RFC.`9110`.Field.Value.List(IETF.RFC.`9110`.Representation.Validator.EntityTag.coder)
             do {

@@ -1,5 +1,5 @@
 extension IETF.RFC.`9110`.Message {
-    @frozen public struct Headers: Sendable, Equatable, Hashable {
+    @frozen public struct Headers: Equatable, Hashable {
         package var fields: [IETF.RFC.`9110`.Field]
 
         public init(_ fields: [IETF.RFC.`9110`.Field] = []) {

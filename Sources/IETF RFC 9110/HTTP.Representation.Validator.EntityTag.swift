@@ -1,6 +1,6 @@
 extension IETF.RFC.`9110`.Representation.Validator {
 
-    @frozen public struct EntityTag: Sendable, Equatable, Hashable {
+    @frozen public struct EntityTag: Equatable, Hashable {
 
         public let value: String
 

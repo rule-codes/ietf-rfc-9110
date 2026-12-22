@@ -44,7 +44,7 @@
 
     extension IETF.RFC.`9110`.Representation.Validator.EntityTag {
         public static func parse(_ headerValue: String) -> Self? {
-            var input = [Byte](utf8: headerValue)[...]
+            var input = ArraySlice([Byte](utf8: headerValue))
             do throws(Error) {
                 return try coder.parse(&input)
             } catch {

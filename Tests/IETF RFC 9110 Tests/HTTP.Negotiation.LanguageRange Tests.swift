@@ -1,3 +1,4 @@
+import Foundation
 import IETF_RFC_9110
 import Testing
 
@@ -18,5 +19,23 @@ struct `HTTP.Negotiation.LanguageRange Tests` {
         #expect(throws: IETF.RFC.`9110`.Negotiation.LanguageRange.Error.self) {
             _ = try IETF.RFC.`9110`.Negotiation.LanguageRange(text)
         }
+    }
+}
+
+extension `HTTP.Negotiation.LanguageRange Tests` {
+    @Test
+    func `ranges and preferences are written as their header text`() throws {
+        let range = try HTTP.Negotiation.LanguageRange("en-GB")
+        #expect(range.description == "en-GB")
+        #expect(HTTP.Negotiation.LanguagePreference(language: range, quality: .default).description == "en-GB")
+        #expect(HTTP.Negotiation.CharsetPreference(charset: "utf-8", quality: .default).description == "utf-8")
+        #expect(HTTP.Negotiation.EncodingPreference(encoding: .gzip, quality: .default).description == "gzip")
+    }
+
+    @Test
+    func `a language goes and comes back through its header and coded forms`() throws {
+        #expect(HTTP.Representation.Language.formatHeader([.english, .dutch]) == "en, nl")
+        let coded = try JSONEncoder().encode([HTTP.Representation.Language.french])
+        #expect(try JSONDecoder().decode([HTTP.Representation.Language].self, from: coded) == [.french])
     }
 }

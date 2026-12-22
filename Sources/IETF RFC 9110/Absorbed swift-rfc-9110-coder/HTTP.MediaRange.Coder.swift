@@ -88,7 +88,7 @@
         }
 
         public static func parse(_ string: String) -> Self? {
-            var input = [Byte](utf8: string)[...]
+            var input = ArraySlice([Byte](utf8: string))
             do throws(Error) {
                 return try coder.parse(&input)
             } catch {

@@ -87,3 +87,10 @@ struct `HTTP.Host Tests` {
         }
     }
 }
+
+extension `HTTP.Host Tests` {
+    @Test(arguments: ["a.example/x", "a.example?x", "a.example#x"])
+    func `a host with a path, query or fragment is refused`(_ value: String) {
+        #expect(throws: HTTP.Host.Error.self) { try HTTP.Host(value) }
+    }
+}

@@ -1,6 +1,6 @@
 extension IETF.RFC.`9110`.Negotiation {
 
-    @frozen public struct LanguageRange: Sendable, Equatable, Hashable {
+    @frozen public struct LanguageRange: Equatable, Hashable {
 
         public let value: String
 

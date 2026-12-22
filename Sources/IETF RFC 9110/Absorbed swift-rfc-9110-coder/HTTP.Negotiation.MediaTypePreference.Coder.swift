@@ -59,7 +59,7 @@
 
     extension IETF.RFC.`9110`.Negotiation.MediaTypePreference {
         public static func parse(_ headerValue: String) -> [Self] {
-            var input = [Byte](utf8: headerValue)[...]
+            var input = ArraySlice([Byte](utf8: headerValue))
             let preferences: [Self]
             do throws(IETF.RFC.`9110`.Field.Value.List<Coder<ArraySlice<Byte>, [Byte]>>.Error) {
                 preferences = try IETF.RFC.`9110`.Field.Value.List(coder).parse(&input)

@@ -85,7 +85,7 @@
 
     extension IETF.RFC.`9110`.Negotiation.QualityValue {
         public static func parse(_ string: String) -> Self? {
-            var input = [Byte](utf8: string)[...]
+            var input = ArraySlice([Byte](utf8: string))
             do throws(Error) {
                 let quality = try coder.parse(&input)
                 guard input.isEmpty else { return nil }

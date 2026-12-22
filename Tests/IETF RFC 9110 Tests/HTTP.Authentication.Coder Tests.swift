@@ -1,6 +1,9 @@
 #if Coder
+    import Byte
     import Foundation
     import IETF_RFC_9110
+    import Parser
+    import Serializer
     import Testing
 
     @Suite
@@ -56,5 +59,24 @@
             #expect(invalid == nil)
         }
 
+    }
+    extension `HTTP.Authentication.Coder Tests` {
+        @Test
+        func `a challenge is read with its parameters and written back`() throws {
+            let challenge = try #require(HTTP.Authentication.Challenge.parse("Basic realm=\"a\", charset=UTF-8"))
+            #expect(challenge.parameters == ["realm": "a", "charset": "UTF-8"])
+            var buffer: [Byte] = []
+            try HTTP.Authentication.Challenge.coder.serialize(challenge, into: &buffer)
+            var input = buffer[...]
+            #expect(try HTTP.Authentication.Challenge.coder.parse(&input) == challenge)
+            #expect(HTTP.Authentication.Challenge.parse("Basic")?.parameters == [:])
+            #expect(HTTP.Authentication.Challenge.parse("") == nil)
+        }
+
+        @Test
+        func `credentials need a scheme and a token`() {
+            #expect(HTTP.Authentication.Credentials.parse("Bearer abc")?.token == "abc")
+            #expect(HTTP.Authentication.Credentials.parse("Bearer") == nil)
+        }
     }
 #endif

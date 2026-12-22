@@ -4,7 +4,7 @@
     import Coder
     import Cursor
     import Parser
-    import IETF_RFC_9110
+    @testable import IETF_RFC_9110
     import Serializer
     import Testing
 
@@ -126,5 +126,50 @@
             #expect(HTTP.Precondition.parseIfNoneMatch(" * ") == .ifNoneMatch([HTTP.Precondition.wildcardTag]))
             #expect(HTTP.Precondition.parseIfMatch("nonsense") == nil)
         }
+    }
+    extension `Coder Tests` {
+        @Test
+        func `lists of tokens and directives skip empty elements and give nothing for a malformed list`() {
+            #expect(HTTP.Field.Value.tokens(in: "a, , b") == ["a", "b"])
+            #expect(HTTP.Field.Value.tokens(in: "@").isEmpty)
+            #expect(HTTP.Field.Value.directives(in: "no-cache, max-age=5").map(\.name) == ["no-cache", "max-age"])
+            #expect(HTTP.Field.Value.directives(in: "@").isEmpty)
+        }
+
+        @Test
+        func `a directive writes a token value bare and any other quoted`() throws {
+            let list = HTTP.Field.Value.List(HTTP.Field.Value.Directive.Coder<ArraySlice<Byte>, [Byte]>())
+            var buffer: [Byte] = []
+            try list.serialize([(name: "a", value: nil), (name: "b", value: "1"), (name: "c", value: "d e")], into: &buffer)
+            #expect(String(decoding: buffer.map(\.bitPattern), as: UTF8.self) == "a, b=1, c=\"d e\"")
+        }
+
+        @Test
+        func `a quoted string may escape a byte above ASCII and a parameter needs its equals sign`() throws {
+            var input = [Byte](utf8: "\"\\é\"")[...]
+            #expect(try HTTP.QuotedString.coder.parse(&input) == "é")
+            var parameter = [Byte](utf8: "name value")[...]
+            #expect(throws: HTTP.Parameter.Error.self) { try HTTP.Parameter.coder.parse(&parameter) }
+        }
+    }
+
+    extension `Coder Tests` {
+        @Test
+        func `a list refuses an element that reads nothing`() {
+            let list = HTTP.Field.Value.List(Idle())
+            var input = [Byte](utf8: "a")[...]
+            #expect(throws: (any Swift.Error).self) { try list.parse(&input) }
+        }
+    }
+
+    private struct Idle: Coding {
+        typealias Input = ArraySlice<Byte>
+        typealias Buffer = [Byte]
+        typealias Output = Void
+        typealias Failure = Never
+
+        borrowing func parse(_ input: inout ArraySlice<Byte>) {}
+
+        borrowing func serialize(_ output: Void, into buffer: inout [Byte]) {}
     }
 #endif

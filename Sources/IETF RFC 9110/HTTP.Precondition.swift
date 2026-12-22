@@ -2,7 +2,7 @@ public import IETF_RFC_5322
 
 extension IETF.RFC.`9110` {
 
-    @frozen public enum Precondition: Sendable, Equatable {
+    @frozen public enum Precondition: Equatable {
 
         case ifMatch([IETF.RFC.`9110`.Representation.Validator.EntityTag])
 
@@ -105,3 +105,5 @@ extension IETF.RFC.`9110`.Precondition {
         }
     }
 }
+
+extension IETF.RFC.`9110`.Precondition: Swift.Hashable {}

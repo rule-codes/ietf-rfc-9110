@@ -31,7 +31,7 @@
 
     extension IETF.RFC.`9110`.Negotiation.LanguagePreference {
         public static func parse(_ headerValue: String) -> [Self] {
-            var input = [Byte](utf8: headerValue)[...]
+            var input = ArraySlice([Byte](utf8: headerValue))
             let preferences: [Self]
             do throws(IETF.RFC.`9110`.Field.Value.List<Coder<ArraySlice<Byte>, [Byte]>>.Error) {
                 preferences = try IETF.RFC.`9110`.Field.Value.List(coder).parse(&input)
@@ -55,7 +55,7 @@
             of offered: [IETF.RFC.`9110`.Representation.Language],
             accepting field: String
         ) -> IETF.RFC.`9110`.Representation.Language? {
-            var input = [Byte](utf8: field)[...]
+            var input = ArraySlice([Byte](utf8: field))
             let preferences: [Self]
             do {
                 preferences = try IETF.RFC.`9110`.Field.Value.List(coder).parse(&input)
@@ -69,7 +69,7 @@
             of offered: [IETF.RFC.`9110`.Representation.Language],
             accepting field: String
         ) -> IETF.RFC.`9110`.Representation.Language? {
-            var input = [Byte](utf8: field)[...]
+            var input = ArraySlice([Byte](utf8: field))
             let preferences: [Self]
             do {
                 preferences = try IETF.RFC.`9110`.Field.Value.List(coder).parse(&input)

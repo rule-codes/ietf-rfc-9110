@@ -1,7 +1,9 @@
 #if Coder
+    import Byte
     import IANA_Media_Types
     import Foundation
     import IETF_RFC_9110
+    import Serializer
     import Testing
 
     @Suite
@@ -222,6 +224,45 @@
         func `An empty field, or one that does not parse, accepts the first language offered in lookup`() {
             #expect(HTTP.Negotiation.LanguagePreference.lookup(of: ["de", "en"], accepting: "") == "de")
             #expect(HTTP.Negotiation.LanguagePreference.lookup(of: ["de", "en"], accepting: "nl-BE;q=2") == "de")
+        }
+    }
+    extension `HTTP.Negotiation.Coder Tests` {
+        @Test
+        func `preferences are read in order of quality and written back`() throws {
+            let charsets = HTTP.Negotiation.CharsetPreference.parse("latin1;q=0.5, utf-8")
+            #expect(charsets.map(\.charset) == ["utf-8", "latin1"])
+            #expect(HTTP.Negotiation.CharsetPreference.parse("@").isEmpty)
+            var buffer: [Byte] = []
+            try HTTP.Negotiation.CharsetPreference.coder.serialize(charsets[1], into: &buffer)
+            #expect(String(decoding: buffer.map(\.bitPattern), as: UTF8.self) == "latin1;q=0.5")
+
+            let encodings = HTTP.Negotiation.EncodingPreference.parse("br;Q=0.5, gzip")
+            #expect(encodings.map(\.encoding.value) == ["gzip", "br"])
+            #expect(HTTP.Negotiation.EncodingPreference.parse("@").isEmpty)
+            buffer = []
+            try HTTP.Negotiation.EncodingPreference.coder.serialize(encodings[1], into: &buffer)
+            #expect(String(decoding: buffer.map(\.bitPattern), as: UTF8.self) == "br;q=0.5")
+
+            let languages = HTTP.Negotiation.LanguagePreference.parse("nl;q=0.5, en, en-GB")
+            #expect(languages.map(\.language.value) == ["en-GB", "en", "nl"])
+            #expect(HTTP.Negotiation.LanguagePreference.parse("@").isEmpty)
+            buffer = []
+            try HTTP.Negotiation.LanguagePreference.coder.serialize(languages[2], into: &buffer)
+            #expect(String(decoding: buffer.map(\.bitPattern), as: UTF8.self) == "nl;q=0.5")
+
+            #expect(HTTP.Negotiation.MediaTypePreference.parse("@").isEmpty)
+            #expect(HTTP.Negotiation.QualityValue.parse("0.5") != nil)
+            #expect(HTTP.Negotiation.QualityValue.parse("2") == nil)
+        }
+
+        @Test
+        func `an offered language is chosen by the accepted field, and none when the field asks for none`() {
+            let offered: [HTTP.Representation.Language] = [.english, .dutch]
+            #expect(HTTP.Negotiation.LanguagePreference.best(of: offered, accepting: "nl, en;q=0.5") == .dutch)
+            #expect(HTTP.Negotiation.LanguagePreference.best(of: offered, accepting: "@") == .english)
+            #expect(HTTP.Negotiation.LanguagePreference.lookup(of: offered, accepting: "nl-NL") == .dutch)
+            #expect(HTTP.Negotiation.LanguagePreference.lookup(of: offered, accepting: "@") == .english)
+            #expect(HTTP.Negotiation.LanguagePreference.lookup(of: [.french], accepting: "de") == nil)
         }
     }
 #endif

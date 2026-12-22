@@ -1,6 +1,9 @@
 #if Coder
+    import Byte
     import IANA_Media_Types
     import IETF_RFC_9110
+    import Parser
+    import Serializer
     import Testing
 
     @Suite
@@ -35,6 +38,23 @@
             #expect(try #require(HTTP.MediaRange.parse("application/*")).contains(.json))
             #expect(try #require(HTTP.MediaRange.parse("*/*")).contains(.json))
             #expect(try #require(HTTP.MediaRange.parse("text/*")).contains(.json) == false)
+        }
+    }
+    extension `HTTP.MediaType.Coder Tests` {
+        @Test
+        func `a media range is read, refused when a wildcard type names a subtype, and written back`() throws {
+            let any = try #require(HTTP.MediaRange.parse("*/*"))
+            let html = try #require(HTTP.MediaRange.parse("text/html;level=1"))
+            #expect(HTTP.MediaRange.parse("*/html") == nil)
+            #expect(HTTP.MediaRange.parse("text") == nil)
+            #expect(HTTP.MediaRange.parse("text/html;level") == nil)
+            #expect(HTTP.MediaRange.parse("text/html;") == nil)
+            for range in [any, html] {
+                var buffer: [Byte] = []
+                try HTTP.MediaRange.coder.serialize(range, into: &buffer)
+                var input = buffer[...]
+                #expect(try HTTP.MediaRange.coder.parse(&input) == range)
+            }
         }
     }
 #endif

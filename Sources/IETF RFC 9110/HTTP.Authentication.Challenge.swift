@@ -1,6 +1,6 @@
 extension IETF.RFC.`9110`.Authentication {
 
-    @frozen public struct Challenge: Sendable, Equatable {
+    @frozen public struct Challenge: Equatable {
 
         public let scheme: Scheme
 
@@ -63,3 +63,5 @@ extension IETF.RFC.`9110`.Authentication.Challenge: CustomStringConvertible {
 #if !hasFeature(Embedded)
     extension IETF.RFC.`9110`.Authentication.Challenge: Codable {}
 #endif
+
+extension IETF.RFC.`9110`.Authentication.Challenge: Swift.Hashable {}

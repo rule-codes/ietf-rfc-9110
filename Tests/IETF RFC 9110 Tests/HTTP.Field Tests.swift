@@ -67,3 +67,68 @@ struct `HTTP.Field Tests` {
         #expect(field.value.text == "application/json; charset=utf-8")
     }
 }
+
+extension `HTTP.Field Tests` {
+    @Test(
+        arguments: [
+            (.cacheControl, "Cache-Control"),
+            (.expect, "Expect"),
+            (.host, "Host"),
+            (.maxForwards, "Max-Forwards"),
+            (.pragma, "Pragma"),
+            (.range, "Range"),
+            (.te, "TE"),
+            (.from, "From"),
+            (.referer, "Referer"),
+            (.userAgent, "User-Agent"),
+            (.accept, "Accept"),
+            (.acceptCharset, "Accept-Charset"),
+            (.acceptEncoding, "Accept-Encoding"),
+            (.acceptLanguage, "Accept-Language"),
+            (.authorization, "Authorization"),
+            (.proxyAuthorization, "Proxy-Authorization"),
+            (.wwwAuthenticate, "WWW-Authenticate"),
+            (.proxyAuthenticate, "Proxy-Authenticate"),
+            (.age, "Age"),
+            (.expires, "Expires"),
+            (.date, "Date"),
+            (.location, "Location"),
+            (.retryAfter, "Retry-After"),
+            (.vary, "Vary"),
+            (.server, "Server"),
+            (.contentType, "Content-Type"),
+            (.contentEncoding, "Content-Encoding"),
+            (.contentLanguage, "Content-Language"),
+            (.contentLocation, "Content-Location"),
+            (.contentLength, "Content-Length"),
+            (.contentRange, "Content-Range"),
+            (.trailer, "Trailer"),
+            (.transferEncoding, "Transfer-Encoding"),
+            (.etag, "ETag"),
+            (.lastModified, "Last-Modified"),
+            (.ifMatch, "If-Match"),
+            (.ifNoneMatch, "If-None-Match"),
+            (.ifModifiedSince, "If-Modified-Since"),
+            (.ifUnmodifiedSince, "If-Unmodified-Since"),
+            (.ifRange, "If-Range"),
+            (.connection, "Connection"),
+            (.close, "close"),
+            (.keepAlive, "Keep-Alive"),
+            (.upgrade, "Upgrade"),
+            (.allow, "Allow"),
+            (.cookie, "Cookie"),
+            (.setCookie, "Set-Cookie"),
+            (.origin, "Origin"),
+            (.strictTransportSecurity, "Strict-Transport-Security"),
+        ] as [(HTTP.Field.Name, String)]
+    )
+    func `each registered field name is spelled as the registry spells it`(_ name: HTTP.Field.Name, _ spelling: String) {
+        #expect(name.rawValue == spelling)
+        #expect(name.description == spelling)
+    }
+
+    @Test
+    func `a field is written as its name, a colon and its value`() throws {
+        #expect(try HTTP.Field(name: "Server", value: "one").description == "Server: one")
+    }
+}

@@ -1,6 +1,6 @@
 extension IETF.RFC.`9110`.Negotiation {
 
-    @frozen public struct MediaTypePreference: Sendable, Equatable {
+    @frozen public struct MediaTypePreference: Equatable {
 
         public let range: IETF.RFC.`9110`.MediaRange
 
@@ -22,3 +22,5 @@ extension IETF.RFC.`9110`.Negotiation.MediaTypePreference: CustomStringConvertib
         return "\(range);q=\(quality)"
     }
 }
+
+extension IETF.RFC.`9110`.Negotiation.MediaTypePreference: Swift.Hashable {}

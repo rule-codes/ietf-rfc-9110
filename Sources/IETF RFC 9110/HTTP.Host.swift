@@ -3,7 +3,7 @@ public import IETF_RFC_3986
 
 extension IETF.RFC.`9110` {
 
-    @frozen public struct Host: Sendable, Equatable, Hashable {
+    @frozen public struct Host: Equatable, Hashable {
 
         public let host: IETF.RFC.`3986`.URI.Host
 
@@ -41,7 +41,7 @@ extension IETF.RFC.`9110`.Host {
             hostText = value[..<colon]
             portText = value[value.index(after: colon)...]
         } else {
-            hostText = value[...]
+            hostText = Substring(value)
             portText = nil
         }
 

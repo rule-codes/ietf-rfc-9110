@@ -1,6 +1,6 @@
 extension IETF.RFC.`9110` {
 
-    @frozen public struct MediaRange: Sendable, Hashable {
+    @frozen public struct MediaRange: Hashable {
 
         public let type: IETF.RFC.`6838`.MediaType.Name?
 

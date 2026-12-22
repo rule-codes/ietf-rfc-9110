@@ -1,6 +1,6 @@
 extension IETF.RFC.`9110` {
 
-    @frozen public struct Field: Sendable, Hashable {
+    @frozen public struct Field: Hashable {
 
         public let name: Name
 

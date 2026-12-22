@@ -47,7 +47,9 @@
             guard let value = output.value else { return }
             buffer.append(Byte(bitPattern: 0x3D))
             do throws(IETF.RFC.`9110`.Token.Error) {
-                try IETF.RFC.`9110`.Token.Coder<Input, Buffer>().serialize(IETF.RFC.`9110`.Token(unchecked: value), into: &buffer)
+                var token = Buffer()
+                try IETF.RFC.`9110`.Token.Coder<Input, Buffer>().serialize(IETF.RFC.`9110`.Token(unchecked: value), into: &token)
+                buffer.append(contentsOf: token)
             } catch {
                 do throws(IETF.RFC.`9110`.QuotedString.Error) {
                     try IETF.RFC.`9110`.QuotedString.Coder<Input, Buffer>().serialize(value, into: &buffer)
