@@ -1,29 +1,158 @@
 # ietf-rfc-9110
 
-Use this package when you work with HTTP meaning that does not depend on the protocol version: methods, status codes, header fields, media types, content negotiation, entity tags and conditional requests. Start from `IETF.RFC.`9110`.Message.Request` and `IETF.RFC.`9110`.Message.Response`, or from `IETF.RFC.`9110`.Negotiation` when you choose a representation from an Accept header. To reach the same types as `HTTP.*`, use http-router. For HTTP/1.1 message framing use ietf-rfc-9112, and for caching rules use ietf-rfc-9111.
+Use this package when you work with HTTP meaning that does not depend on the protocol version: methods, status codes, header fields, media types, content negotiation, entity tags and conditional requests.
 
-## Laws
+Class: standard.
 
-- `IETF.RFC.`9110`.Field.Name` and `IETF.RFC.`9110`.Authentication.Scheme` compare and hash without regard to case, and keep the spelling they were given.
-- `IETF.RFC.`9110`.Field.Value.init(_:)` refuses only CR and LF. A field name must be a non-empty token.
-- `IETF.RFC.`9110`.Field.Value.text` is the value's text exactly as given, whitespace included, and `utf8` is that text as UTF-8 code units. Read these instead of `rawValue`.
-- `IETF.RFC.`9110`.Message.Headers` keeps every field line in the order given, duplicates included. Looking up a name returns all its values in that order.
-- `IETF.RFC.`9110`.MediaType` is the RFC 6838 media type of ietf-rfc-6838: its type and subtype are RFC 6838 names, lowercased, and its parameters keep their order. Equality takes the parameters into account. The registered constants (`.json`, `.html`, `.png` and the others) are in iana-media-types.
-- `IETF.RFC.`9110`.MediaRange` is a media range of an Accept field: `*/*`, `type/*` or a media type. `contains(_:)` and `MediaType.matches(_:)` compare type and subtype and leave parameters out.
-- `IETF.RFC.`9110`.MediaType.matches(_:)` treats its argument as the range. `application/json` matches `application/*` and `*/*`, not the other way round. A media type never holds a star: parsing `text/*` as a media type fails.
-- `IETF.RFC.`9110`.Representation.Encoding`, `IETF.RFC.`9110`.Negotiation.CharsetPreference` and the field names in `IETF.RFC.`9110`.Negotiation.Vary` are lowercased.
-- `IETF.RFC.`9110`.Negotiation.Vary.matches(requestHeaders:cachedRequestHeaders:)` looks headers up by lowercased name, so both dictionaries need lowercased keys. `IETF.RFC.`9110`.Negotiation.Vary.all` includes every field and never matches.
-- A quality value is a whole number of thousandths from 0 to 1000. Parsing accepts at most three decimals, and `1` may only be followed by zeros, so `0.1234` and `1.001` are refused. It prints without trailing zeros, as `1`, `0.9` or `0`.
-- Parsed Accept preferences are sorted by quality, highest first. Among media types of equal quality, `type/subtype` comes before `type/*`, which comes before `*/*`. Among languages of equal quality, the longer tag comes first.
-- One malformed element makes a whole field value list fail, so a header with one bad weight parses to no preferences at all. Empty list elements and whitespace around commas are allowed. Lists are written with a comma and a space.
-- `IETF.RFC.`9110`.Negotiation.selectMediaTypes(from:acceptHeader:)` leaves out anything whose best matching quality is 0.
-- `IETF.RFC.`9110`.Negotiation.LanguagePreference.best(of:accepting:)` matches by RFC 4647 basic filtering, without regard to case: `en` matches `en-GB` but not `eng`, and `*` matches every tag. Each offered language takes the quality of the most specific range that matches it, and a quality of 0 excludes it. On equal quality, the range listed first wins, with `*` after every named range, then the language offered first. With no preferences, the first language offered wins. The overload that takes the field text needs the `Coder` trait, and a field that does not parse counts as no preferences.
-- `IETF.RFC.`9110`.Negotiation.LanguagePreference.lookup(of:accepting:)` matches as `best(of:accepting:)` does, and a range also falls back to an offered tag that equals its first subtags, as in the lookup of RFC 4647 section 3.4: `nl-BE` falls back to `nl`, but not to `nl-NL`. The tag takes the quality and the position of the range, after an offered tag that the range matches without truncation. A range that matches a tag without truncation sets its quality before a fallback does, so `nl-BE, nl;q=0` excludes `nl`, and a range of quality 0 does not fall back. `*` ranks after every named range. `best(of:accepting:)` does not fall back: for `nl-BE` against `en` and `nl` it gives nothing.
-- `IETF.RFC.`9110`.MediaType.utf8` and `with(charset:)` set the `charset` parameter last and replace any earlier `charset`. Parameter names are lowercased when read, so `charset` finds `Charset` too.
-- `IETF.RFC.`9110`.Host.init(_:)` reads a Host field value as `uri-host [ ":" port ]`. It refuses an empty value, user information, a path, query or fragment, and a port that is not a decimal number up to 65535. A `:` with nothing after it gives no port. `authority` gives the same value as an RFC 3986 authority.
-- `IETF.RFC.`9110`.Representation.Validator.EntityTag.strongCompare(_:_:)` is true only when both tags are strong and equal. `IETF.RFC.`9110`.Representation.Validator.EntityTag.weakCompare(_:_:)` ignores weakness. Plain equality counts weakness, so `W/"a"` and `"a"` are not equal.
-- HTTP dates are written as IMF-fixdate in GMT, such as `Sun, 06 Nov 1994 08:49:37 GMT`. Parsing also accepts the obsolete RFC 850 and asctime forms. An RFC 850 two-digit year below 70 is read as 20xx, and any other as 19xx.
-- `IETF.RFC.`9110`.Authentication.Challenge.headerValue` writes parameters sorted by name. A value that is a token is written bare. Any other value, including an empty one, is quoted with `"` and `\` escaped.
-- `IETF.RFC.`9110`.Authentication.Credentials.basic(username:password:)` refuses a username containing `:` (RFC 7617) and encodes `username:password` as UTF-8, then Base64. When credentials are parsed, the token is everything after the scheme and its whitespace, with trailing whitespace removed.
-- `IETF.RFC.`9110`.Parameter.coder` writes a value as a token when it is one and quoted otherwise, and unescapes quoted values when parsing. A media type's `description` quotes the same way.
-- `IETF.RFC.`9110`.Representation.Validator.EntityTag` encodes as their header text and decode by parsing it. Text that does not parse fails to decode with a data-corrupted `DecodingError`.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main")`
+- `.product(name: "IETF RFC 9110", package: "ietf-rfc-9110")`
+- `.product(name: "IETF RFC 9110 Additional Status Codes", package: "ietf-rfc-9110")`
+
+## Products
+
+- `IETF RFC 9110` (library)
+- `IETF RFC 9110 Additional Status Codes` (library)
+
+## Traits
+
+- `Coder`
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### IETF_RFC_9110
+
+- `IETF.RFC.6838.MediaType.Coder` (struct)
+- `IETF.RFC.6838.MediaType.Coder.Failure` (typealias)
+- `IETF.RFC.9110` (enum)
+- `IETF.RFC.9110.Authentication` (enum)
+- `IETF.RFC.9110.Authentication.Challenge` (struct)
+- `IETF.RFC.9110.Authentication.Challenge.Coder` (struct)
+- `IETF.RFC.9110.Authentication.Challenge.Coder.Failure` (typealias)
+- `IETF.RFC.9110.Authentication.Challenge.Error` (enum)
+- `IETF.RFC.9110.Authentication.Credentials` (struct)
+- `IETF.RFC.9110.Authentication.Credentials.Coder` (struct)
+- `IETF.RFC.9110.Authentication.Credentials.Coder.Failure` (typealias)
+- `IETF.RFC.9110.Authentication.Credentials.Error` (enum)
+- `IETF.RFC.9110.Authentication.Scheme` (struct)
+- `IETF.RFC.9110.Field` (struct)
+- `IETF.RFC.9110.Field.Error` (enum)
+- `IETF.RFC.9110.Field.Name` (struct)
+- `IETF.RFC.9110.Field.Name.Error` (enum)
+- `IETF.RFC.9110.Field.Value` (struct)
+- `IETF.RFC.9110.Field.Value.Delimiter` (enum)
+- `IETF.RFC.9110.Field.Value.Delimiter.Coder` (struct)
+- `IETF.RFC.9110.Field.Value.Delimiter.Coder.Failure` (typealias)
+- `IETF.RFC.9110.Field.Value.Delimiter.Coder.Output` (typealias)
+- `IETF.RFC.9110.Field.Value.Delimiter.Error` (enum)
+- `IETF.RFC.9110.Field.Value.List` (struct)
+- `IETF.RFC.9110.Field.Value.List.Error` (enum)
+- `IETF.RFC.9110.Field.Value.List.Failure` (typealias)
+- `IETF.RFC.9110.Field.Value.List.Output` (typealias)
+- `IETF.RFC.9110.Host` (struct)
+- `IETF.RFC.9110.Host.Error` (enum)
+- `IETF.RFC.9110.MediaRange` (struct)
+- `IETF.RFC.9110.MediaRange.Coder` (struct)
+- `IETF.RFC.9110.MediaRange.Coder.Failure` (typealias)
+- `IETF.RFC.9110.MediaRange.Error` (enum)
+- `IETF.RFC.9110.MediaType` (typealias)
+- `IETF.RFC.9110.Message` (enum)
+- `IETF.RFC.9110.Message.Headers` (struct)
+- `IETF.RFC.9110.Message.Headers.Index` (typealias)
+- `IETF.RFC.9110.Message.Headers.Side` (enum)
+- `IETF.RFC.9110.Message.Request` (struct)
+- `IETF.RFC.9110.Message.Request.Checkpoint` (typealias)
+- `IETF.RFC.9110.Message.Response` (struct)
+- `IETF.RFC.9110.Message.Response.Checkpoint` (typealias)
+- `IETF.RFC.9110.Message.Trailers` (struct)
+- `IETF.RFC.9110.Message.Trailers.Index` (typealias)
+- `IETF.RFC.9110.Method` (struct)
+- `IETF.RFC.9110.Negotiation` (enum)
+- `IETF.RFC.9110.Negotiation.CharsetPreference` (struct)
+- `IETF.RFC.9110.Negotiation.CharsetPreference.Coder` (struct)
+- `IETF.RFC.9110.Negotiation.CharsetPreference.Coder.Failure` (typealias)
+- `IETF.RFC.9110.Negotiation.EncodingPreference` (struct)
+- `IETF.RFC.9110.Negotiation.EncodingPreference.Coder` (struct)
+- `IETF.RFC.9110.Negotiation.EncodingPreference.Coder.Failure` (typealias)
+- `IETF.RFC.9110.Negotiation.LanguagePreference` (struct)
+- `IETF.RFC.9110.Negotiation.LanguagePreference.Coder` (struct)
+- `IETF.RFC.9110.Negotiation.LanguagePreference.Coder.Failure` (typealias)
+- `IETF.RFC.9110.Negotiation.LanguageRange` (struct)
+- `IETF.RFC.9110.Negotiation.LanguageRange.Error` (enum)
+- `IETF.RFC.9110.Negotiation.MediaTypePreference` (struct)
+- `IETF.RFC.9110.Negotiation.MediaTypePreference.Coder` (struct)
+- `IETF.RFC.9110.Negotiation.MediaTypePreference.Coder.Failure` (typealias)
+- `IETF.RFC.9110.Negotiation.MediaTypePreference.Coder.Output` (typealias)
+- `IETF.RFC.9110.Negotiation.MediaTypePreference.Error` (enum)
+- `IETF.RFC.9110.Negotiation.QualityValue` (struct)
+- `IETF.RFC.9110.Negotiation.QualityValue.Coder` (struct)
+- `IETF.RFC.9110.Negotiation.QualityValue.Coder.Failure` (typealias)
+- `IETF.RFC.9110.Negotiation.QualityValue.Coder.Output` (typealias)
+- `IETF.RFC.9110.Negotiation.QualityValue.Error` (enum)
+- `IETF.RFC.9110.Negotiation.Vary` (struct)
+- `IETF.RFC.9110.Negotiation.Weight` (enum)
+- `IETF.RFC.9110.Negotiation.Weight.Coder` (struct)
+- `IETF.RFC.9110.Negotiation.Weight.Coder.Failure` (typealias)
+- `IETF.RFC.9110.Negotiation.Weight.Error` (enum)
+- `IETF.RFC.9110.Negotiation.Weighted` (struct)
+- `IETF.RFC.9110.Negotiation.Weighted.Error` (enum)
+- `IETF.RFC.9110.Negotiation.Weighted.Failure` (typealias)
+- `IETF.RFC.9110.Negotiation.Weighted.Output` (typealias)
+- `IETF.RFC.9110.OWS` (enum)
+- `IETF.RFC.9110.OWS.Coder` (struct)
+- `IETF.RFC.9110.OWS.Coder.Failure` (typealias)
+- `IETF.RFC.9110.OWS.Coder.Output` (typealias)
+- `IETF.RFC.9110.Parameter` (struct)
+- `IETF.RFC.9110.Parameter.Coder` (struct)
+- `IETF.RFC.9110.Parameter.Coder.Failure` (typealias)
+- `IETF.RFC.9110.Parameter.Error` (enum)
+- `IETF.RFC.9110.Parameter.Prefixed` (struct)
+- `IETF.RFC.9110.Parameter.Prefixed.Failure` (typealias)
+- `IETF.RFC.9110.Parameter.Value` (struct)
+- `IETF.RFC.9110.Parameter.Value.Failure` (typealias)
+- `IETF.RFC.9110.Parameter.Value.Output` (typealias)
+- `IETF.RFC.9110.Precondition` (enum)
+- `IETF.RFC.9110.QuotedString` (enum)
+- `IETF.RFC.9110.QuotedString.Coder` (struct)
+- `IETF.RFC.9110.QuotedString.Coder.Failure` (typealias)
+- `IETF.RFC.9110.QuotedString.Coder.Output` (typealias)
+- `IETF.RFC.9110.QuotedString.Error` (enum)
+- `IETF.RFC.9110.RWS` (enum)
+- `IETF.RFC.9110.RWS.Coder` (struct)
+- `IETF.RFC.9110.RWS.Coder.Failure` (typealias)
+- `IETF.RFC.9110.RWS.Coder.Output` (typealias)
+- `IETF.RFC.9110.RWS.Error` (enum)
+- `IETF.RFC.9110.Representation` (enum)
+- `IETF.RFC.9110.Representation.Encoding` (struct)
+- `IETF.RFC.9110.Representation.Language` (struct)
+- `IETF.RFC.9110.Representation.Validator` (enum)
+- `IETF.RFC.9110.Representation.Validator.EntityTag` (struct)
+- `IETF.RFC.9110.Representation.Validator.EntityTag.Coder` (struct)
+- `IETF.RFC.9110.Representation.Validator.EntityTag.Coder.Failure` (typealias)
+- `IETF.RFC.9110.Representation.Validator.EntityTag.Error` (enum)
+- `IETF.RFC.9110.Status` (struct)
+- `IETF.RFC.9110.Status.Reason` (struct)
+- `IETF.RFC.9110.Target` (enum)
+- `IETF.RFC.9110.Target.Error` (enum)
+- `IETF.RFC.9110.Token` (struct)
+- `IETF.RFC.9110.Token.Coder` (struct)
+- `IETF.RFC.9110.Token.Coder.Failure` (typealias)
+- `IETF.RFC.9110.Token.Coder.Output` (typealias)
+- `IETF.RFC.9110.Token.Error` (enum)
+- `IETF.RFC.9110.Version` (struct)
+- `IETF.RFC.9110.Version.Error` (enum)
+
+### IETF_RFC_9110_Additional_Status_Codes
+
+- `IETF.RFC.6585` (enum)
