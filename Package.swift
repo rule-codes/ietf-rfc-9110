@@ -113,7 +113,6 @@ let package = Package(
             name: "IETF RFC 9110 Tests",
             dependencies: [
                 .target(name: "IETF RFC 9110"),
-                .product(name: "IETF RFC 6838", package: "ietf-rfc-6838"),
                 .product(name: "IANA Media Types", package: "iana-media-types"),
                 .product(name: "Checkpoint", package: "checkpoint"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
