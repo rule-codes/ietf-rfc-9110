@@ -9,7 +9,9 @@
         // WHY: built once and never mutated, so the counted calls only read it.
         nonisolated(unsafe) static let value = IETF.RFC.`9110`.Field.Value(unchecked: text)
         // WHY: built once and never mutated, so the counted calls only read it.
-        nonisolated(unsafe) static let mediaTypes: [IETF.RFC.`9110`.MediaType] = [.plain]
+        nonisolated(unsafe) static let mediaTypes: [IETF.RFC.`9110`.MediaType] = [
+            .init(type: .init(__unchecked: (), rawValue: "text"), subtype: .init(__unchecked: (), rawValue: "plain"))
+        ]
         // WHY: built once and never mutated, so the counted calls only read it.
         nonisolated(unsafe) static let languages: [IETF.RFC.`9110`.Representation.Language] = [.english]
     }
@@ -42,7 +44,12 @@
 
         @Test
         func `MediaType.init(_:) of a one-character input`() {
-            Self.record("IETF.RFC.`9110`.MediaType.init(_:)", expected: 5) { Benchmark.consume(IETF.RFC.`9110`.MediaType(Input.text)) }
+            Self.record("IETF.RFC.`9110`.MediaType.init(_:)", expected: 5) {
+                do throws(IETF.RFC.`9110`.MediaType.Error) {
+                    Benchmark.consume(try IETF.RFC.`9110`.MediaType(Input.text))
+                } catch {
+                }
+            }
         }
 
         @Test
@@ -62,14 +69,14 @@
 
         @Test
         func `Negotiation.LanguagePreference.best(of:accepting:) of a one-character input`() {
-            Self.record("IETF.RFC.`9110`.Negotiation.LanguagePreference.best(of:accepting:)", expected: 7) {
+            Self.record("IETF.RFC.`9110`.Negotiation.LanguagePreference.best(of: [IETF.RFC.`9110`.Representation.Language], accepting: String)", expected: 7) {
                 Benchmark.consume(IETF.RFC.`9110`.Negotiation.LanguagePreference.best(of: Input.languages, accepting: Input.text))
             }
         }
 
         @Test
         func `Negotiation.LanguagePreference.lookup(of:accepting:) of a one-character input`() {
-            Self.record("IETF.RFC.`9110`.Negotiation.LanguagePreference.lookup(of:accepting:)", expected: 7) {
+            Self.record("IETF.RFC.`9110`.Negotiation.LanguagePreference.lookup(of: [IETF.RFC.`9110`.Representation.Language], accepting: String)", expected: 7) {
                 Benchmark.consume(IETF.RFC.`9110`.Negotiation.LanguagePreference.lookup(of: Input.languages, accepting: Input.text))
             }
         }

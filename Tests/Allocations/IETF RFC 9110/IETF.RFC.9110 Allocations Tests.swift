@@ -41,5 +41,19 @@
                 Benchmark.consume(IETF.RFC.`9110`.Target(unchecked: "a"))
             }
         }
+
+        @Test
+        func `a reason phrase keeps its bytes in one array`() {
+            Self.record("IETF.RFC.`9110`.Status.Reason.init(_: IETF.RFC.`9110`.Status)", expected: 1) {
+                Benchmark.consume(IETF.RFC.`9110`.Status.Reason(IETF.RFC.`9110`.Status.ok))
+            }
+        }
+
+        @Test
+        func `the best encoding keeps the preferred qualities in one dictionary`() {
+            Self.record("IETF.RFC.`9110`.Negotiation.EncodingPreference.best(of:accepting:)", expected: 1) {
+                Benchmark.consume(IETF.RFC.`9110`.Negotiation.EncodingPreference.best(of: [.gzip], accepting: [.init(encoding: .gzip)]))
+            }
+        }
     }
 #endif
