@@ -8,6 +8,39 @@
     import Serializer
     import Testing
 
+    private struct Stalled: Cursor.`Protocol` {
+
+        struct Checkpoint: Equatable {
+            let position: Int
+
+            static func == (_: Self, _: Self) -> Bool { true }
+        }
+
+        typealias Element = Byte
+
+        typealias Failure = Never
+
+        let bytes: [Byte]
+
+        var position = 0
+
+        init(_ text: String) {
+            bytes = text.utf8.map(Byte.init(bitPattern:))
+        }
+
+        var checkpoint: Checkpoint { .init(position: position) }
+
+        mutating func seek(to checkpoint: Checkpoint) {
+            position = checkpoint.position
+        }
+
+        mutating func next() -> Byte? {
+            guard position < bytes.count else { return nil }
+            defer { position += 1 }
+            return bytes[position]
+        }
+    }
+
     @Suite
     struct `Coder Tests` {
 
@@ -125,6 +158,22 @@
 
             #expect(HTTP.Precondition.parseIfNoneMatch(" * ") == .ifNoneMatch([HTTP.Precondition.wildcardTag]))
             #expect(HTTP.Precondition.parseIfMatch("nonsense") == nil)
+        }
+
+        @Test
+        func `A media range refuses a parameter that the cursor reports no progress for`() {
+            var input = Stalled("text/html;level=1")
+            #expect(throws: HTTP.MediaRange.Error.invalidParameter(.expectedName(.empty))) {
+                _ = try HTTP.MediaRange.Coder<Stalled, [Byte]>().parse(&input)
+            }
+        }
+
+        @Test
+        func `A challenge refuses parameters that the cursor reports no progress for`() {
+            var input = Stalled("Basic ")
+            #expect(throws: HTTP.Authentication.Challenge.Error.expectedParameters) {
+                _ = try HTTP.Authentication.Challenge.Coder<Stalled, [Byte]>().parse(&input)
+            }
         }
     }
     extension `Coder Tests` {
