@@ -19,12 +19,12 @@
         }
 
         public static func parseIfModifiedSince(_ headerValue: String) -> IETF.RFC.`9110`.Precondition? {
-            guard let dateTime = IETF.RFC.`5322`.DateTime(httpDate: headerValue) else { return nil }
+            guard let dateTime = IETF.RFC.`9110`.Field.Value(unchecked: headerValue).dateTime else { return nil }
             return .ifModifiedSince(dateTime)
         }
 
         public static func parseIfUnmodifiedSince(_ headerValue: String) -> IETF.RFC.`9110`.Precondition? {
-            guard let dateTime = IETF.RFC.`5322`.DateTime(httpDate: headerValue) else { return nil }
+            guard let dateTime = IETF.RFC.`9110`.Field.Value(unchecked: headerValue).dateTime else { return nil }
             return .ifUnmodifiedSince(dateTime)
         }
 
@@ -35,7 +35,7 @@
                 return .ifRange(.entityTag(etag))
             }
 
-            guard let dateTime = IETF.RFC.`5322`.DateTime(httpDate: trimmed) else { return nil }
+            guard let dateTime = IETF.RFC.`9110`.Field.Value(unchecked: trimmed).dateTime else { return nil }
             return .ifRange(.lastModified(dateTime))
         }
 
@@ -83,16 +83,16 @@
                 return etags.map { $0.headerValue }.joined(separator: ", ")
 
             case .ifModifiedSince(let date):
-                return date.httpDate.description
+                return IETF.RFC.`9110`.Field.Value(dateTime: date).text
 
             case .ifUnmodifiedSince(let date):
-                return date.httpDate.description
+                return IETF.RFC.`9110`.Field.Value(dateTime: date).text
 
             case .ifRange(.entityTag(let etag)):
                 return etag.headerValue
 
             case .ifRange(.lastModified(let date)):
-                return date.httpDate.description
+                return IETF.RFC.`9110`.Field.Value(dateTime: date).text
             }
         }
     }

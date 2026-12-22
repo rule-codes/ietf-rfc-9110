@@ -28,7 +28,7 @@
             }
 
             var quality = IETF.RFC.`9110`.Negotiation.QualityValue.default
-            if let index = range.parameters.firstIndex(where: { $0.name == .q }) {
+            if let index = range.parameters.firstIndex(where: { $0.name.description == "q" }) {
                 guard let parsed = IETF.RFC.`9110`.Negotiation.QualityValue.parse(range.parameters[index].value) else {
                     throw .weight(.invalidQValue)
                 }
@@ -55,10 +55,6 @@
                 throw .weight(error)
             }
         }
-    }
-
-    extension IETF.RFC.`6838`.MediaType.Name {
-        static let q = Self(__unchecked: (), rawValue: "q")
     }
 
     extension IETF.RFC.`9110`.Negotiation.MediaTypePreference {

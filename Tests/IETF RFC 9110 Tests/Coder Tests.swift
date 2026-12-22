@@ -12,26 +12,28 @@
     struct `Coder Tests` {
 
         @Test
-        func `A media type with parameters round-trips`() throws {
+        func `A media type with parameters round-trips as a range`() throws {
             let mediaType = try HTTP.MediaType("text/html; charset=utf-8")
+            let range = HTTP.MediaRange(mediaType)
             var bytes: [Byte] = []
-            try HTTP.MediaType.coder.serialize(mediaType, into: &bytes)
+            try HTTP.MediaRange.coder.serialize(range, into: &bytes)
             #expect(bytes == "text/html; charset=utf-8".utf8.map(Byte.init(bitPattern:)))
 
             var input = bytes[...]
-            let decoded = try HTTP.MediaType.coder.parse(&input)
-            #expect(decoded == mediaType)
+            let decoded = try HTTP.MediaRange.coder.parse(&input)
+            #expect(decoded == range)
             #expect(decoded.parameters == mediaType.parameters)
             #expect(input.isEmpty)
         }
 
         @Test
-        func `A media type value agrees with its coder`() throws {
+        func `A media type is written as the range coder writes it`() throws {
             let mediaType = try HTTP.MediaType("multipart/form-data; boundary=\"a b; c\"; charset=utf-8")
+            let range = HTTP.MediaRange(mediaType)
             var bytes: [Byte] = []
-            try HTTP.MediaType.coder.serialize(mediaType, into: &bytes)
+            try HTTP.MediaRange.coder.serialize(range, into: &bytes)
             #expect(bytes == mediaType.description.utf8.map(Byte.init(bitPattern:)))
-            #expect(HTTP.MediaType.parse(mediaType.description)?.parameters == mediaType.parameters)
+            #expect(HTTP.MediaRange.parse(mediaType.description)?.parameters == mediaType.parameters)
         }
 
         @Test

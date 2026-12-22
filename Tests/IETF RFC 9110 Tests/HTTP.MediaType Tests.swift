@@ -12,24 +12,12 @@ struct `HTTP.MediaType Tests` {
     }
 
     @Test
-    func `utf8 states charset utf-8`() {
-        #expect(HTTP.MediaType.plain.utf8.description == "text/plain; charset=utf-8")
-        #expect(HTTP.MediaType.plain.utf8.charset == "utf-8")
-    }
-
-    @Test
-    func `with charset replaces a charset and keeps other parameters`() throws {
-        let mediaType = try HTTP.MediaType("text/plain; Charset=latin1; format=flowed")
-        #expect(mediaType.with(charset: "utf-8").description == "text/plain; format=flowed; charset=utf-8")
-    }
-
-    @Test
-    func `A media type matches the ranges that contain it`() throws {
-        #expect(HTTP.MediaType.json.matches(.any))
-        #expect(HTTP.MediaType.json.matches(.init(type: .application)))
-        #expect(!HTTP.MediaType.json.matches(.init(type: .text)))
-        #expect(HTTP.MediaType.json.utf8.matches(.init(.json)))
-        #expect(!HTTP.MediaType.json.matches(.init(.xmlApp)))
+    func `A media range contains the media types it describes`() throws {
+        #expect(HTTP.MediaRange.any.contains(.json))
+        #expect(HTTP.MediaRange(type: .application).contains(.json))
+        #expect(!HTTP.MediaRange(type: .text).contains(.json))
+        #expect(HTTP.MediaRange(.json).contains(.json.utf8))
+        #expect(!HTTP.MediaRange(.xmlApp).contains(.json))
     }
 
     @Test

@@ -16,8 +16,8 @@
 
     extension Allocations {
         @Test
-        func `5322 DateTime.init(_:) of a one-character input`() {
-            Self.record("IETF.RFC.`5322`.DateTime.init(_:)", expected: 2) { Benchmark.consume(IETF.RFC.`5322`.DateTime(Input.value)) }
+        func `Field.Value.dateTime of a one-character input`() {
+            Self.record("IETF.RFC.`9110`.Field.Value.dateTime", expected: 2) { Benchmark.consume(Input.value.dateTime) }
         }
 
         @Test
@@ -46,13 +46,8 @@
         }
 
         @Test
-        func `MediaType.matches(_:) of a one-character input`() {
-            Self.record("IETF.RFC.`9110`.MediaType.matches(_:)", expected: 5) { Benchmark.consume(IETF.RFC.`9110`.MediaType.plain.matches(Input.text)) }
-        }
-
-        @Test
-        func `MediaType.parse(_:) of a one-character input`() {
-            Self.record("IETF.RFC.`9110`.MediaType.parse(_:)", expected: 5) { Benchmark.consume(IETF.RFC.`9110`.MediaType.parse(Input.text)) }
+        func `MediaRange.parse(_:) of a one-character input`() {
+            Self.record("IETF.RFC.`9110`.MediaRange.parse(_:)", expected: 5) { Benchmark.consume(IETF.RFC.`9110`.MediaRange.parse(Input.text)) }
         }
 
         @Test

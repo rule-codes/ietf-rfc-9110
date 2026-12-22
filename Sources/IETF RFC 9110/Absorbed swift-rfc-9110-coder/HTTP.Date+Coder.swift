@@ -1,31 +1,25 @@
 #if Coder
     public import IETF_RFC_5322
 
-    extension IETF.RFC.`5322`.DateTime {
+    extension IETF.RFC.`9110`.Field.Value {
 
-        public init?(_ field: IETF.RFC.`9110`.Field) {
-            self.init(field.value)
+        public init(dateTime: IETF.RFC.`5322`.DateTime) {
+            self.init(unchecked: imfFixdate(dateTime))
         }
 
-        public init?(_ value: IETF.RFC.`9110`.Field.Value) {
-            self.init(httpDate: value.rawValue)
-        }
-
-        init?(httpDate string: String) {
-            guard let parsed = parseHTTPDate(string) else {
-                return nil
-            }
-            self = parsed
+        public var dateTime: IETF.RFC.`5322`.DateTime? {
+            parseHTTPDate(rawValue)
         }
     }
 
     extension IETF.RFC.`9110`.Field {
 
         public init(dateTime: IETF.RFC.`5322`.DateTime, name: Name = .date) {
-            self.init(
-                name: name,
-                value: dateTime.httpDate
-            )
+            self.init(name: name, value: Value(dateTime: dateTime))
+        }
+
+        public var dateTime: IETF.RFC.`5322`.DateTime? {
+            value.dateTime
         }
     }
 
@@ -144,12 +138,5 @@
 
     private func isHTTPDateSpace(_ character: Character) -> Bool {
         character == " " || character == "\t"
-    }
-
-    extension IETF.RFC.`5322`.DateTime {
-
-        var httpDate: IETF.RFC.`9110`.Field.Value {
-            .init(unchecked: imfFixdate(self))
-        }
     }
 #endif

@@ -96,46 +96,4 @@
             }
         }
     }
-
-    extension IETF.RFC.`6838`.MediaType {
-        public static var coder: Coder<ArraySlice<Byte>, [Byte]> { .init() }
-    }
-
-    extension IETF.RFC.`6838`.MediaType.Coder {
-        public typealias Failure = IETF.RFC.`9110`.MediaRange.Error
-
-        @Coder::Coder.Builder<Input, Buffer>
-        public var body:
-            some Coding
-                & Parsing<Input, IETF.RFC.`6838`.MediaType, Failure>
-                & Serializing<IETF.RFC.`6838`.MediaType, Buffer, Failure>
-        {
-            IETF.RFC.`9110`.MediaRange.Coder<Input, Buffer>()
-                .map(
-                    to: { range throws(Failure) in
-                        guard let type = range.type, let subtype = range.subtype else { throw .wildcard }
-                        return IETF.RFC.`6838`.MediaType(type: type, subtype: subtype, parameters: range.parameters)
-                    },
-                    from: { mediaType throws(Failure) in IETF.RFC.`9110`.MediaRange(mediaType) }
-                )
-        }
-    }
-
-    extension IETF.RFC.`6838`.MediaType {
-        public static func parse(_ string: String) -> Self? {
-            var input = [Byte](utf8: string)[...]
-            do throws(IETF.RFC.`9110`.MediaRange.Error) {
-                return try coder.parse(&input)
-            } catch {
-                return nil
-            }
-        }
-
-        public func matches(_ pattern: String) -> Bool {
-            guard let range = IETF.RFC.`9110`.MediaRange.parse(pattern) else {
-                return false
-            }
-            return matches(range)
-        }
-    }
 #endif

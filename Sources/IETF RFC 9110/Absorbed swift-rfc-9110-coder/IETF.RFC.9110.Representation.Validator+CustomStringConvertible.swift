@@ -7,7 +7,7 @@
                 return entityTag.headerValue
 
             case .lastModified(let lastModified):
-                return lastModified.httpDate.description
+                return IETF.RFC.`9110`.Field.Value(dateTime: lastModified).text
             }
         }
     }

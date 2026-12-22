@@ -8,7 +8,7 @@
 
         @Test
         func `A media type parses with its parameters`() throws {
-            let mediaType = try #require(HTTP.MediaType.parse("text/html; charset=\"utf-8\"; level=1"))
+            let mediaType = try HTTP.MediaType("text/html; charset=\"utf-8\"; level=1")
             #expect(mediaType.type == .text)
             #expect(mediaType.charset == "utf-8")
             #expect(mediaType.description == "text/html; charset=utf-8; level=1")
@@ -16,9 +16,9 @@
 
         @Test
         func `A media range is no media type`() {
-            #expect(HTTP.MediaType.parse("text/*") == nil)
-            #expect(HTTP.MediaType.parse("*/*") == nil)
-            #expect(HTTP.MediaType.parse("text") == nil)
+            #expect(throws: HTTP.MediaType.Error.self) { try HTTP.MediaType("text/*") }
+            #expect(throws: HTTP.MediaType.Error.self) { try HTTP.MediaType("*/*") }
+            #expect(throws: HTTP.MediaType.Error.self) { try HTTP.MediaType("text") }
         }
 
         @Test
@@ -30,11 +30,11 @@
         }
 
         @Test
-        func `A media type matches a pattern`() {
-            #expect(HTTP.MediaType.json.matches("application/json"))
-            #expect(HTTP.MediaType.json.matches("application/*"))
-            #expect(HTTP.MediaType.json.matches("*/*"))
-            #expect(!HTTP.MediaType.json.matches("text/*"))
+        func `A parsed media range contains the media types it describes`() throws {
+            #expect(try #require(HTTP.MediaRange.parse("application/json")).contains(.json))
+            #expect(try #require(HTTP.MediaRange.parse("application/*")).contains(.json))
+            #expect(try #require(HTTP.MediaRange.parse("*/*")).contains(.json))
+            #expect(try #require(HTTP.MediaRange.parse("text/*")).contains(.json) == false)
         }
     }
 #endif

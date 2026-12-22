@@ -22,20 +22,6 @@
         }
 
         @Test
-        func `a media type with a charset keeps a new parameter dictionary`() {
-            Self.record("IETF.RFC.`9110`.MediaType.with(charset:)", expected: 1) {
-                Benchmark.consume(IETF.RFC.`9110`.MediaType.plain.with(charset: "a"))
-            }
-        }
-
-        @Test
-        func `a UTF-8 media type keeps a new parameter dictionary`() {
-            Self.record("IETF.RFC.`9110`.MediaType.utf8", expected: 1) {
-                Benchmark.consume(IETF.RFC.`9110`.MediaType.plain.utf8)
-            }
-        }
-
-        @Test
         func `a vary keeps its lowercased field names in one array`() {
             Self.record("IETF.RFC.`9110`.Negotiation.Vary.init(fieldNames:)", expected: 1) {
                 Benchmark.consume(IETF.RFC.`9110`.Negotiation.Vary(fieldNames: ["a"]))
