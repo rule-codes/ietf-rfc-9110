@@ -7,4 +7,6 @@
             case invalidParameter(IETF.RFC.`9110`.Parameter.Error)
         }
     }
+
+    extension IETF.RFC.`9110`.Authentication.Challenge.Error: Swift.Hashable {}
 #endif

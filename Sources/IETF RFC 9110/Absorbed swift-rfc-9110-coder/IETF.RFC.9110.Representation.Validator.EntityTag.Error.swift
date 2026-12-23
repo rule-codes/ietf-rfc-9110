@@ -5,4 +5,6 @@
             case expectedOpaqueTag(IETF.RFC.`9110`.QuotedString.Error)
         }
     }
+
+    extension IETF.RFC.`9110`.Representation.Validator.EntityTag.Error: Swift.Hashable {}
 #endif

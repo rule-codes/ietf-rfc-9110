@@ -6,4 +6,6 @@
             case quality(IETF.RFC.`9110`.Negotiation.QualityValue.Error)
         }
     }
+
+    extension IETF.RFC.`9110`.Negotiation.Weight.Error: Swift.Hashable {}
 #endif

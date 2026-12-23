@@ -204,20 +204,23 @@
 
     extension `Coder Tests` {
         @Test
-        func `a list refuses an element that reads nothing`() {
-            let list = HTTP.Field.Value.List(Idle())
-            var input = [Byte](utf8: "a")[...]
+        func `a list refuses an element that gives back its delimiter`() {
+            let whole = [Byte](utf8: "a,b")[...]
+            let list = HTTP.Field.Value.List(Rewind(rest: whole.dropFirst()))
+            var input = whole
             #expect(throws: (any Swift.Error).self) { try list.parse(&input) }
         }
     }
 
-    private struct Idle: Coding {
+    private struct Rewind: Coding {
         typealias Input = ArraySlice<Byte>
         typealias Buffer = [Byte]
         typealias Output = Void
         typealias Failure = Never
 
-        borrowing func parse(_ input: inout ArraySlice<Byte>) {}
+        let rest: ArraySlice<Byte>
+
+        borrowing func parse(_ input: inout ArraySlice<Byte>) { input = rest }
 
         borrowing func serialize(_ output: Void, into buffer: inout [Byte]) {}
     }

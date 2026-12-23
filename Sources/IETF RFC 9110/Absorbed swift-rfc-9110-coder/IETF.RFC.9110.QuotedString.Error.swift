@@ -10,4 +10,6 @@
             case invalidCharacter(Byte)
         }
     }
+
+    extension IETF.RFC.`9110`.QuotedString.Error: Swift.Hashable {}
 #endif

@@ -12,4 +12,6 @@
             case wildcard
         }
     }
+
+    extension IETF.RFC.`9110`.MediaRange.Error: Swift.Hashable {}
 #endif
