@@ -154,3 +154,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 ### IETF_RFC_9110_Additional_Status_Codes
 
 - `IETF.RFC.6585` (enum)
+- `IETF.RFC.7725` (enum)
+- `IETF.RFC.8297` (enum)
+- `IETF.RFC.8470` (enum)

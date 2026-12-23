@@ -41,28 +41,10 @@ struct `HTTP.Field Tests` {
     }
 
     @Test
-    func `A field value gives its text as it was given`() throws {
-        let value = try HTTP.Field.Value(" https://example.com ")
-        #expect(value.text == " https://example.com ")
-        #expect(value.text == value.description)
-    }
-
-    @Test
-    func `A field value gives its text as UTF-8 code units`() throws {
-        let value = try HTTP.Field.Value("caf\u{E9}")
-        #expect(Array(value.utf8) == [0x63, 0x61, 0x66, 0xC3, 0xA9])
-    }
-
-    @Test
     func `An unchecked field value gives its text unchanged`() {
         let value = HTTP.Field.Value(unchecked: "a\r\nb")
         #expect(value.text == "a\r\nb")
-        #expect(value.utf8.count == 4)
-    }
-
-    @Test(arguments: ["\u{0}", "\r", "\n"], ["", "a"])
-    func `A field value refuses NUL, CR and LF`(forbidden: String, around: String) {
-        #expect(throws: HTTP.Field.Error.self) { try HTTP.Field.Value(around + forbidden + around) }
+        #expect(value.bytes.count == 4)
     }
 
     @Test

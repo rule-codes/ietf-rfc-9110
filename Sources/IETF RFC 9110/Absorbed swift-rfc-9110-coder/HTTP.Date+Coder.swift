@@ -8,7 +8,7 @@
         }
 
         public var dateTime: IETF.RFC.`5322`.DateTime? {
-            parseHTTPDate(rawValue)
+            parseHTTPDate(text)
         }
     }
 

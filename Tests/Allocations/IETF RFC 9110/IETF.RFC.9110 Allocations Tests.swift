@@ -1,5 +1,6 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
+    import Byte
     import IETF_RFC_9110
     import Testing
 
@@ -53,6 +54,47 @@
         func `the best encoding keeps the preferred qualities in one dictionary`() {
             Self.record("IETF.RFC.`9110`.Negotiation.EncodingPreference.best(of:accepting:)", expected: 1) {
                 Benchmark.consume(IETF.RFC.`9110`.Negotiation.EncodingPreference.best(of: [.gzip], accepting: [.init(encoding: .gzip)]))
+            }
+        }
+
+        @Test
+        func `a plain ASCII field value keeps the text it is given`() {
+            let text = String(repeating: "a", count: 64)
+            Self.record("IETF.RFC.`9110`.Field.Value.init(_: String)", expected: 0) {
+                do throws(IETF.RFC.`9110`.Field.Error) {
+                    Benchmark.consume(try IETF.RFC.`9110`.Field.Value(text))
+                } catch {
+                }
+            }
+        }
+
+        @Test
+        func `a plain ASCII field value reads its octets into one text`() {
+            let bytes = [Byte](utf8: String(repeating: "a", count: 64))
+            Self.record("IETF.RFC.`9110`.Field.Value.init(_: [Byte])", expected: 1) {
+                do throws(IETF.RFC.`9110`.Field.Error) {
+                    Benchmark.consume(try IETF.RFC.`9110`.Field.Value(bytes))
+                } catch {
+                }
+            }
+        }
+
+        @Test
+        func `a plain ASCII field value received reads its octets into one text`() {
+            let bytes = [Byte](utf8: String(repeating: "a", count: 64))
+            Self.record("IETF.RFC.`9110`.Field.Value.init(received:)", expected: 1) {
+                Benchmark.consume(IETF.RFC.`9110`.Field.Value(received: bytes))
+            }
+        }
+
+        @Test
+        func `a field value is written into the buffer that waits for it`() {
+            let value = IETF.RFC.`9110`.Field.Value(unchecked: String(repeating: "a", count: 64))
+            var buffer: [Byte] = []
+            buffer.reserveCapacity(1 << 20)
+            Self.record("IETF.RFC.`9110`.Field.Value.serialize(into:)", expected: 0) {
+                buffer.removeAll(keepingCapacity: true)
+                value.serialize(into: &buffer)
             }
         }
     }
