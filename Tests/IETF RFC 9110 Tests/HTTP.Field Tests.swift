@@ -60,6 +60,11 @@ struct `HTTP.Field Tests` {
         #expect(value.utf8.count == 4)
     }
 
+    @Test(arguments: ["\u{0}", "\r", "\n"], ["", "a"])
+    func `A field value refuses NUL, CR and LF`(forbidden: String, around: String) {
+        #expect(throws: HTTP.Field.Error.self) { try HTTP.Field.Value(around + forbidden + around) }
+    }
+
     @Test
     func `A content type field is written from a media type`() throws {
         let field = try HTTP.Field(contentType: HTTP.MediaType.json.utf8)

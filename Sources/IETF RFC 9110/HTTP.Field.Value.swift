@@ -22,6 +22,13 @@ extension IETF.RFC.`9110`.Field {
                 )
             }
 
+            if rawValue.utf8.contains(0x00) {
+                throw Error.invalidFieldValue(
+                    value: rawValue,
+                    reason: "Header field value contains NUL character, forbidden by RFC 9110 §5.5"
+                )
+            }
+
             self.rawValue = rawValue
         }
 
