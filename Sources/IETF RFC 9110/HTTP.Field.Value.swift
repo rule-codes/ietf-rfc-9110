@@ -35,6 +35,12 @@ extension IETF.RFC.`9110`.Field {
             self.init(storage: .text(text))
         }
 
+        public init(unchecked octets: some Swift.Collection<Byte>) {
+            let text = String(decoding: octets, as: UTF8.self)
+            let isText = text.utf8.elementsEqual(octets, by: { $0 == $1.bitPattern })
+            self.init(storage: isText ? .text(text) : .octets(Array(octets)))
+        }
+
         private init(storage: Storage) {
             self.storage = storage
         }
@@ -51,10 +57,7 @@ extension IETF.RFC.`9110`.Field.Value {
             self.init(unchecked: "")
             return
         }
-        let octets = bytes[first...last]
-        let text = String(decoding: octets, as: UTF8.self)
-        let isText = text.utf8.elementsEqual(octets, by: { $0 == $1.bitPattern })
-        self.init(storage: isText ? .text(text) : .octets(Array(octets)))
+        self.init(unchecked: bytes[first...last])
     }
 
     private static func trimmed(_ text: String) -> String {

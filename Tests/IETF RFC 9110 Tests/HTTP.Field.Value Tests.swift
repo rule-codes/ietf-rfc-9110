@@ -123,4 +123,18 @@ extension `HTTP.Field.Value Tests` {
         #expect(buffer == Self.octets(0x3A) + value.bytes)
         #expect(value.bytes == octets.map(Byte.init(bitPattern:)))
     }
+
+    @Test(arguments: [[0x20, 0x61, 0x09], [0x20, 0xFF, 0x20], [0x00, 0xC0, 0x0A], []] as [[UInt8]])
+    func `unchecked octets are kept as they came, white space at the ends included`(octets: [UInt8]) {
+        let bytes = octets.map(Byte.init(bitPattern:))
+        let value = HTTP.Field.Value(unchecked: bytes)
+        #expect(value.bytes == bytes)
+        #expect(value.isText == !octets.contains { $0 > 0x7F })
+        #expect(value == HTTP.Field.Value(unchecked: bytes.lazy.map(\.self)))
+    }
+
+    @Test
+    func `unchecked octets that are text equal the same text`() {
+        #expect(HTTP.Field.Value(unchecked: Self.octets(0x20, 0xC3, 0xA9)) == HTTP.Field.Value(unchecked: " \u{E9}"))
+    }
 }
