@@ -29,7 +29,9 @@
 
             while let byte = input.next() {
                 if byte.bitPattern == 0x22 {
-                    return String(decoding: bytes, as: UTF8.self)
+                    let value = String(decoding: bytes, as: UTF8.self)
+                    guard value.utf8.elementsEqual(bytes) else { throw .invalidEncoding }
+                    return value
                 }
 
                 if byte.bitPattern == 0x5C {
@@ -43,6 +45,9 @@
                     continue
                 }
 
+                guard Self.isQuotedPair(byte) else {
+                    throw .invalidCharacter(byte)
+                }
                 bytes.append(byte.bitPattern)
             }
 

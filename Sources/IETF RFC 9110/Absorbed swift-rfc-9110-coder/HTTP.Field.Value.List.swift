@@ -2,9 +2,6 @@
     public import Byte
     public import Coder
     public import Cursor
-    import Repetition
-    import Cardinal
-    import Either
     import Parser
     import Serializer
 
@@ -43,36 +40,43 @@
                 input.seek(to: mark)
             }
 
-            let probe = input.checkpoint
-            let hasElement = input.next() != nil
-            input.seek(to: probe)
-            if !hasElement { return [] }
+            var last = input.checkpoint
+            var output: Output = []
+            while true {
+                let probe = input.checkpoint
+                let hasElement = input.next() != nil
+                input.seek(to: probe)
+                if !hasElement { return output }
 
-            return try items.parse(&input)
+                do throws(Element.Failure) {
+                    output.append(try element.parse(&input))
+                } catch {
+                    guard !output.isEmpty, rejected(error) else { throw .element(error) }
+                    input.seek(to: last)
+                    return output
+                }
+
+                last = input.checkpoint
+                do throws(IETF.RFC.`9110`.Field.Value.Delimiter.Error) {
+                    try IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>().parse(&input)
+                } catch {
+                    input.seek(to: last)
+                    return output
+                }
+            }
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Element.Buffer) throws(Failure) {
-            try items.serialize(output, into: &buffer)
-        }
-
-        var items:
-            some Coding
-                & Parsing<Input, Output, Failure>
-                & Serializing<Output, Buffer, Failure>
-        {
-            let rejected = rejected
-            return Repetition(0..., operation: element.failure { Failure.element($0) })
-                .coder(
-                    separatedBy: IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>()
-                        .failure { _ in Failure.delimiter },
-                    rejected: { failure in
-                        switch failure {
-                        case .element(let error): rejected(error)
-                        case .delimiter: true
-                        }
-                    },
-                    failure: { _ in .delimiter }
-                )
+            for (index, value) in output.enumerated() {
+                if index > 0 {
+                    IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>().serialize((), into: &buffer)
+                }
+                do throws(Element.Failure) {
+                    try element.serialize(value, into: &buffer)
+                } catch {
+                    throw .element(error)
+                }
+            }
         }
     }
 
