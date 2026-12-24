@@ -48,7 +48,8 @@
             #expect(HTTP.MediaRange.parse("*/html") == nil)
             #expect(HTTP.MediaRange.parse("text") == nil)
             #expect(HTTP.MediaRange.parse("text/html;level") == nil)
-            #expect(HTTP.MediaRange.parse("text/html;") == nil)
+            #expect(HTTP.MediaRange.parse("text/html;") == HTTP.MediaRange.parse("text/html"))
+            #expect(HTTP.MediaRange.parse("text/html") != nil)
             for range in [any, html] {
                 var buffer: [Byte] = []
                 try HTTP.MediaRange.coder.serialize(range, into: &buffer)

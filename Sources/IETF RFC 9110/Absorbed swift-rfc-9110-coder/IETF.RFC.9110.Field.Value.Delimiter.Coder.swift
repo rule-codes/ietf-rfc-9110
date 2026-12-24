@@ -36,7 +36,7 @@
             _ = IETF.RFC.`9110`.Whitespace.skip(&input)
         }
 
-        public borrowing func serialize(_ output: Void, into buffer: inout Buffer) {
+        public borrowing func serialize(_ output: Void, into buffer: inout Buffer) throws(Failure) {
             buffer.append(contentsOf: canonical)
         }
     }
