@@ -73,7 +73,7 @@ extension IETF.RFC.`9110`.Target {
             return path
 
         case .resource(let resource):
-            return resource.path
+            return resource.path == .empty ? nil : resource.path
 
         case .authority, .asterisk:
             return nil

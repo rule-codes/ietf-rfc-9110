@@ -71,6 +71,7 @@ struct `HTTP.Target Tests` {
         #expect(HTTP.Target(unchecked: "https://example.com/a/b?c").path?.segments == ["a", "b"])
         #expect(HTTP.Target(unchecked: "/apps?q=%zz").path?.segments == ["apps"])
         #expect(HTTP.Target.asterisk.path == nil)
+        #expect(HTTP.Target(unchecked: "https://example.com?c").path == nil)
     }
 
     @Test
