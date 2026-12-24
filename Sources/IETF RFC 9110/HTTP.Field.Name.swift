@@ -150,6 +150,10 @@ extension IETF.RFC.`9110`.Field.Name {
 
     public static var keepAlive: Self { Self(unchecked: "Keep-Alive") }
 
+    public static var via: Self { Self(unchecked: "Via") }
+
+    public static var proxyConnection: Self { Self(unchecked: "Proxy-Connection") }
+
     public static var upgrade: Self { Self(unchecked: "Upgrade") }
 
     public static var allow: Self { Self(unchecked: "Allow") }

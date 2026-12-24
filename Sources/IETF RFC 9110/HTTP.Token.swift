@@ -23,6 +23,10 @@ extension IETF.RFC.`9110`.Token {
     var utf8: String.UTF8View {
         rawValue.utf8
     }
+
+    var folded: String {
+        rawValue.lowercased()
+    }
 }
 
 extension IETF.RFC.`9110`.Token {

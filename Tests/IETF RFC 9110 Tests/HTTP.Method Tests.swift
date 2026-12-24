@@ -43,6 +43,11 @@ extension `HTTP.Method Tests` {
         #expect(HTTP.Method.allCases.contains(method))
     }
 
+    @Test(arguments: ["", "GE T", "GET\r\n", "a/b", "é"])
+    func `text that is no token makes no method`(_ text: String) {
+        #expect(HTTP.Method(rawValue: text) == nil)
+    }
+
     @Test
     func `a string literal names a method, registered or not`() {
         let get: HTTP.Method = "GET"

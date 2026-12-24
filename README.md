@@ -160,3 +160,19 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `IETF.RFC.7725` (enum)
 - `IETF.RFC.8297` (enum)
 - `IETF.RFC.8470` (enum)
+
+## Left out
+
+What RFC 9110 says and this package does not implement, with the reason.
+
+- Message framing and connection management of HTTP/1.1, HTTP/2 and HTTP/3: they belong to `ietf-rfc-9112`, `ietf-rfc-9113` and the publication of RFC 9114.
+- Caching: it belongs to `ietf-rfc-9111`. This package states only which statuses are heuristically cacheable.
+- The syntax of `http` and `https` URIs (section 4): it belongs to `ietf-rfc-3986`.
+- Verifying a server's certificate against an `https` origin (section 4.3): it belongs to the TLS implementation, and its rules to RFC 9525.
+- The value of `From` (section 10.1.2) is a mailbox: it belongs to `ietf-rfc-5322`.
+- Content codings themselves, such as gzip and deflate (section 8.4.1): they belong to the publications that define each format.
+- Language tags (section 8.5.1): they belong to RFC 5646.
+- Particular authentication schemes (section 11): each belongs to the document that defines it.
+- What a server, client, proxy or cache must do with a message beyond the meaning this package states: routing and rejecting misdirected requests (section 7), transforming content (section 7.7), and the behaviour each method and status asks of its parties (sections 9 and 15). It is behaviour of an implementation.
+- Registering new methods, statuses, fields and codings, and the IANA registries (sections 16 and 18): it is advice to authors of specifications that code cannot carry out.
+- Security and privacy considerations (section 17): advice that code cannot carry out. The limit that bears on parsing is kept: a comment nested deeper than 32 levels is refused.

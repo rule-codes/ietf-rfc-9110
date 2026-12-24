@@ -16,14 +16,20 @@ extension IETF.RFC.`9110` {
             isIdempotent: Bool,
             isCacheable: Bool
         ) {
+            precondition(Self.isToken(rawValue), "a method is a token")
             self.rawValue = rawValue
             self.isSafe = isSafe
             self.isIdempotent = isIdempotent
             self.isCacheable = isCacheable
         }
 
-        public init(rawValue: String) {
-            switch rawValue {
+        public init?(rawValue: String) {
+            guard Self.isToken(rawValue) else { return nil }
+            self.init(token: IETF.RFC.`9110`.Token(unchecked: rawValue))
+        }
+
+        public init(token: IETF.RFC.`9110`.Token) {
+            switch token.rawValue {
             case "GET":
                 self = .get
 
@@ -53,7 +59,7 @@ extension IETF.RFC.`9110` {
 
             default:
 
-                self.init(rawValue, isSafe: false, isIdempotent: false, isCacheable: false)
+                self.init(token.rawValue, isSafe: false, isIdempotent: false, isCacheable: false)
             }
         }
 
@@ -61,6 +67,10 @@ extension IETF.RFC.`9110` {
 }
 
 extension IETF.RFC.`9110`.Method {
+
+    private static func isToken(_ text: String) -> Bool {
+        !text.isEmpty && text.utf8.allSatisfy(IETF.RFC.`9110`.Token.isTchar)
+    }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
 
@@ -141,7 +151,8 @@ extension IETF.RFC.`9110`.Method: LosslessStringConvertible {
 
 extension IETF.RFC.`9110`.Method: ExpressibleByStringLiteral {
     public init(stringLiteral value: String) {
-        self.init(rawValue: value)
+        self.init(value, isSafe: false, isIdempotent: false, isCacheable: false)
+        if let registered = Self.allCases.first(where: { $0.description == value }) { self = registered }
     }
 }
 
