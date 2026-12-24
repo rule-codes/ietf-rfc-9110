@@ -78,7 +78,7 @@ let package = Package(
                 .trait(name: "Skip", condition: .when(traits: ["Coder"])),
             ]
         ),
-        .package(url: "https://github.com/rule-codes/product", branch: "main"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
         .package(
             url: "https://github.com/rule-codes/serializer",
             branch: "main",
@@ -114,6 +114,7 @@ let package = Package(
                 .product(name: "Product", package: "product"),
                 .product(name: "Serializer", package: "serializer"),
                 .product(name: "Pair", package: "pair"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .testTarget(

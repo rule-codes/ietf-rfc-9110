@@ -1,33 +1,23 @@
 import Byte
 public import IETF_RFC_3986
+import Product_Macro
 
 extension IETF.RFC.`9110`.Via {
 
+    @Memberwise
     @frozen public struct Member: Hashable {
 
+        @Default(nil)
         public let protocolName: IETF.RFC.`9110`.Token?
 
         public let protocolVersion: IETF.RFC.`9110`.Token
 
         public let receivedBy: IETF.RFC.`9110`.Token
 
+        @Default(nil)
         public let port: IETF.RFC.`3986`.URI.Port?
 
         public var comment: IETF.RFC.`9110`.Comment?
-
-        public init(
-            protocolName: IETF.RFC.`9110`.Token? = nil,
-            protocolVersion: IETF.RFC.`9110`.Token,
-            receivedBy: IETF.RFC.`9110`.Token,
-            port: IETF.RFC.`3986`.URI.Port? = nil,
-            comment: IETF.RFC.`9110`.Comment? = nil
-        ) {
-            self.protocolName = protocolName
-            self.protocolVersion = protocolVersion
-            self.receivedBy = receivedBy
-            self.port = port
-            self.comment = comment
-        }
     }
 }
 
