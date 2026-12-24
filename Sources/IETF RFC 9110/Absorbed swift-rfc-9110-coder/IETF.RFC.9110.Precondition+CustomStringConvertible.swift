@@ -3,66 +3,75 @@
     import Coder
     import Cursor
     import Parser
-    import IETF_RFC_5322
+    public import IETF_RFC_5322
     import Standard_Library_Extensions
 
     extension IETF.RFC.`9110`.Precondition {
 
         public static func parseIfMatch(_ headerValue: String) -> IETF.RFC.`9110`.Precondition? {
-            guard let etags = entityTags(in: headerValue) else { return nil }
-            return .ifMatch(etags)
+            tags(in: headerValue).map(IETF.RFC.`9110`.Precondition.ifMatch)
         }
 
         public static func parseIfNoneMatch(_ headerValue: String) -> IETF.RFC.`9110`.Precondition? {
-            guard let etags = entityTags(in: headerValue) else { return nil }
-            return .ifNoneMatch(etags)
+            tags(in: headerValue).map(IETF.RFC.`9110`.Precondition.ifNoneMatch)
         }
 
-        public static func parseIfModifiedSince(_ headerValue: String) -> IETF.RFC.`9110`.Precondition? {
-            guard let dateTime = IETF.RFC.`9110`.Field.Value(unchecked: headerValue).dateTime else { return nil }
+        public static func parseIfModifiedSince(
+            _ headerValue: String,
+            now: IETF.RFC.`5322`.DateTime
+        ) -> IETF.RFC.`9110`.Precondition? {
+            guard let dateTime = IETF.RFC.`9110`.Field.Value(unchecked: headerValue).dateTime(now: now) else { return nil }
             return .ifModifiedSince(dateTime)
         }
 
-        public static func parseIfUnmodifiedSince(_ headerValue: String) -> IETF.RFC.`9110`.Precondition? {
-            guard let dateTime = IETF.RFC.`9110`.Field.Value(unchecked: headerValue).dateTime else { return nil }
+        public static func parseIfUnmodifiedSince(
+            _ headerValue: String,
+            now: IETF.RFC.`5322`.DateTime
+        ) -> IETF.RFC.`9110`.Precondition? {
+            guard let dateTime = IETF.RFC.`9110`.Field.Value(unchecked: headerValue).dateTime(now: now) else { return nil }
             return .ifUnmodifiedSince(dateTime)
         }
 
-        public static func parseIfRange(_ headerValue: String) -> IETF.RFC.`9110`.Precondition? {
+        public static func parseIfRange(_ headerValue: String, now: IETF.RFC.`5322`.DateTime) -> IETF.RFC.`9110`.Precondition? {
+            ifRange(headerValue, reference: now)
+        }
+
+        static func ifRange(_ headerValue: String, reference: IETF.RFC.`5322`.DateTime?) -> IETF.RFC.`9110`.Precondition? {
             let trimmed = String(headerValue.trimming(where: { $0.isWhitespace }))
 
             if let etag = IETF.RFC.`9110`.Representation.Validator.EntityTag.parse(trimmed) {
                 return .ifRange(.entityTag(etag))
             }
 
-            guard let dateTime = IETF.RFC.`9110`.Field.Value(unchecked: trimmed).dateTime else { return nil }
+            guard let dateTime = IETF.RFC.`9110`.Field.Value(unchecked: trimmed).dateTime(reference: reference) else { return nil }
             return .ifRange(.lastModified(dateTime))
         }
 
-        private static func entityTags(in headerValue: String) -> [IETF.RFC.`9110`.Representation.Validator.EntityTag]? {
-            var input = ArraySlice([Byte](utf8: headerValue))
-            let wildcard = Coder::Coder.Witness(ArraySlice<Byte>.self, [Byte].self) {
-                IETF.RFC.`9110`.OWS.Coder()
-                Coder::Coder.First.Literal<ArraySlice<Byte>, [Byte]>([Byte](utf8: "*"))
-                IETF.RFC.`9110`.OWS.Coder()
-            }
-            do {
-                try wildcard.parse(&input)
-                if input.isEmpty {
-                    return [wildcardTag]
-                }
-            } catch {
+        private static func tags(in headerValue: String) -> IETF.RFC.`9110`.Precondition.Tags? {
+            if String(headerValue.trimming(where: { $0.isWhitespace })) == "*" {
+                return .any
             }
 
-            input = ArraySlice([Byte](utf8: headerValue))
-            let etags: [IETF.RFC.`9110`.Representation.Validator.EntityTag]
-            let list = IETF.RFC.`9110`.Field.Value.List(IETF.RFC.`9110`.Representation.Validator.EntityTag.coder)
-            do {
-                etags = try list.parse(&input)
-            } catch {
-                etags = []
+            var input = ArraySlice([Byte](utf8: headerValue))
+            var listed: [IETF.RFC.`9110`.Representation.Validator.EntityTag] = []
+            var isSeparated = true
+            while true {
+                IETF.RFC.`9110`.OWS.Coder<ArraySlice<Byte>, [Byte]>().parse(&input)
+                guard let next = input.first else { break }
+                if next.bitPattern == 0x2C {
+                    input.removeFirst()
+                    isSeparated = true
+                    continue
+                }
+                guard isSeparated else { return nil }
+                do throws(IETF.RFC.`9110`.Representation.Validator.EntityTag.Error) {
+                    listed.append(try IETF.RFC.`9110`.Representation.Validator.EntityTag.coder.parse(&input))
+                } catch {
+                    return nil
+                }
+                isSeparated = false
             }
-            return etags.isEmpty ? nil : etags
+            return listed.isEmpty ? nil : .listed(listed)
         }
     }
 
@@ -70,17 +79,14 @@
 
         public var headerValue: String {
             switch self {
-            case .ifMatch(let etags):
-                if etags.count == 1 && etags[0].value == "*" {
+            case .ifMatch(let tags), .ifNoneMatch(let tags):
+                switch tags {
+                case .any:
                     return "*"
-                }
-                return etags.map { $0.headerValue }.joined(separator: ", ")
 
-            case .ifNoneMatch(let etags):
-                if etags.count == 1 && etags[0].value == "*" {
-                    return "*"
+                case .listed(let etags):
+                    return etags.map { $0.headerValue }.joined(separator: ", ")
                 }
-                return etags.map { $0.headerValue }.joined(separator: ", ")
 
             case .ifModifiedSince(let date):
                 return IETF.RFC.`9110`.Field.Value(dateTime: date).text

@@ -1,4 +1,5 @@
 #if Coder
+    import Byte
     import Foundation
     import IETF_RFC_9110
     import Testing
@@ -27,6 +28,27 @@
             #expect(HTTP.Representation.Validator.EntityTag.parse("invalid") == nil)
             #expect(HTTP.Representation.Validator.EntityTag.parse("") == nil)
             #expect(HTTP.Representation.Validator.EntityTag.parse("abc123") == nil)
+        }
+
+        @Test(arguments: ["\"a\\b\"", "\"a\\\""])
+        func `a backslash is a character of the tag and escapes nothing`(_ text: String) throws {
+            let tag = try #require(HTTP.Representation.Validator.EntityTag.parse(text))
+            #expect(tag.headerValue == text)
+            var bytes: [Byte] = []
+            try HTTP.Representation.Validator.EntityTag.coder.serialize(tag, into: &bytes)
+            #expect(bytes == [Byte](utf8: text))
+        }
+
+        @Test(arguments: ["\"a b\"", "\"a\"b", "\"a\" \"b\"", "\"a", "w/\"a\""])
+        func `a space, what follows the closing quote and an open quote are refused`(_ text: String) {
+            #expect(HTTP.Representation.Validator.EntityTag.parse(text) == nil)
+        }
+
+        @Test
+        func `the ETag examples of RFC 9110 are read`() {
+            #expect(HTTP.Representation.Validator.EntityTag.parse("\"xyzzy\"") == .strong("xyzzy"))
+            #expect(HTTP.Representation.Validator.EntityTag.parse("W/\"xyzzy\"") == .weak("xyzzy"))
+            #expect(HTTP.Representation.Validator.EntityTag.parse("\"\"") == .strong(""))
         }
 
         @Test(.timeLimit(.minutes(1)))

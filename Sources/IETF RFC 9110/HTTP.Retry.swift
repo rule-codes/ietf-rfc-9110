@@ -9,12 +9,16 @@ extension IETF.RFC.`9110` {
 }
 
 extension IETF.RFC.`9110`.Retry {
-    public init?(_ value: IETF.RFC.`9110`.Field.Value) {
+    public init?(_ value: IETF.RFC.`9110`.Field.Value, now: IETF.RFC.`5322`.DateTime) {
+        self.init(value, reference: now)
+    }
+
+    private init?(_ value: IETF.RFC.`9110`.Field.Value, reference: IETF.RFC.`5322`.DateTime?) {
         var text = Substring(value.text)
         while let first = text.first, first == " " || first == "\t" { text.removeFirst() }
         while let last = text.last, last == " " || last == "\t" { text.removeLast() }
         guard !text.isEmpty, text.utf8.allSatisfy({ (0x30...0x39).contains($0) }) else {
-            guard let date = value.dateTime else { return nil }
+            guard let date = value.dateTime(reference: reference) else { return nil }
             self = .date(date)
             return
         }
@@ -33,14 +37,18 @@ extension IETF.RFC.`9110`.Retry {
         }
     }
 
-    public static func wait(in headers: IETF.RFC.`9110`.Message.Headers) -> Swift.Duration? {
-        guard let value = headers[.retryAfter].first, let retry = Self(value) else { return nil }
+    public static func wait(
+        in headers: IETF.RFC.`9110`.Message.Headers,
+        now: IETF.RFC.`5322`.DateTime? = nil
+    ) -> Swift.Duration? {
+        let sent = headers[.date].first?.dateTime(reference: now)
+        guard let value = headers[.retryAfter].first, let retry = Self(value, reference: now ?? sent) else { return nil }
         switch retry {
         case .delay(let seconds): return .seconds(Int64(Int(clamping: seconds)))
 
         case .date:
-            guard let now = headers[.date].first?.dateTime else { return nil }
-            return retry.wait(from: now)
+            guard let sent else { return nil }
+            return retry.wait(from: sent)
         }
     }
 }

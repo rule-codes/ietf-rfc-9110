@@ -1,11 +1,14 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
+    import IETF_RFC_5322
     import IETF_RFC_9110
     import Testing
 
     private enum Input {
         // WHY: built once and never mutated, so the counted calls only read it.
         nonisolated(unsafe) static let text: String = "a"
+        // WHY: built once and never mutated, so the counted calls only read it.
+        nonisolated(unsafe) static let now = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 784_111_777)
         // WHY: built once and never mutated, so the counted calls only read it.
         nonisolated(unsafe) static let value = IETF.RFC.`9110`.Field.Value(unchecked: text)
         // WHY: built once and never mutated, so the counted calls only read it.
@@ -18,8 +21,8 @@
 
     extension Allocations {
         @Test
-        func `Field.Value.dateTime of a one-character input`() {
-            Self.record("IETF.RFC.`9110`.Field.Value.dateTime", expected: 2) { Benchmark.consume(Input.value.dateTime) }
+        func `Field.Value.dateTime(now:) of a one-character input`() {
+            Self.record("IETF.RFC.`9110`.Field.Value.dateTime(now:)", expected: 2) { Benchmark.consume(Input.value.dateTime(now: Input.now)) }
         }
 
         @Test
@@ -126,8 +129,8 @@
         }
 
         @Test
-        func `Precondition.parseIfModifiedSince(_:) of a one-character input`() {
-            Self.record("IETF.RFC.`9110`.Precondition.parseIfModifiedSince(_:)", expected: 2) { Benchmark.consume(IETF.RFC.`9110`.Precondition.parseIfModifiedSince(Input.text)) }
+        func `Precondition.parseIfModifiedSince(_:now:) of a one-character input`() {
+            Self.record("IETF.RFC.`9110`.Precondition.parseIfModifiedSince(_:now:)", expected: 2) { Benchmark.consume(IETF.RFC.`9110`.Precondition.parseIfModifiedSince(Input.text, now: Input.now)) }
         }
 
         @Test
@@ -136,13 +139,15 @@
         }
 
         @Test
-        func `Precondition.parseIfRange(_:) of a one-character input`() {
-            Self.record("IETF.RFC.`9110`.Precondition.parseIfRange(_:)", expected: 7) { Benchmark.consume(IETF.RFC.`9110`.Precondition.parseIfRange(Input.text)) }
+        func `Precondition.parseIfRange(_:now:) of a one-character input`() {
+            Self.record("IETF.RFC.`9110`.Precondition.parseIfRange(_:now:)", expected: 7) { Benchmark.consume(IETF.RFC.`9110`.Precondition.parseIfRange(Input.text, now: Input.now)) }
         }
 
         @Test
-        func `Precondition.parseIfUnmodifiedSince(_:) of a one-character input`() {
-            Self.record("IETF.RFC.`9110`.Precondition.parseIfUnmodifiedSince(_:)", expected: 2) { Benchmark.consume(IETF.RFC.`9110`.Precondition.parseIfUnmodifiedSince(Input.text)) }
+        func `Precondition.parseIfUnmodifiedSince(_:now:) of a one-character input`() {
+            Self.record("IETF.RFC.`9110`.Precondition.parseIfUnmodifiedSince(_:now:)", expected: 2) {
+                Benchmark.consume(IETF.RFC.`9110`.Precondition.parseIfUnmodifiedSince(Input.text, now: Input.now))
+            }
         }
 
         @Test

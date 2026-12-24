@@ -154,9 +154,9 @@
         @Test
         func `Preconditions parse entity tag lists and wildcards`() throws {
             let list = HTTP.Precondition.parseIfMatch("\"a\", W/\"b\"")
-            #expect(list == .ifMatch([.strong("a"), .weak("b")]))
+            #expect(list == .ifMatch(.listed([.strong("a"), .weak("b")])))
 
-            #expect(HTTP.Precondition.parseIfNoneMatch(" * ") == .ifNoneMatch([HTTP.Precondition.wildcardTag]))
+            #expect(HTTP.Precondition.parseIfNoneMatch(" * ") == .ifNoneMatch(.any))
             #expect(HTTP.Precondition.parseIfMatch("nonsense") == nil)
         }
 
