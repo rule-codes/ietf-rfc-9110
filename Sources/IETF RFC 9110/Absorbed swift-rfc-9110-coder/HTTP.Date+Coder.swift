@@ -6,8 +6,12 @@ extension IETF.RFC.`9110`.Field.Value {
         self.init(unchecked: imfFixdate(dateTime))
     }
 
-    public var dateTime: IETF.RFC.`5322`.DateTime? {
-        parseHTTPDate(text)
+    public func dateTime(now: IETF.RFC.`5322`.DateTime) -> IETF.RFC.`5322`.DateTime? {
+        dateTime(reference: now)
+    }
+
+    func dateTime(reference: IETF.RFC.`5322`.DateTime?) -> IETF.RFC.`5322`.DateTime? {
+        parseHTTPDate(text, now: reference)
     }
 }
 
@@ -17,8 +21,8 @@ extension IETF.RFC.`9110`.Field {
         self.init(name: name, value: Value(dateTime: dateTime))
     }
 
-    public var dateTime: IETF.RFC.`5322`.DateTime? {
-        value.dateTime
+    public func dateTime(now: IETF.RFC.`5322`.DateTime) -> IETF.RFC.`5322`.DateTime? {
+        value.dateTime(now: now)
     }
 }
 
@@ -44,7 +48,7 @@ private func paddedDecimal(_ value: Int, width: Int) -> String {
     return String(repeating: "0", count: width - digits.count) + digits
 }
 
-private func parseHTTPDate(_ string: String) -> IETF.RFC.`5322`.DateTime? {
+private func parseHTTPDate(_ string: String, now: IETF.RFC.`5322`.DateTime?) -> IETF.RFC.`5322`.DateTime? {
     if let comma = string.firstIndex(of: ",") {
 
         let fields = string[string.index(after: comma)...]
@@ -52,7 +56,8 @@ private func parseHTTPDate(_ string: String) -> IETF.RFC.`5322`.DateTime? {
             .map(String.init)
 
         if let first = fields.first, first.contains("-") {
-            return parseRFC850Date(fields)
+            guard let now else { return nil }
+            return parseRFC850Date(fields, now: now)
         }
         return parseIMFFixdate(fields)
     }
@@ -72,7 +77,7 @@ private func parseIMFFixdate(_ fields: [String]) -> IETF.RFC.`5322`.DateTime? {
     return gmtDateTime(year: year, month: month, day: day, time: time)
 }
 
-private func parseRFC850Date(_ fields: [String]) -> IETF.RFC.`5322`.DateTime? {
+private func parseRFC850Date(_ fields: [String], now: IETF.RFC.`5322`.DateTime) -> IETF.RFC.`5322`.DateTime? {
     guard fields.count == 3, fields[2] == "GMT" else { return nil }
     let date = fields[0].split(separator: "-", omittingEmptySubsequences: false).map(String.init)
     guard
@@ -83,8 +88,24 @@ private func parseRFC850Date(_ fields: [String]) -> IETF.RFC.`5322`.DateTime? {
         let time = parseTimeOfDay(fields[1])
     else { return nil }
 
-    let year = twoDigitYear < 70 ? 2000 + twoDigitYear : 1900 + twoDigitYear
+    let year = fullYear(twoDigitYear, month: month, day: day, time: time, now: now)
     return gmtDateTime(year: year, month: month, day: day, time: time)
+}
+
+private func fullYear(
+    _ twoDigitYear: Int,
+    month: Int,
+    day: Int,
+    time: (hour: Int, minute: Int, second: Int),
+    now: IETF.RFC.`5322`.DateTime
+) -> Int {
+    let present = now.withTimezone(offsetSeconds: 0).components
+    let limit = present.year + 50
+    let distance = ((limit - twoDigitYear) % 100 + 100) % 100
+    guard distance == 0 else { return limit - distance }
+    let asked = (month, day, time.hour, time.minute, time.second)
+    let bound = (present.month, present.day, present.hour, present.minute, present.second)
+    return asked > bound ? limit - 100 : limit
 }
 
 private func parseAsctimeDate(_ fields: [String]) -> IETF.RFC.`5322`.DateTime? {
@@ -115,17 +136,18 @@ private func gmtDateTime(
     day: Int,
     time: (hour: Int, minute: Int, second: Int)
 ) -> IETF.RFC.`5322`.DateTime? {
-
+    let isLeapSecond = time.second == 60
     do {
-        return try IETF.RFC.`5322`.DateTime(
+        let moment = try IETF.RFC.`5322`.DateTime(
             year: year,
             month: month,
             day: day,
             hour: time.hour,
             minute: time.minute,
-            second: time.second,
+            second: isLeapSecond ? 59 : time.second,
             timezoneOffsetSeconds: 0
         )
+        return isLeapSecond ? moment.addingSeconds(1) : moment
     } catch {
         return nil
     }

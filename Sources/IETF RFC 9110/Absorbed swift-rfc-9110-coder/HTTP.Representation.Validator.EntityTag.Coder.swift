@@ -2,8 +2,6 @@
     public import Byte
     public import Coder
     public import Cursor
-    import Either
-    import Pair
     import Parser
     import Serializer
 
@@ -16,29 +14,56 @@
     }
 
     extension IETF.RFC.`9110`.Representation.Validator.EntityTag.Coder {
+        public typealias Output = IETF.RFC.`9110`.Representation.Validator.EntityTag
+
         public typealias Failure = IETF.RFC.`9110`.Representation.Validator.EntityTag.Error
 
-        @Coder::Coder.Builder<Input, Buffer>
-        public var body:
-            some Coding
-                & Parsing<Input, IETF.RFC.`9110`.Representation.Validator.EntityTag, Failure>
-                & Serializing<IETF.RFC.`9110`.Representation.Validator.EntityTag, Buffer, Failure>
-        {
-            Coder::Coder.Witness(Input.self, Buffer.self) {
-                IETF.RFC.`9110`.OWS.Coder()
-                Coder::Coder.Choice.Optional(Coder::Coder.First.Literal<Input, Buffer>([Byte](utf8: "W/")), rejected: { _ in true })
-                IETF.RFC.`9110`.QuotedString.Coder()
+        public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
+            let start = input.checkpoint
+            IETF.RFC.`9110`.OWS.Coder<Input, Buffer>().parse(&input)
+            var isWeak = false
+            var opening = input.next()
+            if opening?.bitPattern == 0x57, input.next()?.bitPattern == 0x2F {
+                isWeak = true
+                opening = input.next()
             }
-            .map(
-                to: { output in IETF.RFC.`9110`.Representation.Validator.EntityTag(value: output.second, isWeak: output.first != nil) },
-                from: { .init($0.isWeak ? Optional(()) : nil, $0.value) }
-            )
-            .failure { failure -> Failure in
-                switch failure {
-                case .left: .expectedOpaqueTag(.expectedOpenQuote)
-                case .right(let error): .expectedOpaqueTag(error)
+            guard opening?.bitPattern == 0x22 else {
+                input.seek(to: start)
+                throw .expectedOpaqueTag(.expectedOpenQuote)
+            }
+
+            var octets: [UInt8] = []
+            while let byte = input.next() {
+                if byte.bitPattern == 0x22 {
+                    let value = String(decoding: octets, as: UTF8.self)
+                    guard value.utf8.elementsEqual(octets) else {
+                        input.seek(to: start)
+                        throw .expectedOpaqueTag(.invalidCharacter(Byte(bitPattern: 0x80)))
+                    }
+                    return Output(value: value, isWeak: isWeak)
                 }
+                guard Self.isTagCharacter(byte.bitPattern) else {
+                    input.seek(to: start)
+                    throw .expectedOpaqueTag(.invalidCharacter(byte))
+                }
+                octets.append(byte.bitPattern)
             }
+
+            input.seek(to: start)
+            throw .expectedOpaqueTag(.unexpectedEndOfInput)
+        }
+
+        public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
+            if let forbidden = output.value.utf8.first(where: { !Self.isTagCharacter($0) }) {
+                throw .expectedOpaqueTag(.invalidCharacter(Byte(bitPattern: forbidden)))
+            }
+            for octet in output.headerValue.utf8 {
+                buffer.append(Byte(bitPattern: octet))
+            }
+        }
+
+        private static func isTagCharacter(_ octet: UInt8) -> Bool {
+            octet == 0x21 || (0x23...0x7E).contains(octet) || octet >= 0x80
         }
     }
 
@@ -46,7 +71,9 @@
         public static func parse(_ headerValue: String) -> Self? {
             var input = ArraySlice([Byte](utf8: headerValue))
             do throws(Error) {
-                return try coder.parse(&input)
+                let tag = try coder.parse(&input)
+                IETF.RFC.`9110`.OWS.Coder<ArraySlice<Byte>, [Byte]>().parse(&input)
+                return input.isEmpty ? tag : nil
             } catch {
                 return nil
             }

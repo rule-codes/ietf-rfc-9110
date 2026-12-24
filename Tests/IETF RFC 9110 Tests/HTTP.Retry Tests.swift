@@ -7,7 +7,7 @@ import Testing
     static let example = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 784_111_777)
 
     static func read(_ text: String) -> IETF.RFC.`9110`.Retry? {
-        IETF.RFC.`9110`.Retry(IETF.RFC.`9110`.Field.Value(unchecked: text))
+        IETF.RFC.`9110`.Retry(IETF.RFC.`9110`.Field.Value(unchecked: text), now: example)
     }
 
     @Test func `a number of seconds is read, between spaces and tabs, and written back`() {

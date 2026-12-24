@@ -4,9 +4,9 @@ extension IETF.RFC.`9110` {
 
     @frozen public enum Precondition: Equatable {
 
-        case ifMatch([IETF.RFC.`9110`.Representation.Validator.EntityTag])
+        case ifMatch(Tags)
 
-        case ifNoneMatch([IETF.RFC.`9110`.Representation.Validator.EntityTag])
+        case ifNoneMatch(Tags)
 
         case ifModifiedSince(IETF.RFC.`5322`.DateTime)
 
@@ -14,11 +14,6 @@ extension IETF.RFC.`9110` {
 
         case ifRange(IETF.RFC.`9110`.Representation.Validator)
     }
-}
-
-extension IETF.RFC.`9110`.Precondition {
-
-    public static let wildcardTag = IETF.RFC.`9110`.Representation.Validator.EntityTag.strong("*")
 }
 
 extension IETF.RFC.`9110`.Precondition {
@@ -45,64 +40,91 @@ extension IETF.RFC.`9110`.Precondition {
 
 extension IETF.RFC.`9110`.Precondition {
 
-    public func evaluate(
-        currentETag: IETF.RFC.`9110`.Representation.Validator.EntityTag?,
-        lastModified: IETF.RFC.`5322`.DateTime?
-    ) -> Bool {
+    public func evaluate(against selected: Selected?) -> Bool {
         switch self {
-        case .ifMatch(let etags):
-            guard let currentETag else {
-                return false
-            }
-
-            if etags.contains(where: { $0.value == "*" }) {
+        case .ifMatch(let tags):
+            guard let selected else { return false }
+            switch tags {
+            case .any:
                 return true
+
+            case .listed(let etags):
+                guard let current = selected.entityTag else { return false }
+                return etags.contains { IETF.RFC.`9110`.Representation.Validator.EntityTag.strongCompare($0, current) }
             }
 
-            return etags.contains(where: { IETF.RFC.`9110`.Representation.Validator.EntityTag.strongCompare($0, currentETag) })
-
-        case .ifNoneMatch(let etags):
-            guard let currentETag else {
-
-                return true
-            }
-
-            if etags.contains(where: { $0.value == "*" }) {
+        case .ifNoneMatch(let tags):
+            guard let selected else { return true }
+            switch tags {
+            case .any:
                 return false
-            }
 
-            return !etags.contains(where: { IETF.RFC.`9110`.Representation.Validator.EntityTag.weakCompare($0, currentETag) })
+            case .listed(let etags):
+                guard let current = selected.entityTag else { return true }
+                return !etags.contains { IETF.RFC.`9110`.Representation.Validator.EntityTag.weakCompare($0, current) }
+            }
 
         case .ifModifiedSince(let date):
-            guard let lastModified else {
-
-                return true
-            }
-
-            return lastModified > date
+            guard let modification = selected?.modification else { return true }
+            return modification.moment > date
 
         case .ifUnmodifiedSince(let date):
-            guard let lastModified else {
-
-                return true
-            }
-
-            return lastModified <= date
+            guard let modification = selected?.modification else { return true }
+            return modification.moment <= date
 
         case .ifRange(.entityTag(let etag)):
-            guard let currentETag else {
-                return false
-            }
-
-            return IETF.RFC.`9110`.Representation.Validator.EntityTag.strongCompare(etag, currentETag)
+            guard let current = selected?.entityTag else { return false }
+            return IETF.RFC.`9110`.Representation.Validator.EntityTag.strongCompare(etag, current)
 
         case .ifRange(.lastModified(let date)):
-            guard let lastModified else {
-                return false
-            }
-
-            return lastModified <= date
+            guard let modification = selected?.modification, modification.strength == .strong else { return false }
+            return modification.moment == date
         }
+    }
+}
+
+extension IETF.RFC.`9110`.Precondition {
+
+    public static func evaluate(
+        _ preconditions: [Self],
+        for method: IETF.RFC.`9110`.Method,
+        extent: Extent,
+        against selected: Selected?
+    ) -> Outcome {
+        guard method != .connect, method != .options, method != .trace else { return .proceed }
+
+        var match: Self?
+        var noneMatch: Self?
+        var modifiedSince: Self?
+        var unmodifiedSince: Self?
+        var range: Self?
+        for precondition in preconditions {
+            switch precondition {
+            case .ifMatch: match = precondition
+            case .ifNoneMatch: noneMatch = precondition
+            case .ifModifiedSince: modifiedSince = precondition
+            case .ifUnmodifiedSince: unmodifiedSince = precondition
+            case .ifRange: range = precondition
+            }
+        }
+
+        if let guarding = match ?? unmodifiedSince, !guarding.evaluate(against: selected) {
+            return .failed
+        }
+
+        let isRetrieval = method == .get || method == .head
+        if let noneMatch {
+            if !noneMatch.evaluate(against: selected) {
+                return isRetrieval ? .notModified : .failed
+            }
+        } else if isRetrieval, let modifiedSince, !modifiedSince.evaluate(against: selected) {
+            return .notModified
+        }
+
+        if method == .get, extent == .ranges, let range, !range.evaluate(against: selected) {
+            return .ignoringRange
+        }
+        return .proceed
     }
 }
 
