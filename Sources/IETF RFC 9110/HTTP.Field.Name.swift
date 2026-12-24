@@ -122,6 +122,8 @@ extension IETF.RFC.`9110`.Field.Name {
 
     public static var contentLength: Self { Self(unchecked: "Content-Length") }
 
+    public static var acceptRanges: Self { Self(unchecked: "Accept-Ranges") }
+
     public static var contentRange: Self { Self(unchecked: "Content-Range") }
 
     public static var trailer: Self { Self(unchecked: "Trailer") }
