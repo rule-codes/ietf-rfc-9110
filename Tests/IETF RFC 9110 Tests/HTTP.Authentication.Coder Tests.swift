@@ -41,7 +41,7 @@
             let creds = HTTP.Authentication.Credentials.parse("Bearer abc123")
 
             #expect(creds?.scheme == .bearer)
-            #expect(creds?.token == "abc123")
+            #expect(creds?.token68?.rawValue == "abc123")
         }
 
         @Test(.timeLimit(.minutes(1)))
@@ -49,12 +49,12 @@
             let creds = HTTP.Authentication.Credentials.parse("  Bearer   abc123  ")
 
             #expect(creds?.scheme == .bearer)
-            #expect(creds?.token == "abc123")
+            #expect(creds?.token68?.rawValue == "abc123")
         }
 
         @Test(.timeLimit(.minutes(1)))
         func `Credentials parsing - invalid`() async throws {
-            let invalid = HTTP.Authentication.Credentials.parse("InvalidFormat")
+            let invalid = HTTP.Authentication.Credentials.parse("Invalid/Format")
 
             #expect(invalid == nil)
         }
@@ -64,19 +64,20 @@
         @Test
         func `a challenge is read with its parameters and written back`() throws {
             let challenge = try #require(HTTP.Authentication.Challenge.parse("Basic realm=\"a\", charset=UTF-8"))
-            #expect(challenge.parameters == ["realm": "a", "charset": "UTF-8"])
+            #expect(challenge.parameters == (try .init(["realm": "a", "charset": "UTF-8"])))
             var buffer: [Byte] = []
             try HTTP.Authentication.Challenge.coder.serialize(challenge, into: &buffer)
             var input = buffer[...]
             #expect(try HTTP.Authentication.Challenge.coder.parse(&input) == challenge)
-            #expect(HTTP.Authentication.Challenge.parse("Basic")?.parameters == [:])
+            #expect(HTTP.Authentication.Challenge.parse("Basic")?.parameters.isEmpty == true)
             #expect(HTTP.Authentication.Challenge.parse("") == nil)
         }
 
         @Test
-        func `credentials need a scheme and a token`() {
-            #expect(HTTP.Authentication.Credentials.parse("Bearer abc")?.token == "abc")
-            #expect(HTTP.Authentication.Credentials.parse("Bearer") == nil)
+        func `credentials hold a scheme alone`() {
+            #expect(HTTP.Authentication.Credentials.parse("Bearer abc")?.token68?.rawValue == "abc")
+            #expect(HTTP.Authentication.Credentials.parse("Bearer") == .init(scheme: .bearer))
+            #expect(HTTP.Authentication.Credentials.parse("") == nil)
         }
     }
 #endif

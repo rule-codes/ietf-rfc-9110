@@ -94,6 +94,10 @@ extension IETF.RFC.`9110`.Field.Name {
 
     public static var proxyAuthenticate: Self { Self(unchecked: "Proxy-Authenticate") }
 
+    public static var authenticationInfo: Self { Self(unchecked: "Authentication-Info") }
+
+    public static var proxyAuthenticationInfo: Self { Self(unchecked: "Proxy-Authentication-Info") }
+
     public static var age: Self { Self(unchecked: "Age") }
 
     public static var expires: Self { Self(unchecked: "Expires") }

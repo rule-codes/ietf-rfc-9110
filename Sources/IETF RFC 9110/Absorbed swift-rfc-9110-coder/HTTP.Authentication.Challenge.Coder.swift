@@ -2,12 +2,6 @@
     public import Byte
     public import Coder
     public import Cursor
-    import Repetition
-    import Cardinal
-    import Either
-    import Pair
-    import Parser
-    import Serializer
 
     extension IETF.RFC.`9110`.Authentication.Challenge {
         @frozen public struct Coder<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
@@ -18,61 +12,28 @@
     }
 
     extension IETF.RFC.`9110`.Authentication.Challenge.Coder {
-        public typealias Failure = IETF.RFC.`9110`.Authentication.Challenge.Error
+        public typealias Output = IETF.RFC.`9110`.Authentication.Challenge
 
-        @Coder::Coder.Builder<Input, Buffer>
-        public var body:
-            some Coding
-                & Parsing<Input, IETF.RFC.`9110`.Authentication.Challenge, Failure>
-                & Serializing<IETF.RFC.`9110`.Authentication.Challenge, Buffer, Failure>
-        {
-            Coder::Coder.Witness(Input.self, Buffer.self) {
-                IETF.RFC.`9110`.OWS.Coder()
-                IETF.RFC.`9110`.Token.Coder()
-                Repetition(
-                    0...1,
-                    operation: Coder::Coder.Witness(Input.self, Buffer.self) {
-                        IETF.RFC.`9110`.RWS.Coder()
-                        IETF.RFC.`9110`.Field.Value.List(IETF.RFC.`9110`.Parameter.Coder())
-                    }
-                )
-                .coder(
-                    rejected: {
-                        if case .left = $0 { return true }
-                        return false
-                    },
-                    failure: { _ in .right(.delimiter) }
-                )
-            }
-            .map(
-                to: { output in
-                    IETF.RFC.`9110`.Authentication.Challenge(
-                        scheme: .init(output.first.description),
-                        parameters: (output.second.first ?? []).dictionary
-                    )
-                },
-                from: { challenge in
-                    .init(
-                        IETF.RFC.`9110`.Token(unchecked: challenge.scheme.name),
-                        challenge.parameters.isEmpty ? [] : [[IETF.RFC.`9110`.Parameter].sorted(challenge.parameters)]
-                    )
-                }
-            )
-            .failure { failure -> Failure in
-                switch failure {
-                case .left(let error): .expectedScheme(error)
-                case .right(.right(.element(let error))): .invalidParameter(error)
-                case .right: .expectedParameters
-                }
-            }
+        public typealias Failure = IETF.RFC.`9110`.Authentication.Error
+
+        public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
+            let scheme = try IETF.RFC.`9110`.Authentication.Reader<Input>.scheme(&input)
+            return .init(scheme: scheme, payload: try IETF.RFC.`9110`.Authentication.Reader<Input>.payload(&input))
+        }
+
+        public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
+            try IETF.RFC.`9110`.Authentication.Writer.check(output.scheme, output.payload)
+            IETF.RFC.`9110`.Authentication.Writer.write(output.headerValue, into: &buffer)
         }
     }
 
     extension IETF.RFC.`9110`.Authentication.Challenge {
         public static func parse(_ headerValue: String) -> Self? {
             var input = ArraySlice([Byte](utf8: headerValue))
-            do throws(Error) {
-                return try coder.parse(&input)
+            do throws(IETF.RFC.`9110`.Authentication.Error) {
+                let output = try coder.parse(&input)
+                _ = IETF.RFC.`9110`.Whitespace.skip(&input)
+                return input.isEmpty ? output : nil
             } catch {
                 return nil
             }

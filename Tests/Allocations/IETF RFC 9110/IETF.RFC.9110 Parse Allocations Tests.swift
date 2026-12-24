@@ -24,12 +24,12 @@
 
         @Test
         func `Authentication.Challenge.parse(_:) of a one-character input`() {
-            Self.record("IETF.RFC.`9110`.Authentication.Challenge.parse(_:)", expected: 6) { Benchmark.consume(IETF.RFC.`9110`.Authentication.Challenge.parse(Input.text)) }
+            Self.record("IETF.RFC.`9110`.Authentication.Challenge.parse(_:)", expected: 2) { Benchmark.consume(IETF.RFC.`9110`.Authentication.Challenge.parse(Input.text)) }
         }
 
         @Test
         func `Authentication.Credentials.parse(_:) of a one-character input`() {
-            Self.record("IETF.RFC.`9110`.Authentication.Credentials.parse(_:)", expected: 4) { Benchmark.consume(IETF.RFC.`9110`.Authentication.Credentials.parse(Input.text)) }
+            Self.record("IETF.RFC.`9110`.Authentication.Credentials.parse(_:)", expected: 2) { Benchmark.consume(IETF.RFC.`9110`.Authentication.Credentials.parse(Input.text)) }
         }
 
         @Test

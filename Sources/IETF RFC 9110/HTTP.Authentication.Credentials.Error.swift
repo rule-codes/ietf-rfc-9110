@@ -1,9 +1,6 @@
 extension IETF.RFC.`9110`.Authentication.Credentials {
-    @frozen public enum Error: Swift::Error, Equatable {
-        case expectedScheme(IETF.RFC.`9110`.Token.Error)
-        case expectedToken
+    @frozen public enum Error: Swift::Error, Hashable {
+        case invalidToken68(IETF.RFC.`9110`.Authentication.Token68.Error)
         case usernameContainsColon
     }
 }
-
-extension IETF.RFC.`9110`.Authentication.Credentials.Error: Swift.Hashable {}

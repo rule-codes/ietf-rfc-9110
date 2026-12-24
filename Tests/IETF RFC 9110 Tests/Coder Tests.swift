@@ -130,11 +130,11 @@
         func `A challenge round-trips its parameters`() throws {
             let challenge = HTTP.Authentication.Challenge(
                 scheme: .bearer,
-                parameters: ["realm": "example", "scope": "read write"]
+                parameters: try .init(["realm": "example", "scope": "read write"])
             )
             var bytes: [Byte] = []
             try HTTP.Authentication.Challenge.coder.serialize(challenge, into: &bytes)
-            #expect(bytes == "Bearer realm=example, scope=\"read write\"".utf8.map(Byte.init(bitPattern:)))
+            #expect(bytes == "Bearer realm=\"example\", scope=\"read write\"".utf8.map(Byte.init(bitPattern:)))
 
             var input = bytes[...]
             #expect(try HTTP.Authentication.Challenge.coder.parse(&input) == challenge)
@@ -142,7 +142,7 @@
 
         @Test
         func `Credentials round-trip`() throws {
-            let credentials = HTTP.Authentication.Credentials.bearer("token123")
+            let credentials = try HTTP.Authentication.Credentials.bearer("token123")
             var bytes: [Byte] = []
             try HTTP.Authentication.Credentials.coder.serialize(credentials, into: &bytes)
             #expect(bytes == "Bearer token123".utf8.map(Byte.init(bitPattern:)))
@@ -169,11 +169,9 @@
         }
 
         @Test
-        func `A challenge refuses parameters that the cursor reports no progress for`() {
+        func `A challenge is read from a cursor whose checkpoints compare equal`() throws {
             var input = Stalled("Basic ")
-            #expect(throws: HTTP.Authentication.Challenge.Error.expectedParameters) {
-                _ = try HTTP.Authentication.Challenge.Coder<Stalled, [Byte]>().parse(&input)
-            }
+            #expect(try HTTP.Authentication.Challenge.Coder<Stalled, [Byte]>().parse(&input) == .init(scheme: .basic))
         }
     }
     extension `Coder Tests` {

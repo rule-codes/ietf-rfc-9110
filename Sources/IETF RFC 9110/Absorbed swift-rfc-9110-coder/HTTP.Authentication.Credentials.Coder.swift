@@ -2,57 +2,38 @@
     public import Byte
     public import Coder
     public import Cursor
-    import Either
-    import Pair
-    import Parser
-    import Serializer
-
-    extension IETF.RFC.`9110`.Authentication.Credentials {
-
-        public static var coder: Coder<ArraySlice<Byte>, [Byte]> { .init() }
-    }
 
     extension IETF.RFC.`9110`.Authentication.Credentials {
         @frozen public struct Coder<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
             public init() {}
         }
+
+        public static var coder: Coder<ArraySlice<Byte>, [Byte]> { .init() }
     }
 
     extension IETF.RFC.`9110`.Authentication.Credentials.Coder {
-        public typealias Failure = IETF.RFC.`9110`.Authentication.Credentials.Error
+        public typealias Output = IETF.RFC.`9110`.Authentication.Credentials
 
-        @Coder::Coder.Builder<Input, Buffer>
-        public var body:
-            some Coding
-                & Parsing<Input, IETF.RFC.`9110`.Authentication.Credentials, Failure>
-                & Serializing<IETF.RFC.`9110`.Authentication.Credentials, Buffer, Failure>
-        {
-            Coder::Coder.Witness(Input.self, Buffer.self) {
-                IETF.RFC.`9110`.OWS.Coder()
-                IETF.RFC.`9110`.Token.Coder()
-                IETF.RFC.`9110`.RWS.Coder()
-                IETF.RFC.`9110`.Authentication.Credentials.Remainder.Coder()
-            }
-            .map(
-                to: { output in
-                    IETF.RFC.`9110`.Authentication.Credentials(scheme: .init(output.first.description), token: output.second)
-                },
-                from: { .init(IETF.RFC.`9110`.Token(unchecked: $0.scheme.name), $0.token) }
-            )
-            .failure { failure -> Failure in
-                switch failure {
-                case .left(.left(let error)): .expectedScheme(error)
-                default: .expectedToken
-                }
-            }
+        public typealias Failure = IETF.RFC.`9110`.Authentication.Error
+
+        public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
+            let scheme = try IETF.RFC.`9110`.Authentication.Reader<Input>.scheme(&input)
+            return .init(scheme: scheme, payload: try IETF.RFC.`9110`.Authentication.Reader<Input>.payload(&input))
+        }
+
+        public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
+            try IETF.RFC.`9110`.Authentication.Writer.check(output.scheme, output.payload)
+            IETF.RFC.`9110`.Authentication.Writer.write(output.headerValue, into: &buffer)
         }
     }
 
     extension IETF.RFC.`9110`.Authentication.Credentials {
         public static func parse(_ headerValue: String) -> Self? {
             var input = ArraySlice([Byte](utf8: headerValue))
-            do throws(Error) {
-                return try coder.parse(&input)
+            do throws(IETF.RFC.`9110`.Authentication.Error) {
+                let output = try coder.parse(&input)
+                _ = IETF.RFC.`9110`.Whitespace.skip(&input)
+                return input.isEmpty ? output : nil
             } catch {
                 return nil
             }

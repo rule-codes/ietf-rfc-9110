@@ -3,24 +3,39 @@ import IETF_RFC_4648
 
 extension IETF.RFC.`9110`.Authentication {
 
-    @frozen public struct Credentials: Equatable {
+    @frozen public struct Credentials: Hashable, Sendable {
 
         public let scheme: Scheme
 
-        public let token: String
+        public var payload: Payload
 
-        public init(scheme: Scheme, token: String) {
+        public init(scheme: Scheme, payload: Payload = .empty) {
             self.scheme = scheme
-            self.token = token
+            self.payload = payload
         }
-
     }
 }
 
 extension IETF.RFC.`9110`.Authentication.Credentials {
 
+    public init(scheme: IETF.RFC.`9110`.Authentication.Scheme, parameters: IETF.RFC.`9110`.Authentication.Parameters) {
+        self.init(scheme: scheme, payload: .parameters(parameters))
+    }
+
+    public init(scheme: IETF.RFC.`9110`.Authentication.Scheme, token68: IETF.RFC.`9110`.Authentication.Token68) {
+        self.init(scheme: scheme, payload: .token68(token68))
+    }
+
+    public var parameters: IETF.RFC.`9110`.Authentication.Parameters {
+        payload.parameters
+    }
+
+    public var token68: IETF.RFC.`9110`.Authentication.Token68? {
+        payload.token68
+    }
+
     public var headerValue: String {
-        "\(scheme.name) \(token)"
+        payload.headerValue(after: scheme)
     }
 }
 
@@ -44,12 +59,14 @@ extension IETF.RFC.`9110`.Authentication.Credentials {
         let combined = "\(username):\(password)"
         let bytes: [Byte] = combined.utf8.map(Byte.init(bitPattern:))
         let encoded = bytes.base64.encoded()
-        return Self(scheme: .basic, token: encoded)
+        return Self(scheme: .basic, token68: .init(unchecked: encoded))
     }
 
-    public static func bearer(_ token: String) -> IETF.RFC.`9110`.Authentication.Credentials {
-        Self(scheme: .bearer, token: token)
+    public static func bearer(_ token: String) throws(Error) -> IETF.RFC.`9110`.Authentication.Credentials {
+        do throws(IETF.RFC.`9110`.Authentication.Token68.Error) {
+            return Self(scheme: .bearer, token68: try .init(token))
+        } catch {
+            throw .invalidToken68(error)
+        }
     }
 }
-
-extension IETF.RFC.`9110`.Authentication.Credentials: Swift.Hashable {}

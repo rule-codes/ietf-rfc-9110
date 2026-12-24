@@ -6,9 +6,12 @@
 
     extension Allocations {
         @Test
-        func `a challenge keeps its realm in a parameter dictionary`() {
+        func `a challenge keeps its realm in one parameter array`() {
             Self.record("IETF.RFC.`9110`.Authentication.Challenge.init(scheme:realm:)", expected: 1) {
-                Benchmark.consume(IETF.RFC.`9110`.Authentication.Challenge(scheme: .basic, realm: "a"))
+                do throws(IETF.RFC.`9110`.Authentication.Parameters.Error) {
+                    Benchmark.consume(try IETF.RFC.`9110`.Authentication.Challenge(scheme: .basic, realm: "a"))
+                } catch {
+                }
             }
         }
 
