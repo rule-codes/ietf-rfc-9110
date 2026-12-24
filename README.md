@@ -10,15 +10,18 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main")`
 - `.product(name: "IETF RFC 9110", package: "ietf-rfc-9110")`
+- `.product(name: "IETF RFC 9110 Byteranges", package: "ietf-rfc-9110")`
 - `.product(name: "IETF RFC 9110 Additional Status Codes", package: "ietf-rfc-9110")`
 
 ## Products
 
 - `IETF RFC 9110` (library)
+- `IETF RFC 9110 Byteranges` (library)
 - `IETF RFC 9110 Additional Status Codes` (library)
 
 ## Traits
 
+- `Byteranges`
 - `Coder`
 
 ## Platforms

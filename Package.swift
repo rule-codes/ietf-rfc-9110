@@ -16,13 +16,20 @@ let package = Package(
             name: "IETF RFC 9110",
             targets: ["IETF RFC 9110"]
         ),
+        .library(name: "IETF RFC 9110 Byteranges", targets: ["IETF RFC 9110 Byteranges"]),
         .library(name: "IETF RFC 9110 Additional Status Codes", targets: ["IETF RFC 9110 Additional Status Codes"]),
     ],
     traits: [
-        .trait(name: "Coder", description: "Wire coders for RFC 9110 types")
+        .trait(name: "Byteranges", description: "Writes and reads multipart/byteranges content"),
+        .trait(name: "Coder", description: "Wire coders for RFC 9110 types"),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
+        .package(
+            url: "https://github.com/rule-codes/ietf-rfc-2046",
+            branch: "main",
+            traits: [.trait(name: "Coder", condition: .when(traits: ["Byteranges"]))]
+        ),
         .package(url: "https://github.com/rule-codes/ietf-rfc-6838", branch: "main"),
         .package(url: "https://github.com/rule-codes/iana-media-types", branch: "main"),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
@@ -113,6 +120,7 @@ let package = Package(
             name: "IETF RFC 9110 Tests",
             dependencies: [
                 .target(name: "IETF RFC 9110"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "IANA Media Types", package: "iana-media-types"),
                 .product(name: "Checkpoint", package: "checkpoint"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
@@ -122,6 +130,23 @@ let package = Package(
                 .product(name: "Parser", package: "parser"),
                 .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "Serializer", package: "serializer"),
+            ]
+        ),
+        .target(
+            name: "IETF RFC 9110 Byteranges",
+            dependencies: [
+                .target(name: "IETF RFC 9110"),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["Byteranges"])),
+                .product(name: "IETF RFC 2046", package: "ietf-rfc-2046", condition: .when(traits: ["Byteranges"])),
+            ]
+        ),
+        .testTarget(
+            name: "IETF RFC 9110 Byteranges Tests",
+            dependencies: [
+                .target(name: "IETF RFC 9110"),
+                .target(name: "IETF RFC 9110 Byteranges"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "IETF RFC 2046", package: "ietf-rfc-2046", condition: .when(traits: ["Byteranges"])),
             ]
         ),
         .target(
