@@ -56,6 +56,10 @@
                     return output
                 }
 
+                guard output.count == 1 || input.checkpoint != last else {
+                    input.seek(to: last)
+                    throw .delimiter
+                }
                 last = input.checkpoint
                 do throws(IETF.RFC.`9110`.Field.Value.Delimiter.Error) {
                     try IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>().parse(&input)
@@ -69,7 +73,12 @@
         public borrowing func serialize(_ output: Output, into buffer: inout Element.Buffer) throws(Failure) {
             for (index, value) in output.enumerated() {
                 if index > 0 {
-                    IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>().serialize((), into: &buffer)
+                    do throws(IETF.RFC.`9110`.Field.Value.Delimiter.Error) {
+                        try IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>()
+                            .serialize((), into: &buffer)
+                    } catch {
+                        throw .delimiter
+                    }
                 }
                 do throws(Element.Failure) {
                     try element.serialize(value, into: &buffer)

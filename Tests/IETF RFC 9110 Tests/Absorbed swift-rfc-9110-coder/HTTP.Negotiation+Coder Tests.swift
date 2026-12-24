@@ -2,6 +2,7 @@
     import Byte
     import IANA_Media_Types
     import IETF_RFC_9110
+    import Parser
     import Testing
 
     @Suite
