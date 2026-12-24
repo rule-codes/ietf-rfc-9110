@@ -51,6 +51,9 @@ extension IETF.RFC.`9110`.Host {
         } catch {
             throw .host(value, underlying: error)
         }
+        guard host != .registeredName("") else {
+            throw .host(value, underlying: .invalidRegisteredName(value, reason: "a Host field names a host"))
+        }
 
         let port: IETF.RFC.`3986`.URI.Port?
         if let portText, !portText.isEmpty {
