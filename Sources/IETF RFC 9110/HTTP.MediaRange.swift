@@ -34,14 +34,23 @@ extension IETF.RFC.`9110`.MediaRange {
     }
 
     public func contains(_ mediaType: IETF.RFC.`6838`.MediaType) -> Bool {
-        guard let type else { return true }
-        guard type == mediaType.type else { return false }
-        guard let subtype else { return true }
-        return subtype == mediaType.subtype
+        if let type, type != mediaType.type { return false }
+        if let subtype, subtype != mediaType.subtype { return false }
+        guard !parameters.isEmpty else { return true }
+        let given = Set(mediaType.parameters.map(Self.comparable))
+        return parameters.allSatisfy { given.contains(Self.comparable($0)) }
     }
 
     public var specificity: Int {
-        type == nil ? 0 : subtype == nil ? 1 : 2
+        let level = type == nil ? 0 : subtype == nil ? 1 : 2
+        return level * 1_000 + parameters.count
+    }
+
+    private static func comparable(
+        _ parameter: IETF.RFC.`6838`.MediaType.Parameter
+    ) -> IETF.RFC.`6838`.MediaType.Parameter {
+        guard parameter.name.description == "charset" else { return parameter }
+        return .init(name: parameter.name, value: parameter.value.lowercased())
     }
 }
 

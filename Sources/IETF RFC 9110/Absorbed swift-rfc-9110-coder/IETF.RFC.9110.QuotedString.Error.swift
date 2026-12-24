@@ -8,6 +8,7 @@
             case unexpectedEndOfInput
             case invalidEscapeSequence
             case invalidCharacter(Byte)
+            case invalidEncoding
         }
     }
 

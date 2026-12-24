@@ -3,16 +3,22 @@
 
         public static func selectMediaType(
             from available: [IETF.RFC.`9110`.MediaType],
-            acceptHeader: String
+            acceptHeader: String?
         ) -> IETF.RFC.`9110`.MediaType? {
-            selectMediaType(from: available, preferences: MediaTypePreference.parse(acceptHeader))
+            guard let acceptHeader else { return selectMediaType(from: available, preferences: []) }
+            let preferences = MediaTypePreference.parse(acceptHeader)
+            guard !preferences.isEmpty else { return nil }
+            return selectMediaType(from: available, preferences: preferences)
         }
 
         public static func selectMediaTypes(
             from available: [IETF.RFC.`9110`.MediaType],
-            acceptHeader: String
+            acceptHeader: String?
         ) -> [IETF.RFC.`9110`.MediaType] {
-            selectMediaTypes(from: available, preferences: MediaTypePreference.parse(acceptHeader))
+            guard let acceptHeader else { return selectMediaTypes(from: available, preferences: []) }
+            let preferences = MediaTypePreference.parse(acceptHeader)
+            guard !preferences.isEmpty else { return [] }
+            return selectMediaTypes(from: available, preferences: preferences)
         }
     }
 #endif

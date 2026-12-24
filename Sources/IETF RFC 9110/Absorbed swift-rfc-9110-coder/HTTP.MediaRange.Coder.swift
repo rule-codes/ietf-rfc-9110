@@ -36,6 +36,7 @@
                         },
                         failure: { _ in .expectedName(.empty) }
                     )
+                IETF.RFC.`9110`.Parameter.Trailing()
             }
             .failure { failure -> Failure in
                 switch failure {

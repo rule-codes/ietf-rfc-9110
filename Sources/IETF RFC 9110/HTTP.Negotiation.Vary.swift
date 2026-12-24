@@ -7,8 +7,9 @@ extension IETF.RFC.`9110`.Negotiation {
         public let variesOnAllAspects: Bool
 
         public init(fieldNames: [String]) {
-            self.fieldNames = fieldNames.map { $0.lowercased() }
-            self.variesOnAllAspects = false
+            let variesOnAllAspects = fieldNames.contains("*")
+            self.fieldNames = variesOnAllAspects ? [] : fieldNames.map { $0.lowercased() }
+            self.variesOnAllAspects = variesOnAllAspects
         }
 
         private init() {

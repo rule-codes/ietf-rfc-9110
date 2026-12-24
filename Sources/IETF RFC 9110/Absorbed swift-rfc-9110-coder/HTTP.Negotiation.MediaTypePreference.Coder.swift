@@ -33,7 +33,7 @@
                     throw .weight(.invalidQValue)
                 }
                 quality = parsed
-                range.parameters.removeSubrange(index...)
+                range.parameters.removeAll { $0.name.description == "q" }
             }
 
             return Output(range: range, quality: quality)
