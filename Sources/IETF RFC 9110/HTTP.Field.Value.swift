@@ -113,10 +113,6 @@ extension IETF.RFC.`9110`.Field.Value {
         case .octets(let octets): String(decoding: octets, as: UTF8.self)
         }
     }
-
-    public var rawValue: String {
-        text
-    }
 }
 
 extension IETF.RFC.`9110`.Field.Value: Hashable {

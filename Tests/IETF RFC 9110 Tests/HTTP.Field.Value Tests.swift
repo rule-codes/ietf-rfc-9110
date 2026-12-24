@@ -71,7 +71,6 @@ extension `HTTP.Field.Value Tests` {
         #expect(!value.isText)
         #expect(value.text == "caf\u{FFFD}\u{FFFD}")
         #expect(value.description == value.text)
-        #expect(value.rawValue == value.text)
         #expect(HTTP.Field.Value(received: bytes) == value)
     }
 

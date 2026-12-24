@@ -11,7 +11,7 @@
 
             let field = HTTP.Field(dateTime: httpDate)
 
-            let headerValue = field.value.rawValue
+            let headerValue = field.value.text
 
             #expect(headerValue == "Sun, 06 Nov 1994 08:49:37 GMT")
             #expect(headerValue.contains("GMT"))
