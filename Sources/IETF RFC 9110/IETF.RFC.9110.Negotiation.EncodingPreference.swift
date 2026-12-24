@@ -27,8 +27,9 @@ extension IETF.RFC.`9110`.Negotiation.EncodingPreference {
 
     public static func best(
         of offered: [IETF.RFC.`9110`.Representation.Encoding],
-        accepting preferences: [Self]
+        accepting preferences: [Self]?
     ) -> IETF.RFC.`9110`.Representation.Encoding? {
+        guard let preferences else { return offered.first }
         let wildcard = preferences.first { $0.encoding.value == "*" }?.quality
         var qualities: [IETF.RFC.`9110`.Representation.Encoding: IETF.RFC.`9110`.Negotiation.QualityValue] = [:]
         for preference in preferences where qualities[preference.encoding] == nil {

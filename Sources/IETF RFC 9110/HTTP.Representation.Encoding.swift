@@ -5,7 +5,11 @@ extension IETF.RFC.`9110`.Representation {
         public let value: String
 
         public init(_ value: String) {
-            self.value = value.lowercased()
+            switch value.lowercased() {
+            case "x-gzip": self.value = "gzip"
+            case "x-compress": self.value = "compress"
+            case let name: self.value = name
+            }
         }
     }
 }

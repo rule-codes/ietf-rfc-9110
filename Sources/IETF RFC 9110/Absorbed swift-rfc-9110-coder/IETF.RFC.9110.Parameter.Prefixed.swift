@@ -2,7 +2,6 @@
     public import Byte
     public import Coder
     public import Cursor
-    import Either
     import Parser
     import Serializer
 
@@ -15,24 +14,18 @@
     extension IETF.RFC.`9110`.Parameter.Prefixed {
         public typealias Failure = IETF.RFC.`9110`.Parameter.Error
 
-        @Coder::Coder.Builder<Input, Buffer>
-        public var body:
-            some Coding
-                & Parsing<Input, IETF.RFC.`9110`.Parameter, Failure>
-                & Serializing<IETF.RFC.`9110`.Parameter, Buffer, Failure>
-        {
-            Coder::Coder.Witness(Input.self, Buffer.self) {
-                IETF.RFC.`9110`.OWS.Coder()
-                Coder::Coder.First.Literal<Input, Buffer>([Byte](utf8: ";"))
-                IETF.RFC.`9110`.OWS.Coder(canonical: [Byte](utf8: " "))
-                IETF.RFC.`9110`.Parameter.Coder()
-            }
-            .failure { failure -> Failure in
-                switch failure {
-                case .right(let error): error
-                default: .expectedPrefix
-                }
-            }
+        public borrowing func parse(_ input: inout Input) throws(Failure) -> IETF.RFC.`9110`.Parameter {
+            guard IETF.RFC.`9110`.Parameter.Separators<Input, Buffer>().parse(&input) else { throw .expectedPrefix }
+            let mark = input.checkpoint
+            let next = input.next()
+            input.seek(to: mark)
+            guard let next, next.bitPattern != 0x2C else { throw .expectedPrefix }
+            return try IETF.RFC.`9110`.Parameter.Coder<Input, Buffer>().parse(&input)
+        }
+
+        public borrowing func serialize(_ output: IETF.RFC.`9110`.Parameter, into buffer: inout Buffer) throws(Failure) {
+            buffer.append(contentsOf: "; ".utf8.lazy.map(Byte.init(bitPattern:)))
+            try IETF.RFC.`9110`.Parameter.Coder<Input, Buffer>().serialize(output, into: &buffer)
         }
     }
 #endif
