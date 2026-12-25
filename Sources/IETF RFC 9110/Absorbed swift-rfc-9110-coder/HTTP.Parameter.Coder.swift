@@ -43,20 +43,4 @@
             }
         }
     }
-
-    extension [IETF.RFC.`9110`.Parameter] {
-        static func sorted(_ parameters: [String: String]) -> Self {
-            parameters.sorted { $0.key < $1.key }.map {
-                IETF.RFC.`9110`.Parameter(name: IETF.RFC.`9110`.Token(unchecked: $0.key), value: $0.value)
-            }
-        }
-
-        var dictionary: [String: String] {
-            var result: [String: String] = [:]
-            for parameter in self {
-                result[parameter.name.description] = parameter.value
-            }
-            return result
-        }
-    }
 #endif

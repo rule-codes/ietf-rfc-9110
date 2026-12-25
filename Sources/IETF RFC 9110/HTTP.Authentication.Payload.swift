@@ -1,6 +1,6 @@
 extension IETF.RFC.`9110`.Authentication {
 
-    @frozen public enum Payload: Hashable, Sendable {
+    @frozen public enum Payload: Hashable {
         case token68(Token68)
         case parameters(Parameters)
     }

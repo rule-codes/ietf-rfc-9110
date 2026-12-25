@@ -1,6 +1,6 @@
 extension IETF.RFC.`9110`.Range.Spec {
 
-    @frozen public struct Other: Hashable, Sendable {
+    @frozen public struct Other: Hashable {
 
         public let rawValue: String
 

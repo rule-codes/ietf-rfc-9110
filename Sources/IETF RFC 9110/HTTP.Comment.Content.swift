@@ -5,3 +5,5 @@ extension IETF.RFC.`9110`.Comment {
         case comment(IETF.RFC.`9110`.Comment)
     }
 }
+
+extension IETF.RFC.`9110`.Comment.Content: Swift.Sendable {}

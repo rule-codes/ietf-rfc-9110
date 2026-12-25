@@ -24,6 +24,7 @@ private func answer(_ text: String, length: Cardinal = 10000, policy: Ranges.Pol
 
     @Test func `14.1 a range unit is compared without case, and none is reserved`() {
         #expect(Ranges.Unit("BYTES") == .bytes)
+        #expect(Set([Ranges.Unit.bytes, Ranges.Unit("BYTES")]) == [.bytes])
         #expect(Ranges.Unit("None") == Ranges.Unit.none)
         #expect(Ranges.Unit("by tes") == nil)
         #expect(Ranges.Unit("") == nil)

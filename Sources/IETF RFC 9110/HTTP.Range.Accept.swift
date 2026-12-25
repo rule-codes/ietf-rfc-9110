@@ -1,6 +1,6 @@
 extension IETF.RFC.`9110`.Range {
 
-    @frozen public struct Accept: Hashable, Sendable {
+    @frozen public struct Accept: Hashable {
 
         public let units: [Unit]
 

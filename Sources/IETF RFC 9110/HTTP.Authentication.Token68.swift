@@ -1,6 +1,6 @@
 extension IETF.RFC.`9110`.Authentication {
 
-    @frozen public struct Token68: Hashable, Sendable {
+    @frozen public struct Token68: Hashable {
 
         public let rawValue: String
 

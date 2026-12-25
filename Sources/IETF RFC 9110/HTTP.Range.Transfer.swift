@@ -2,7 +2,7 @@ public import Byte
 
 extension IETF.RFC.`9110`.Range {
 
-    @frozen public struct Transfer: Hashable, Sendable {
+    @frozen public struct Transfer: Hashable {
 
         public let validator: IETF.RFC.`9110`.Representation.Validator
 

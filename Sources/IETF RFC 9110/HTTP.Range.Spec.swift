@@ -2,7 +2,7 @@ public import Cardinal
 
 extension IETF.RFC.`9110`.Range {
 
-    @frozen public enum Spec: Hashable, Sendable {
+    @frozen public enum Spec: Hashable {
         case int(IntRange)
         case suffix(length: Cardinal)
         case other(Other)

@@ -1,6 +1,6 @@
 extension IETF.RFC.`9110`.Authentication {
 
-    @frozen public struct Challenge: Hashable, Sendable {
+    @frozen public struct Challenge: Hashable {
 
         public let scheme: Scheme
 

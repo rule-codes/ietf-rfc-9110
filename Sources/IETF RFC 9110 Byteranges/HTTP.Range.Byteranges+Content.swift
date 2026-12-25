@@ -18,7 +18,7 @@
                 fields.append(.init(name: IETF.RFC.`9110`.Field.Name.contentRange.description, value: part.contentRange.bytes))
                 do throws(IETF.RFC.`2046`.Multipart.Writer.Error) {
                     try writer.write(.fields(fields), into: &buffer)
-                    try writer.write(.content(part.content[...]), into: &buffer)
+                    try writer.write(.content(ArraySlice(part.content)), into: &buffer)
                     try writer.write(.partEnd, into: &buffer)
                 } catch {
                     throw .write(error)

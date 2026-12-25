@@ -179,6 +179,7 @@
         func `lists of tokens and directives skip empty elements and give nothing for a malformed list`() {
             #expect(HTTP.Field.Value.tokens(in: "a, , b") == ["a", "b"])
             #expect(HTTP.Field.Value.tokens(in: "@").isEmpty)
+            #expect(HTTP.Field.Value.tokens(in: "a, @") == ["a"])
             #expect(HTTP.Field.Value.directives(in: "no-cache, max-age=5").map(\.name) == ["no-cache", "max-age"])
             #expect(HTTP.Field.Value.directives(in: "@").isEmpty)
         }
@@ -189,6 +190,18 @@
             var buffer: [Byte] = []
             try list.serialize([(name: "a", value: nil), (name: "b", value: "1"), (name: "c", value: "d e")], into: &buffer)
             #expect(String(decoding: buffer.map(\.bitPattern), as: UTF8.self) == "a, b=1, c=\"d e\"")
+        }
+
+        @Test
+        func `required white space is read and written as its canonical bytes`() throws {
+            let coder = HTTP.RWS.Coder<ArraySlice<Byte>, [Byte]>()
+            var input = [Byte](utf8: " \t x")[...]
+            try coder.parse(&input)
+            #expect(Array(input) == [Byte](utf8: "x"))
+            #expect(throws: HTTP.RWS.Error.expectedWhitespace) { try coder.parse(&input) }
+            var buffer: [Byte] = []
+            try coder.serialize((), into: &buffer)
+            #expect(buffer == [Byte](utf8: " "))
         }
 
         @Test

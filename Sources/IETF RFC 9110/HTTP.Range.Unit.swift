@@ -1,6 +1,6 @@
 extension IETF.RFC.`9110`.Range {
 
-    @frozen public struct Unit: Sendable {
+    @frozen public struct Unit {
 
         public let rawValue: String
 

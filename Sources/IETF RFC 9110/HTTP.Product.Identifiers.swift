@@ -48,3 +48,5 @@ extension IETF.RFC.`9110`.Field.Value {
         self.init(unchecked: products.description)
     }
 }
+
+extension IETF.RFC.`9110`.Product.Identifiers: Swift.Sendable {}

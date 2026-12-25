@@ -1,6 +1,6 @@
 extension IETF.RFC.`9110`.Range.Policy {
 
-    @frozen public enum Excess: Hashable, Sendable {
+    @frozen public enum Excess: Hashable {
         case ignore
         case refuse
     }

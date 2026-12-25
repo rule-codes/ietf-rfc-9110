@@ -63,3 +63,5 @@ extension IETF.RFC.`9110`.Via.Member: CustomStringConvertible {
         return result
     }
 }
+
+extension IETF.RFC.`9110`.Via.Member: Swift.Sendable {}

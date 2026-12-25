@@ -2,7 +2,7 @@ public import Cardinal
 
 extension IETF.RFC.`9110`.Range {
 
-    @frozen public struct Policy: Hashable, Sendable {
+    @frozen public struct Policy: Hashable {
 
         public let overlapping: Cardinal
 

@@ -26,6 +26,16 @@ struct `HTTP.Authentication Section 11 Tests` {
     }
 
     @Test
+    func `a challenge holds a token68, and parameters are built from a sequence and described as sent`() throws {
+        let token = HTTP.Authentication.Challenge(scheme: .negotiate, token68: try .init("YWJj/ZA=="))
+        #expect(token.headerValue == "Negotiate YWJj/ZA==")
+        let pairs = try HTTP.Authentication.Parameters(["b": "1", "a": "c d"])
+        let copy = try HTTP.Authentication.Parameters(pairs.elements)
+        #expect(copy == pairs)
+        #expect(copy.description == #"b=1, a="c d""#)
+    }
+
+    @Test
     func `each parameter name occurs once and the order is kept`() throws {
         let parameters = try HTTP.Authentication.Parameters(["b": "1", "a": "2"])
         #expect(parameters.elements.map(\.name.rawValue) == ["b", "a"])

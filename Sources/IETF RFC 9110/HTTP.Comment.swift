@@ -75,3 +75,5 @@ extension IETF.RFC.`9110`.Comment: CustomStringConvertible {
         return result + ")"
     }
 }
+
+extension IETF.RFC.`9110`.Comment: Swift.Sendable {}

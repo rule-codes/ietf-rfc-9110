@@ -59,6 +59,16 @@
             #expect(read.parts.first?.range == nil)
         }
 
+        @Test func `14.6 a part writes its media type and content range as field values`() {
+            let part = Byteranges.Part(
+                contentType: Byteranges.mediaType(boundary: boundary),
+                range: .init(unsatisfied: 8000),
+                content: []
+            )
+            #expect(part.contentType?.text == "multipart/byteranges; boundary=THIS_STRING_SEPARATES")
+            #expect(part.contentRange.text == "bytes */8000")
+        }
+
         @Test func `14.6 the media type names the boundary`() {
             #expect(
                 Byteranges.mediaType(boundary: boundary).description

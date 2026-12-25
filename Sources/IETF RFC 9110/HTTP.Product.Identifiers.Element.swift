@@ -15,3 +15,5 @@ extension IETF.RFC.`9110`.Product.Identifiers.Element: CustomStringConvertible {
         }
     }
 }
+
+extension IETF.RFC.`9110`.Product.Identifiers.Element: Swift.Sendable {}

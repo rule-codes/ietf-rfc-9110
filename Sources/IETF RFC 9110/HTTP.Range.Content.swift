@@ -2,7 +2,7 @@ public import Cardinal
 
 extension IETF.RFC.`9110`.Range {
 
-    @frozen public struct Content: Hashable, Sendable {
+    @frozen public struct Content: Hashable {
 
         public let unit: Unit
 

@@ -2,7 +2,7 @@ public import Cardinal
 public import IETF_RFC_5322
 
 extension IETF.RFC.`9110` {
-    @frozen public enum Retry: Equatable, Hashable, Sendable {
+    @frozen public enum Retry: Equatable, Hashable {
         case delay(Cardinal)
         case date(IETF.RFC.`5322`.DateTime)
     }

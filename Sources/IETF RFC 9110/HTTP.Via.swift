@@ -25,3 +25,5 @@ extension IETF.RFC.`9110`.Field.Value {
         self.init(unchecked: via.members.map(\.description).joined(separator: ", "))
     }
 }
+
+extension IETF.RFC.`9110`.Via: Swift.Sendable {}

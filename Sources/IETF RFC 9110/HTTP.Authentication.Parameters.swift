@@ -1,6 +1,6 @@
 extension IETF.RFC.`9110`.Authentication {
 
-    @frozen public struct Parameters: Hashable, Sendable {
+    @frozen public struct Parameters: Hashable {
 
         public private(set) var elements: [IETF.RFC.`9110`.Parameter]
 

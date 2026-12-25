@@ -6,3 +6,5 @@ extension IETF.RFC.`9110`.Content.Length {
         case excessive(String)
     }
 }
+
+extension IETF.RFC.`9110`.Content.Length.Error: Swift.Hashable {}
