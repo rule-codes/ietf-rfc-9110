@@ -57,6 +57,15 @@ struct `HTTP.Status.Reason Tests` {
     }
 
     @Test
+    func `the phrase as text holds the bytes of the reason`() {
+        for code in 100...599 {
+            let status = HTTP.Status(code)
+            let phrase = HTTP.Status.Reason.phrase(status)
+            #expect(phrase.map { HTTP.Status.Reason([Byte](utf8: $0)) } == HTTP.Status.Reason(status))
+        }
+    }
+
+    @Test
     func `a status RFC 9110 does not define has no reason phrase`() {
         #expect(HTTP.Status.Reason(HTTP.Status(299)) == nil)
         #expect(HTTP.Status.Reason(HTTP.Status(429)) == nil)

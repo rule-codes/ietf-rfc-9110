@@ -3,15 +3,13 @@ import Byte
 extension IETF.RFC.`9110`.Status.Reason {
 
     public init?(_ status: IETF.RFC.`9110`.Status) {
-        guard let bytes = Self.standard[status.code] else { return nil }
-        self.init(bytes)
+        guard let phrase = Self.phrase(status) else { return nil }
+        self.init(phrase.utf8.map(Byte.init(bitPattern:)))
     }
 
-    private static let standard: [Int: [Byte]] = Dictionary(
-        uniqueKeysWithValues: (100...599).compactMap { code in
-            phrase(code).map { (code, $0.utf8.map(Byte.init(bitPattern:))) }
-        }
-    )
+    public static func phrase(_ status: IETF.RFC.`9110`.Status) -> String? {
+        phrase(status.code)
+    }
 
     static func phrase(_ code: Int) -> String? {
         switch code {
