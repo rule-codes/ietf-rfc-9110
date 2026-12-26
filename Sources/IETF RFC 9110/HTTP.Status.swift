@@ -16,8 +16,12 @@ extension IETF.RFC.`9110`.Status {
         (100...199).contains(code)
     }
 
+    public static var successfulCodes: Range<Int> {
+        200..<300
+    }
+
     public var isSuccessful: Bool {
-        (200...299).contains(code)
+        Self.successfulCodes.contains(code)
     }
 
     public var isRedirection: Bool {
