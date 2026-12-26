@@ -35,10 +35,9 @@ extension IETF.RFC.`9110`.Field {
             self.init(storage: .text(text))
         }
 
+        @inlinable
         public init(unchecked octets: some Swift.Collection<Byte>) {
-            let text = String(decoding: octets, as: UTF8.self)
-            let isText = text.utf8.elementsEqual(octets, by: { $0 == $1.bitPattern })
-            self.init(storage: isText ? .text(text) : .octets(Array(octets)))
+            self.init(copied: [Byte](octets))
         }
 
         private init(storage: Storage) {
@@ -48,6 +47,13 @@ extension IETF.RFC.`9110`.Field {
 }
 
 extension IETF.RFC.`9110`.Field.Value {
+
+    @usableFromInline
+    init(copied octets: [Byte]) {
+        let text = String(decoding: octets, as: UTF8.self)
+        let isText = text.utf8.elementsEqual(octets, by: { $0 == $1.bitPattern })
+        self.init(storage: isText ? .text(text) : .octets(octets))
+    }
 
     private init(trimming bytes: [Byte]) {
         guard

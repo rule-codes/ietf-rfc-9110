@@ -91,6 +91,30 @@
         }
 
         @Test
+        func `a field value made from an array of octets keeps them in one text`() {
+            let bytes = [Byte](utf8: String(repeating: "a", count: 512))
+            Self.record("IETF.RFC.`9110`.Field.Value.init(unchecked: some Swift.Collection<Byte>)", expected: 1) {
+                Benchmark.consume(IETF.RFC.`9110`.Field.Value(unchecked: bytes))
+            }
+        }
+
+        @Test
+        func `a field value made from a slice of octets copies them once`() {
+            let bytes = [Byte](utf8: String(repeating: "a", count: 512))[1...]
+            Self.record("IETF.RFC.`9110`.Field.Value.init(unchecked: some Swift.Collection<Byte>)", expected: 2) {
+                Benchmark.consume(IETF.RFC.`9110`.Field.Value(unchecked: bytes))
+            }
+        }
+
+        @Test
+        func `a field value made from octets mapped from bit patterns copies them once`() {
+            let patterns = [UInt8](repeating: 0x61, count: 512)
+            Self.record("IETF.RFC.`9110`.Field.Value.init(unchecked: some Swift.Collection<Byte>)", expected: 2) {
+                Benchmark.consume(IETF.RFC.`9110`.Field.Value(unchecked: patterns.lazy.map(Byte.init(bitPattern:))))
+            }
+        }
+
+        @Test
         func `a field value is written into the buffer that waits for it`() {
             let value = IETF.RFC.`9110`.Field.Value(unchecked: String(repeating: "a", count: 64))
             var buffer: [Byte] = []
