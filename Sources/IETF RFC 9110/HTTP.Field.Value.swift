@@ -63,7 +63,8 @@ extension IETF.RFC.`9110`.Field.Value {
             self.init(unchecked: "")
             return
         }
-        self.init(unchecked: bytes[first...last])
+        let isWhole = first == bytes.startIndex && last == bytes.index(before: bytes.endIndex)
+        self.init(copied: isWhole ? bytes : [Byte](bytes[first...last]))
     }
 
     private static func trimmed(_ text: String) -> String {

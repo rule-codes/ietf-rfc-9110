@@ -25,7 +25,11 @@ extension IETF.RFC.`9110`.Field.Name {
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.folded == rhs.folded
+        let (left, right) = (lhs.rawValue, rhs.rawValue)
+        guard left.utf8.allSatisfy(isASCII), right.utf8.allSatisfy(isASCII) else {
+            return lhs.folded == rhs.folded
+        }
+        return left.utf8.elementsEqual(right.utf8) { lowercasedASCII($0) == lowercasedASCII($1) }
     }
 }
 
@@ -33,6 +37,14 @@ extension IETF.RFC.`9110`.Field.Name {
 
     var folded: String {
         rawValue.lowercased()
+    }
+
+    private static func isASCII(_ byte: UInt8) -> Bool {
+        byte < 0x80
+    }
+
+    private static func lowercasedASCII(_ byte: UInt8) -> UInt8 {
+        (0x41...0x5A).contains(byte) ? byte + 0x20 : byte
     }
 }
 

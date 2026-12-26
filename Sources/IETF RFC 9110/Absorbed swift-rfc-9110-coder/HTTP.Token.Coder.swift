@@ -20,17 +20,20 @@
         public typealias Failure = IETF.RFC.`9110`.Token.Error
 
         public borrowing func parse(_ input: inout Input) throws(Failure) -> IETF.RFC.`9110`.Token {
-            var bytes: [UInt8] = []
-            while true {
-                let mark = input.checkpoint
-                guard let byte = input.next(), IETF.RFC.`9110`.Token.isTchar(byte.bitPattern) else {
-                    input.seek(to: mark)
-                    break
+            let mark = input.checkpoint
+            var count = 0
+            while let byte = input.next(), IETF.RFC.`9110`.Token.isTchar(byte.bitPattern) { count += 1 }
+            input.seek(to: mark)
+            guard count > 0 else { throw .empty }
+            let text = String(unsafeUninitializedCapacity: count) { buffer in
+                var index = 0
+                while index < count, let byte = input.next() {
+                    unsafe buffer[index] = byte.bitPattern
+                    index += 1
                 }
-                bytes.append(byte.bitPattern)
+                return index
             }
-            guard !bytes.isEmpty else { throw .empty }
-            return IETF.RFC.`9110`.Token(unchecked: String(decoding: bytes, as: UTF8.self))
+            return IETF.RFC.`9110`.Token(unchecked: text)
         }
 
         public borrowing func serialize(_ output: IETF.RFC.`9110`.Token, into buffer: inout Buffer) throws(Failure) {
