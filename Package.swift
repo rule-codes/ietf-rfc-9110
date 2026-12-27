@@ -103,17 +103,18 @@ let package = Package(
                 .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
                 .product(
                     name: "Standard Library Extensions",
-                    package: "standard-library-extensions"
+                    package: "standard-library-extensions",
+                    condition: .when(traits: ["Coder"])
                 ),
-                .product(name: "Coder", package: "coder"),
-                .product(name: "Cursor", package: "cursor"),
-                .product(name: "Repetition", package: "repetition"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["Coder"])),
+                .product(name: "Cursor", package: "cursor", condition: .when(traits: ["Coder"])),
+                .product(name: "Repetition", package: "repetition", condition: .when(traits: ["Coder"])),
                 .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Either", package: "either"),
-                .product(name: "Parser", package: "parser"),
+                .product(name: "Either", package: "either", condition: .when(traits: ["Coder"])),
+                .product(name: "Parser", package: "parser", condition: .when(traits: ["Coder"])),
                 .product(name: "Product", package: "product"),
-                .product(name: "Serializer", package: "serializer"),
-                .product(name: "Pair", package: "pair"),
+                .product(name: "Serializer", package: "serializer", condition: .when(traits: ["Coder"])),
+                .product(name: "Pair", package: "pair", condition: .when(traits: ["Coder"])),
                 .product(name: "Product Macro", package: "product"),
             ]
         ),
@@ -126,11 +127,11 @@ let package = Package(
                 .product(name: "Checkpoint", package: "checkpoint"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "Cursor", package: "cursor"),
-                .product(name: "Coder", package: "coder"),
-                .product(name: "Parser", package: "parser"),
+                .product(name: "Cursor", package: "cursor", condition: .when(traits: ["Coder"])),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["Coder"])),
+                .product(name: "Parser", package: "parser", condition: .when(traits: ["Coder"])),
                 .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
-                .product(name: "Serializer", package: "serializer"),
+                .product(name: "Serializer", package: "serializer", condition: .when(traits: ["Coder"])),
             ]
         ),
         .target(
