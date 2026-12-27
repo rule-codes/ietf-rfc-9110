@@ -104,8 +104,8 @@
             }
             _ = IETF.RFC.`9110`.Whitespace.skip(&input)
             do throws(IETF.RFC.`9110`.Parameter.Error) {
-                let value = try IETF.RFC.`9110`.Parameter.Value<Input, [Byte]>().parse(&input)
-                return IETF.RFC.`9110`.Parameter(name: name, value: value)
+                let octets = try IETF.RFC.`9110`.Parameter.Octets<Input, [Byte]>().parse(&input)
+                return IETF.RFC.`9110`.Parameter(name: name, octets: octets)
             } catch {
                 throw .invalidValue(error)
             }

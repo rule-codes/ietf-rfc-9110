@@ -19,61 +19,14 @@
         public typealias Failure = IETF.RFC.`9110`.QuotedString.Error
 
         public borrowing func parse(_ input: inout Input) throws(Failure) -> String {
-            let start = input.checkpoint
-            guard let open = input.next(), open.bitPattern == 0x22 else {
-                input.seek(to: start)
-                throw .expectedOpenQuote
-            }
-
-            var bytes: [UInt8] = []
-
-            while let byte = input.next() {
-                if byte.bitPattern == 0x22 {
-                    let value = String(decoding: bytes, as: UTF8.self)
-                    guard value.utf8.elementsEqual(bytes) else { throw .invalidEncoding }
-                    return value
-                }
-
-                if byte.bitPattern == 0x5C {
-                    guard let escaped = input.next() else {
-                        throw .unexpectedEndOfInput
-                    }
-                    guard Self.isQuotedPair(escaped) else {
-                        throw .invalidEscapeSequence
-                    }
-                    bytes.append(escaped.bitPattern)
-                    continue
-                }
-
-                guard Self.isQuotedPair(byte) else {
-                    throw .invalidCharacter(byte)
-                }
-                bytes.append(byte.bitPattern)
-            }
-
-            throw .unexpectedEndOfInput
+            let octets = try IETF.RFC.`9110`.QuotedString.Octets<Input, Buffer>().parse(&input)
+            let value = String(decoding: octets.map(\.bitPattern), as: UTF8.self)
+            guard value.utf8.elementsEqual(octets, by: { $0 == $1.bitPattern }) else { throw .invalidEncoding }
+            return value
         }
 
         public borrowing func serialize(_ output: String, into buffer: inout Buffer) throws(Failure) {
-            buffer.append(Byte(bitPattern: 0x22))
-            for byte in output.utf8 {
-                switch byte {
-                case 0x22, 0x5C:
-                    buffer.append(Byte(bitPattern: 0x5C))
-                    buffer.append(Byte(bitPattern: byte))
-
-                case 0x09, 0x20...0x7E, 0x80...:
-                    buffer.append(Byte(bitPattern: byte))
-
-                default:
-                    throw .invalidCharacter(Byte(bitPattern: byte))
-                }
-            }
-            buffer.append(Byte(bitPattern: 0x22))
-        }
-
-        static func isQuotedPair(_ byte: Byte) -> Bool {
-            byte.bitPattern == 0x09 || (0x20...0x7E).contains(byte.bitPattern) || byte.bitPattern >= 0x80
+            try IETF.RFC.`9110`.QuotedString.Octets<Input, Buffer>().serialize([Byte](utf8: output), into: &buffer)
         }
     }
 #endif

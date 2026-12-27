@@ -1,3 +1,5 @@
+import Byte
+
 extension IETF.RFC.`9110` {
 
     @frozen public struct Expect: Hashable {
@@ -30,6 +32,6 @@ extension IETF.RFC.`9110`.Expect {
 extension IETF.RFC.`9110`.Field.Value {
 
     public init(expect: IETF.RFC.`9110`.Expect) {
-        self.init(unchecked: expect.expectations.map(\.description).joined(separator: ", "))
+        self.init(unchecked: [Byte](expect.expectations.map(\.written).joined(separator: [Byte](utf8: ", "))))
     }
 }

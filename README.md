@@ -176,6 +176,3 @@ What RFC 9110 says and this package does not implement, with the reason.
 - What a server, client, proxy or cache must do with a message beyond the meaning this package states: routing and rejecting misdirected requests (section 7), transforming content (section 7.7), and the behaviour each method and status asks of its parties (sections 9 and 15). It is behaviour of an implementation.
 - Registering new methods, statuses, fields and codings, and the IANA registries (sections 16 and 18): it is advice to authors of specifications that code cannot carry out.
 - Security and privacy considerations (section 17): advice that code cannot carry out. The limit that bears on parsing is kept: a comment nested deeper than 32 levels is refused.
-- Octets that are not UTF-8 in quoted strings, comments and entity tags (sections 5.6.4, 5.6.5 and 8.8.3): not done yet, [Issues#359](https://github.com/rule-codes/Issues/issues/359).
-- Refusing control characters other than CR, LF and NUL in a field value that is sent (section 5.5): not done yet, [Issues#360](https://github.com/rule-codes/Issues/issues/360).
-- The header fields of combined partial responses (section 15.3.7.3): not done yet, [Issues#361](https://github.com/rule-codes/Issues/issues/361).

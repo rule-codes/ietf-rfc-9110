@@ -8,6 +8,7 @@ extension IETF.RFC.`9110`.Range.Combination {
         var length: Cardinal?
         var segments: [(lower: Cardinal, upper: Cardinal, bytes: [Byte])] = []
         for transfer in transfers {
+            guard transfer.status == .ok || transfer.status == .partialContent else { return nil }
             guard transfer.validator == validator, transfer.range.unit == .bytes,
                 let positions = transfer.range.positions,
                 !transfer.bytes.isEmpty,
@@ -23,7 +24,10 @@ extension IETF.RFC.`9110`.Range.Combination {
         if let length, segments.count == 1, let whole = segments.first, whole.lower == .zero,
             whole.upper == length.subtract.saturating(.one)
         {
-            self = .complete(whole.bytes)
+            var headers = Self.headers(of: transfers)
+            headers.remove(.contentLength)
+            headers.append(.init(name: .contentLength, value: .init(unchecked: "\(whole.bytes.count)")))
+            self = .complete(whole.bytes, headers: headers)
             return
         }
         var result: [IETF.RFC.`9110`.Range.Transfer] = []
@@ -33,7 +37,30 @@ extension IETF.RFC.`9110`.Range.Combination {
             else { return nil }
             result.append(.init(validator: validator, range: range, bytes: bytes))
         }
-        self = .partial(result)
+        var headers = Self.headers(of: transfers)
+        if Self.source(of: transfers)?.status == .partialContent { headers.remove(.contentLength) }
+        self = .partial(result, headers: headers)
+    }
+
+    private static func source(of transfers: [IETF.RFC.`9110`.Range.Transfer]) -> IETF.RFC.`9110`.Range.Transfer? {
+        guard let newest = transfers.last, newest.status != .ok else { return transfers.last }
+        let stored = transfers.dropLast()
+        return stored.last(where: { $0.status == .ok }) ?? stored.last ?? newest
+    }
+
+    private static func headers(of transfers: [IETF.RFC.`9110`.Range.Transfer]) -> IETF.RFC.`9110`.Message.Headers {
+        guard let newest = transfers.last, let source = source(of: transfers) else { return [] }
+        var headers = source.headers
+        if newest.status == .partialContent, source.status == .partialContent {
+            for field in newest.headers where field.name != .contentRange {
+                headers.remove(field.name)
+            }
+            for field in newest.headers where field.name != .contentRange {
+                headers.append(field)
+            }
+        }
+        headers.remove(.contentRange)
+        return headers
     }
 
     private static func merge(

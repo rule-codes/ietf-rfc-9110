@@ -60,12 +60,12 @@ extension IETF.RFC.`9110`.Field.Scanner {
         String(decoding: bytes.dropFirst(max(0, start)).prefix(max(0, index &- start)), as: UTF8.self)
     }
 
-    private mutating func quotedText() -> String? {
+    private mutating func quotedOctets() -> [Byte]? {
         var text: [UInt8] = []
         while let byte = next() {
             switch byte {
             case 0x22:
-                return String(decoding: text, as: UTF8.self)
+                return text.map(Byte.init(bitPattern:))
 
             case 0x5C:
                 guard let escaped = next(), Self.isText(escaped) else { return nil }
@@ -79,8 +79,8 @@ extension IETF.RFC.`9110`.Field.Scanner {
         return nil
     }
 
-    mutating func word() -> String? {
-        consume(0x22) ? quotedText() : token()?.description
+    mutating func word() -> [Byte]? {
+        consume(0x22) ? quotedOctets() : token().map { [Byte](utf8: $0.description) }
     }
 
     mutating func parameters() -> [IETF.RFC.`9110`.Parameter]? {
@@ -97,8 +97,8 @@ extension IETF.RFC.`9110`.Field.Scanner {
             skipWhitespace()
             guard consume(0x3D) else { return nil }
             skipWhitespace()
-            guard let value = word() else { return nil }
-            parameters.append(IETF.RFC.`9110`.Parameter(name: name, value: value))
+            guard let octets = word() else { return nil }
+            parameters.append(IETF.RFC.`9110`.Parameter(name: name, octets: octets))
         }
     }
 
@@ -119,14 +119,20 @@ extension IETF.RFC.`9110`.Field.Scanner {
         byte == 0x09 || (0x20...0x7E).contains(byte) || byte >= 0x80
     }
 
-    static func written(_ word: String) -> String {
-        guard word.isEmpty || !word.utf8.allSatisfy(IETF.RFC.`9110`.Token.isTchar) else { return word }
+    static func written(_ word: [Byte]) -> [Byte] {
+        guard word.isEmpty || !word.allSatisfy({ IETF.RFC.`9110`.Token.isTchar($0.bitPattern) }) else { return word }
         var escaped: [UInt8] = [0x22]
-        for byte in word.utf8 {
+        for byte in word.map(\.bitPattern) {
             if byte == 0x22 || byte == 0x5C { escaped.append(0x5C) }
             escaped.append(isText(byte) ? byte : 0x20)
         }
         escaped.append(0x22)
-        return String(decoding: escaped, as: UTF8.self)
+        return escaped.map(Byte.init(bitPattern:))
+    }
+
+    static func written(_ parameter: IETF.RFC.`9110`.Parameter) -> [Byte] {
+        var written = [Byte](utf8: ";\(parameter.name)=")
+        written += Self.written(parameter.octets)
+        return written
     }
 }

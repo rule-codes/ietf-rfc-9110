@@ -1,26 +1,48 @@
+public import Byte
+
 extension IETF.RFC.`9110`.Representation.Validator {
 
     @frozen public struct EntityTag: Equatable, Hashable {
 
-        public let value: String
+        private let storage: IETF.RFC.`9110`.Field.Value.Storage
 
         public let isWeak: Bool
 
         public init(value: String, isWeak: Bool = false) {
-            self.value = value
+            self.storage = .text(value)
             self.isWeak = isWeak
         }
 
+        public init(octets: [Byte], isWeak: Bool = false) {
+            self.storage = .init(octets)
+            self.isWeak = isWeak
+        }
     }
 }
 
 extension IETF.RFC.`9110`.Representation.Validator.EntityTag {
 
+    public var value: String {
+        storage.text
+    }
+
+    public var octets: [Byte] {
+        storage.bytes
+    }
+
+    public var isText: Bool {
+        storage.isText
+    }
+
     public var headerValue: String {
-        guard isWeak else {
-            return "\"\(value)\""
-        }
-        return "W/\"\(value)\""
+        String(decoding: written, as: UTF8.self)
+    }
+
+    var written: [Byte] {
+        var written = [Byte](utf8: isWeak ? "W/\"" : "\"")
+        written += octets
+        written.append(Byte(bitPattern: 0x22))
+        return written
     }
 }
 
@@ -41,10 +63,17 @@ extension IETF.RFC.`9110`.Representation.Validator.EntityTag {
     }
 
     public static func strongCompare(_ lhs: Self, _ rhs: Self) -> Bool {
-        !lhs.isWeak && !rhs.isWeak && lhs.value == rhs.value
+        !lhs.isWeak && !rhs.isWeak && lhs.storage == rhs.storage
     }
 
     public static func weakCompare(_ lhs: Self, _ rhs: Self) -> Bool {
-        lhs.value == rhs.value
+        lhs.storage == rhs.storage
+    }
+}
+
+extension IETF.RFC.`9110`.Field.Value {
+
+    public init(entityTag: IETF.RFC.`9110`.Representation.Validator.EntityTag) {
+        self.init(unchecked: entityTag.written)
     }
 }

@@ -1,3 +1,5 @@
+import Byte
+
 extension IETF.RFC.`9110`.TE {
 
     @frozen public struct TransferCoding: Hashable {
@@ -36,13 +38,21 @@ extension IETF.RFC.`9110`.TE.TransferCoding {
     }
 }
 
+extension IETF.RFC.`9110`.TE.TransferCoding {
+
+    var written: [Byte] {
+        var written = [Byte](utf8: name.description)
+        for parameter in parameters {
+            written += IETF.RFC.`9110`.Field.Scanner.written(parameter)
+        }
+        if weight != .default { written += [Byte](utf8: ";q=\(weight)") }
+        return written
+    }
+}
+
 extension IETF.RFC.`9110`.TE.TransferCoding: CustomStringConvertible {
 
     public var description: String {
-        var result = parameters.reduce(into: name.description) {
-            $0 += ";\($1.name)=\(IETF.RFC.`9110`.Field.Scanner.written($1.value))"
-        }
-        if weight != .default { result += ";q=\(weight)" }
-        return result
+        String(decoding: written, as: UTF8.self)
     }
 }

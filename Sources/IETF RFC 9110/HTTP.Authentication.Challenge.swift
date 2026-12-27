@@ -1,3 +1,5 @@
+import Byte
+
 extension IETF.RFC.`9110`.Authentication {
 
     @frozen public struct Challenge: Hashable {
@@ -43,11 +45,19 @@ extension IETF.RFC.`9110`.Authentication.Challenge {
     }
 
     public var headerValue: String {
-        payload.headerValue(after: scheme)
+        String(decoding: written, as: UTF8.self)
+    }
+
+    var written: [Byte] {
+        payload.written(after: scheme)
     }
 
     public static func headerValue(of challenges: some Swift.Sequence<Self>) -> String {
-        challenges.map(\.headerValue).joined(separator: ", ")
+        String(decoding: written(of: challenges), as: UTF8.self)
+    }
+
+    static func written(of challenges: some Swift.Sequence<Self>) -> [Byte] {
+        [Byte](challenges.map(\.written).joined(separator: [Byte](utf8: ", ")))
     }
 }
 

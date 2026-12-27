@@ -22,7 +22,7 @@
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
             try IETF.RFC.`9110`.Authentication.Writer.check(output)
-            IETF.RFC.`9110`.Authentication.Writer.write(output.headerValue, into: &buffer)
+            IETF.RFC.`9110`.Authentication.Writer.write(output.written, into: &buffer)
         }
     }
 

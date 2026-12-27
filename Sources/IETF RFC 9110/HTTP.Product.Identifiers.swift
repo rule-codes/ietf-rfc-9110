@@ -1,3 +1,5 @@
+import Byte
+
 extension IETF.RFC.`9110`.Product {
 
     @frozen public struct Identifiers: Hashable {
@@ -35,17 +37,30 @@ extension IETF.RFC.`9110`.Product.Identifiers {
     }
 }
 
+extension IETF.RFC.`9110`.Product.Identifiers {
+
+    var written: [Byte] {
+        rest.reduce(into: [Byte](utf8: first.description)) {
+            $0.append(Byte(bitPattern: 0x20))
+            switch $1 {
+            case .comment(let comment): $0 += comment.written
+            case .product(let product): $0 += [Byte](utf8: product.description)
+            }
+        }
+    }
+}
+
 extension IETF.RFC.`9110`.Product.Identifiers: CustomStringConvertible {
 
     public var description: String {
-        rest.reduce(into: first.description) { $0 += " \($1)" }
+        String(decoding: written, as: UTF8.self)
     }
 }
 
 extension IETF.RFC.`9110`.Field.Value {
 
     public init(products: IETF.RFC.`9110`.Product.Identifiers) {
-        self.init(unchecked: products.description)
+        self.init(unchecked: products.written)
     }
 }
 

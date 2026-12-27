@@ -32,7 +32,7 @@
             for challenge in output {
                 try IETF.RFC.`9110`.Authentication.Writer.check(challenge.scheme, challenge.payload)
             }
-            IETF.RFC.`9110`.Authentication.Writer.write(IETF.RFC.`9110`.Authentication.Challenge.headerValue(of: output), into: &buffer)
+            IETF.RFC.`9110`.Authentication.Writer.write(IETF.RFC.`9110`.Authentication.Challenge.written(of: output), into: &buffer)
         }
     }
 

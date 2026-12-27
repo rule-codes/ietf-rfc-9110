@@ -35,7 +35,11 @@ extension IETF.RFC.`9110`.Authentication.Credentials {
     }
 
     public var headerValue: String {
-        payload.headerValue(after: scheme)
+        String(decoding: written, as: UTF8.self)
+    }
+
+    var written: [Byte] {
+        payload.written(after: scheme)
     }
 }
 

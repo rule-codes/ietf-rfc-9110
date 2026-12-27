@@ -53,14 +53,25 @@ extension IETF.RFC.`9110`.Via.Member {
     }
 }
 
+extension IETF.RFC.`9110`.Via.Member {
+
+    var written: [Byte] {
+        var head = protocolName.map { "\($0)/" } ?? ""
+        head += "\(protocolVersion) \(receivedBy)"
+        if let port { head += ":\(port)" }
+        var written = [Byte](utf8: head)
+        if let comment {
+            written.append(Byte(bitPattern: 0x20))
+            written += comment.written
+        }
+        return written
+    }
+}
+
 extension IETF.RFC.`9110`.Via.Member: CustomStringConvertible {
 
     public var description: String {
-        var result = protocolName.map { "\($0)/" } ?? ""
-        result += "\(protocolVersion) \(receivedBy)"
-        if let port { result += ":\(port)" }
-        if let comment { result += " \(comment)" }
-        return result
+        String(decoding: written, as: UTF8.self)
     }
 }
 

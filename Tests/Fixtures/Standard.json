@@ -2,6 +2,21 @@
   "document": "RFC 9110",
   "shown": [
     {
+      "clauses": ["section 5.5", "rule field-value", "rule field-content", "rule field-vchar"],
+      "code": ["IETF.RFC.9110.Field.Value.init"],
+      "tests": ["each octet alone is kept, dropped as white space or refused", "each octet in the middle is kept or refused", "a received value has a space in the place of each forbidden octet"]
+    },
+    {
+      "clauses": ["section 5.6.4", "section 5.6.5", "rule qdtext", "rule quoted-pair", "rule ctext", "section 8.8.3", "rule etagc"],
+      "code": ["IETF.RFC.9110.QuotedString.Octets.parse", "IETF.RFC.9110.QuotedString.Octets.serialize", "IETF.RFC.9110.Comment.init", "IETF.RFC.9110.Representation.Validator.EntityTag.Coder.parse", "IETF.RFC.9110.Parameter.init"],
+      "tests": ["a quoted string is read and written back with its octets", "a comment is read and written back with its octets", "an entity tag is read, compared and written back with its octets", "a quoted string of Expect and TE is read and written back with its octets"]
+    },
+    {
+      "clauses": ["section 15.3.7.3"],
+      "code": ["IETF.RFC.9110.Range.Combination.init"],
+      "tests": ["15.3.7.3 ranges that cover the representation become the whole", "15.3.7.3 an incomplete 200 that is newest gives its fields", "15.3.7.3 a 206 that is newest keeps the fields of the newest stored 200", "15.3.7.3 a 206 over stored 206 responses replaces their fields, but not by Content-Range", "15.3.7.3 a whole representation has its complete length and no Content-Range"]
+    },
+    {
       "clauses": ["section 2.3"],
       "code": ["IETF.RFC.9110.Content.Length.init", "IETF.RFC.9110.MaxForwards.init", "IETF.RFC.9110.Range.init"],
       "tests": ["differing, malformed and very large values are refused", "the recipient's maximum bounds the forwarded value", "14.1.2 what is beyond the end, empty or very large"]
@@ -103,7 +118,7 @@
     },
     {
       "clauses": ["section 5.6.6", "rule parameters", "rule parameter", "rule parameter-name", "rule parameter-value"],
-      "code": ["IETF.RFC.9110.Parameter.Coder", "IETF.RFC.9110.Parameter.Prefixed.parse", "IETF.RFC.9110.Parameter.Value.parse", "IETF.RFC.9110.Parameter.Value.serialize"],
+      "code": ["IETF.RFC.9110.Parameter.Coder", "IETF.RFC.9110.Parameter.Prefixed.parse", "IETF.RFC.9110.Parameter.Octets.parse", "IETF.RFC.9110.Parameter.Octets.serialize"],
       "tests": ["A parameter serializes as a token when it can and quotes otherwise", "a parameter says why it is refused", "empty parameters are allowed", "A media type with parameters round-trips as a range"]
     },
     {
@@ -179,7 +194,7 @@
     {
       "clauses": ["section 7.6.3", "rule Via", "rule received-protocol", "rule received-by", "rule pseudonym"],
       "code": ["IETF.RFC.9110.Via.init", "IETF.RFC.9110.Via.Member.description", "IETF.RFC.9110.Field.Value.init"],
-      "tests": ["the example of section 7.6.3 is read and written", "a protocol name, a port and a comment with a comma are held", "a member outside the grammar is refused"]
+      "tests": ["the example of section 7.6.3 is read and written", "a protocol name, a port and a comment with a comma are held", "a member outside the grammar is refused", "text of a value with octets that are not UTF-8 shows the replacement character"]
     },
     {
       "clauses": ["section 7.8", "rule Upgrade", "rule protocol", "rule protocol-name", "rule protocol-version"],
@@ -314,7 +329,7 @@
     {
       "clauses": ["section 10.1.1", "rule Expect", "rule expectation"],
       "code": ["IETF.RFC.9110.Expect.init", "IETF.RFC.9110.Expect.expectsContinue", "IETF.RFC.9110.Expect.Expectation.description", "IETF.RFC.9110.Field.Value.init"],
-      "tests": ["100-continue is read without case and ignored from HTTP/1.0", "an expectation with a value and parameters is held", "an expectation outside the grammar is refused"]
+      "tests": ["100-continue is read without case and ignored from HTTP/1.0", "an expectation with a value and parameters is held", "an expectation outside the grammar is refused", "text of a value with octets that are not UTF-8 shows the replacement character"]
     },
     {
       "clauses": ["section 10.1.3", "rule Referer"],
@@ -329,7 +344,7 @@
     {
       "clauses": ["section 10.1.5", "rule User-Agent", "rule product", "rule product-version", "section 10.2.4", "rule Server"],
       "code": ["IETF.RFC.9110.Product.Identifiers.init", "IETF.RFC.9110.Product.Identifiers.description", "IETF.RFC.9110.Product.description", "IETF.RFC.9110.Field.Value.init"],
-      "tests": ["the products of User-Agent and Server are read and written", "HTTP.Product.Identifiers Tests/a value outside the grammar is refused", "an open comment or what is no product after the first is refused"]
+      "tests": ["the products of User-Agent and Server are read and written", "HTTP.Product.Identifiers Tests/a value outside the grammar is refused", "an open comment or what is no product after the first is refused", "text of a value with octets that are not UTF-8 shows the replacement character"]
     },
     {
       "clauses": ["section 10.2.1", "rule Allow"],
@@ -359,7 +374,7 @@
     {
       "clauses": ["section 11.3", "rule challenge"],
       "code": ["IETF.RFC.9110.Authentication.Challenge.parse", "IETF.RFC.9110.Authentication.Challenge.headerValue"],
-      "tests": ["a challenge is read with its parameters and written back", "token68 is read in challenges and credentials", "Challenge parsing - scheme only"]
+      "tests": ["a challenge is read with its parameters and written back", "token68 is read in challenges and credentials", "Challenge parsing - scheme only", "the header value of authentication shows the replacement character"]
     },
     {
       "clauses": ["section 11.4", "rule credentials", "section 11.6.2", "rule Authorization", "section 11.7.2", "rule Proxy-Authorization"],
@@ -369,17 +384,17 @@
     {
       "clauses": ["section 11.5"],
       "code": ["IETF.RFC.9110.Authentication.Protection.Space.init", "IETF.RFC.9110.Authentication.Challenge.realm", "IETF.RFC.9110.Authentication.Challenge.headerValue"],
-      "tests": ["a protection space is an origin and a realm", "a sender writes realm only as a quoted string"]
+      "tests": ["a protection space is an origin and a realm", "a sender writes realm only as a quoted string", "the header value of authentication shows the replacement character"]
     },
     {
       "clauses": ["section 11.6.1", "rule WWW-Authenticate", "section 11.7.1", "rule Proxy-Authenticate"],
       "code": ["IETF.RFC.9110.Authentication.Challenge.parse", "IETF.RFC.9110.Authentication.Challenge.headerValue", "IETF.RFC.9110.Authentication.Challenge.List.Coder.parse"],
-      "tests": ["a field value holds several challenges", "a list skips empty elements and tells a parameter from a new challenge", "a malformed list is refused"]
+      "tests": ["a field value holds several challenges", "a list skips empty elements and tells a parameter from a new challenge", "a malformed list is refused", "the header value of authentication shows the replacement character"]
     },
     {
       "clauses": ["section 11.6.3", "rule Authentication-Info", "section 11.7.3", "rule Proxy-Authentication-Info"],
       "code": ["IETF.RFC.9110.Authentication.Parameters.parse", "IETF.RFC.9110.Authentication.Parameters.headerValue", "IETF.RFC.9110.Field.Name.authenticationInfo", "IETF.RFC.9110.Field.Name.proxyAuthenticationInfo"],
-      "tests": ["authentication information is a list of parameters", "authentication information fields have their names"]
+      "tests": ["authentication information is a list of parameters", "authentication information fields have their names", "the header value of authentication shows the replacement character"]
     },
     {
       "clauses": ["section 12.1"],
@@ -694,16 +709,6 @@
       "package": "rule-codes/ietf-rfc-9112, whose Message.Limits bound the lines and sections that are read"
     },
     {
-      "clauses": ["section 5.5", "rule field-value", "rule field-content", "rule field-vchar"],
-      "reason": "not done yet",
-      "issue": "rule-codes/Issues#360"
-    },
-    {
-      "clauses": ["section 5.6.4", "section 5.6.5", "rule qdtext", "rule quoted-pair", "rule ctext", "section 8.8.3", "rule etagc"],
-      "reason": "not done yet",
-      "issue": "rule-codes/Issues#359"
-    },
-    {
       "clauses": ["section 6.1"],
       "reason": "another package",
       "package": "rule-codes/ietf-rfc-9112, rule-codes/ietf-rfc-9113 and rule-codes/ietf-rfc-9114, one for each version, which frame messages"
@@ -787,11 +792,6 @@
       "clauses": ["section 15.4"],
       "reason": "another package",
       "package": "rule-codes/http-client, whose Redirect follows a redirect: it changes the method and the fields as the section says and stops a loop"
-    },
-    {
-      "clauses": ["section 15.3.7.3"],
-      "reason": "not done yet",
-      "issue": "rule-codes/Issues#361"
     },
     {
       "clauses": ["section 16", "section 16.1.1", "section 16.1.2", "section 16.2.1", "section 16.2.2", "section 16.3", "section 16.3.1", "section 16.3.2", "section 16.3.2.1", "section 16.3.2.2", "section 16.4.1", "section 16.4.2", "section 16.5.1", "section 16.5.2", "section 16.6.1", "section 16.6.2", "section 16.7"],

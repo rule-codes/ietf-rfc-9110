@@ -24,11 +24,11 @@ extension IETF.RFC.`9110`.Field {
         }
 
         public init(received bytes: [Byte]) {
-            guard bytes.contains(where: { Self.isForbidden($0.bitPattern) }) else {
+            guard bytes.contains(where: { Self.isUnsafe($0.bitPattern) }) else {
                 self.init(trimming: bytes)
                 return
             }
-            self.init(trimming: bytes.map { Self.isForbidden($0.bitPattern) ? Byte(bitPattern: 0x20) : $0 })
+            self.init(trimming: bytes.map { Self.isUnsafe($0.bitPattern) ? Byte(bitPattern: 0x20) : $0 })
         }
 
         public init(unchecked text: String) {
@@ -50,9 +50,7 @@ extension IETF.RFC.`9110`.Field.Value {
 
     @usableFromInline
     init(copied octets: [Byte]) {
-        let text = String(decoding: octets, as: UTF8.self)
-        let isText = text.utf8.elementsEqual(octets, by: { $0 == $1.bitPattern })
-        self.init(storage: isText ? .text(text) : .octets(octets))
+        self.init(storage: Storage(octets))
     }
 
     private init(trimming bytes: [Byte]) {
@@ -85,6 +83,10 @@ extension IETF.RFC.`9110`.Field.Value {
     }
 
     private static func isForbidden(_ octet: UInt8) -> Bool {
+        (octet < 0x20 && octet != 0x09) || octet == 0x7F
+    }
+
+    private static func isUnsafe(_ octet: UInt8) -> Bool {
         octet == 0x0D || octet == 0x0A || octet == 0x00
     }
 
@@ -92,7 +94,8 @@ extension IETF.RFC.`9110`.Field.Value {
         switch forbidden {
         case 0x0D: "Header field value contains CR (carriage return) character, forbidden by RFC 9110 §5.5"
         case 0x0A: "Header field value contains LF (line feed) character, forbidden by RFC 9110 §5.5"
-        default: "Header field value contains NUL character, forbidden by RFC 9110 §5.5"
+        case 0x00: "Header field value contains NUL character, forbidden by RFC 9110 §5.5"
+        default: "Header field value contains a control character, forbidden by RFC 9110 §5.5"
         }
     }
 }
@@ -100,10 +103,7 @@ extension IETF.RFC.`9110`.Field.Value {
 extension IETF.RFC.`9110`.Field.Value {
 
     public var bytes: [Byte] {
-        switch storage {
-        case .text(let text): [Byte](utf8: text)
-        case .octets(let octets): octets
-        }
+        storage.bytes
     }
 
     @inlinable
@@ -122,34 +122,11 @@ extension IETF.RFC.`9110`.Field.Value {
     }
 
     public var text: String {
-        switch storage {
-        case .text(let text): text
-        case .octets(let octets): String(decoding: octets, as: UTF8.self)
-        }
+        storage.text
     }
 }
 
-extension IETF.RFC.`9110`.Field.Value: Hashable {
-
-    public static func == (lhs: Self, rhs: Self) -> Bool {
-        switch (lhs.storage, rhs.storage) {
-        case (.text(let left), .text(let right)): left.utf8.elementsEqual(right.utf8)
-        case (.octets(let left), .octets(let right)): left == right
-        case (.text, .octets), (.octets, .text): false
-        }
-    }
-
-    public func hash(into hasher: inout Hasher) {
-        switch storage {
-        case .text(let text):
-            for octet in text.utf8 { hasher.combine(octet) }
-
-        case .octets(let octets):
-            for octet in octets { hasher.combine(octet.bitPattern) }
-        }
-        hasher.combine(0xFF as UInt8)
-    }
-}
+extension IETF.RFC.`9110`.Field.Value: Hashable {}
 
 extension IETF.RFC.`9110`.Field.Value: CustomStringConvertible {
     public var description: String {

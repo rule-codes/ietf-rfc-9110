@@ -1,4 +1,5 @@
 #if Coder
+    import Byte
     import IETF_RFC_5322
 
     extension IETF.RFC.`9110`.Precondition {
@@ -12,10 +13,10 @@
             var preconditions: [Self] = []
 
             if let listed = joined(headers[.ifMatch]) {
-                preconditions.append(parseIfMatch(listed) ?? .ifMatch(.listed([])))
+                preconditions.append(.ifMatch(tags(in: listed) ?? .listed([])))
             }
-            if let listed = joined(headers[.ifNoneMatch]), let condition = parseIfNoneMatch(listed) {
-                preconditions.append(condition)
+            if let listed = joined(headers[.ifNoneMatch]), let tags = tags(in: listed) {
+                preconditions.append(.ifNoneMatch(tags))
             }
             if let now {
                 if let value = single(headers[.ifModifiedSince]), let condition = parseIfModifiedSince(value, now: now) {
@@ -27,7 +28,8 @@
             }
 
             let extent: Extent = headers[.range].isEmpty ? .whole : .ranges
-            let validator = single(headers[.ifRange]).flatMap { ifRange($0, reference: now) }
+            let ranged = headers[.ifRange]
+            let validator = ranged.count == 1 ? ifRange(octets: ranged[0].bytes, reference: now) : nil
             if let validator {
                 preconditions.append(validator)
             }
@@ -37,8 +39,8 @@
             return headers[.ifRange].isEmpty ? .proceed : .ignoringRange
         }
 
-        private static func joined(_ values: [IETF.RFC.`9110`.Field.Value]) -> String? {
-            values.isEmpty ? nil : values.map(\.text).joined(separator: ", ")
+        private static func joined(_ values: [IETF.RFC.`9110`.Field.Value]) -> [Byte]? {
+            values.isEmpty ? nil : [Byte](values.map(\.bytes).joined(separator: [Byte](utf8: ", ")))
         }
 
         private static func single(_ values: [IETF.RFC.`9110`.Field.Value]) -> String? {

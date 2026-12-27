@@ -28,11 +28,11 @@
             Coder::Coder.Witness(Input.self, Buffer.self) {
                 IETF.RFC.`9110`.Token.Coder()
                 Coder::Coder.First.Literal<Input, Buffer>([Byte](utf8: "="))
-                IETF.RFC.`9110`.Parameter.Value()
+                IETF.RFC.`9110`.Parameter.Octets()
             }
             .map(
-                to: { output in IETF.RFC.`9110`.Parameter(name: output.first, value: output.second) },
-                from: { .init($0.name, $0.value) }
+                to: { output in IETF.RFC.`9110`.Parameter(name: output.first, octets: output.second) },
+                from: { .init($0.name, $0.octets) }
             )
             .failure { failure -> Failure in
                 switch failure {

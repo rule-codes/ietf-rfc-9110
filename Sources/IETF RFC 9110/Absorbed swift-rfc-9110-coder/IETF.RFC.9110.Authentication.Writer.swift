@@ -30,8 +30,8 @@
             }
         }
 
-        static func write<Buffer: RangeReplaceableCollection<Byte>>(_ text: String, into buffer: inout Buffer) {
-            buffer.append(contentsOf: text.utf8.lazy.map(Byte.init(bitPattern:)))
+        static func write<Buffer: RangeReplaceableCollection<Byte>>(_ octets: [Byte], into buffer: inout Buffer) {
+            buffer.append(contentsOf: octets)
         }
     }
 #endif

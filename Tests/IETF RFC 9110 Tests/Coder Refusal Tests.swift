@@ -198,12 +198,7 @@
         }
 
         @Test
-        func `an entity tag with octets that are no UTF-8 is refused, and one with a space is not written`() {
-            var input = [0x22, 0xFF, 0x22].map(Self.byte)[...]
-            #expect(throws: HTTP.Representation.Validator.EntityTag.Error.expectedOpaqueTag(.invalidCharacter(Self.byte(0x80)))) {
-                try HTTP.Representation.Validator.EntityTag.coder.parse(&input)
-            }
-            #expect(input.count == 3)
+        func `an entity tag with a space is not written`() {
             #expect(throws: HTTP.Representation.Validator.EntityTag.Error.expectedOpaqueTag(.invalidCharacter(Self.byte(0x20)))) {
                 var buffer: [Byte] = []
                 try HTTP.Representation.Validator.EntityTag.coder.serialize(.strong("a b"), into: &buffer)

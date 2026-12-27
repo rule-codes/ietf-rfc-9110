@@ -9,11 +9,11 @@
     extension IETF.RFC.`9110`.Precondition {
 
         public static func parseIfMatch(_ headerValue: String) -> IETF.RFC.`9110`.Precondition? {
-            tags(in: headerValue).map(IETF.RFC.`9110`.Precondition.ifMatch)
+            tags(in: [Byte](utf8: headerValue)).map(IETF.RFC.`9110`.Precondition.ifMatch)
         }
 
         public static func parseIfNoneMatch(_ headerValue: String) -> IETF.RFC.`9110`.Precondition? {
-            tags(in: headerValue).map(IETF.RFC.`9110`.Precondition.ifNoneMatch)
+            tags(in: [Byte](utf8: headerValue)).map(IETF.RFC.`9110`.Precondition.ifNoneMatch)
         }
 
         public static func parseIfModifiedSince(
@@ -37,22 +37,25 @@
         }
 
         static func ifRange(_ headerValue: String, reference: IETF.RFC.`5322`.DateTime?) -> IETF.RFC.`9110`.Precondition? {
-            let trimmed = String(headerValue.trimming(where: { $0.isWhitespace }))
+            ifRange(octets: [Byte](utf8: String(headerValue.trimming(where: { $0.isWhitespace }))), reference: reference)
+        }
 
-            if let etag = IETF.RFC.`9110`.Representation.Validator.EntityTag.parse(trimmed) {
+        static func ifRange(octets: [Byte], reference: IETF.RFC.`5322`.DateTime?) -> IETF.RFC.`9110`.Precondition? {
+            if let etag = IETF.RFC.`9110`.Representation.Validator.EntityTag.parse(octets: octets) {
                 return .ifRange(.entityTag(etag))
             }
 
-            guard let dateTime = IETF.RFC.`9110`.Field.Value(unchecked: trimmed).dateTime(reference: reference) else { return nil }
+            let value = IETF.RFC.`9110`.Field.Value(unchecked: octets)
+            guard let dateTime = value.dateTime(reference: reference) else { return nil }
             return .ifRange(.lastModified(dateTime))
         }
 
-        private static func tags(in headerValue: String) -> IETF.RFC.`9110`.Precondition.Tags? {
-            if String(headerValue.trimming(where: { $0.isWhitespace })) == "*" {
+        static func tags(in octets: [Byte]) -> IETF.RFC.`9110`.Precondition.Tags? {
+            if octets.lazy.map(\.bitPattern).filter({ $0 != 0x20 && $0 != 0x09 }).elementsEqual([0x2A]) {
                 return .any
             }
 
-            var input = ArraySlice([Byte](utf8: headerValue))
+            var input = ArraySlice(octets)
             var listed: [IETF.RFC.`9110`.Representation.Validator.EntityTag] = []
             var isSeparated = true
             while true {

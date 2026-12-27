@@ -10,10 +10,22 @@ extension IETF.RFC.`9110`.Range {
 
         public let bytes: [Byte]
 
-        public init(validator: IETF.RFC.`9110`.Representation.Validator, range: Content, bytes: [Byte]) {
+        public let status: IETF.RFC.`9110`.Status
+
+        public let headers: IETF.RFC.`9110`.Message.Headers
+
+        public init(
+            validator: IETF.RFC.`9110`.Representation.Validator,
+            range: Content,
+            bytes: [Byte],
+            status: IETF.RFC.`9110`.Status = .partialContent,
+            headers: IETF.RFC.`9110`.Message.Headers = []
+        ) {
             self.validator = validator
             self.range = range
             self.bytes = bytes
+            self.status = status
+            self.headers = headers
         }
     }
 }

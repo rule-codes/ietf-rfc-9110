@@ -1,3 +1,5 @@
+import Byte
+
 extension IETF.RFC.`9110` {
 
     @frozen public struct TE: Hashable {
@@ -29,8 +31,8 @@ extension IETF.RFC.`9110`.TE {
 extension IETF.RFC.`9110`.Field.Value {
 
     public init(te: IETF.RFC.`9110`.TE) {
-        var members = te.acceptsTrailers ? ["trailers"] : []
-        members += te.codings.map(\.description)
-        self.init(unchecked: members.joined(separator: ", "))
+        var members = te.acceptsTrailers ? [[Byte](utf8: "trailers")] : []
+        members += te.codings.map(\.written)
+        self.init(unchecked: [Byte](members.joined(separator: [Byte](utf8: ", "))))
     }
 }

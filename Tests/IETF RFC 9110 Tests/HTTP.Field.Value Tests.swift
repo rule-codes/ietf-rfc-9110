@@ -6,7 +6,9 @@ import Testing
 struct `HTTP.Field.Value Tests` {
     static func octets(_ patterns: UInt8...) -> [Byte] { patterns.map(Byte.init(bitPattern:)) }
 
-    static func isForbidden(_ octet: UInt8) -> Bool { [0x00, 0x0A, 0x0D].contains(octet) }
+    static func isForbidden(_ octet: UInt8) -> Bool { (octet < 0x20 && octet != 0x09) || octet == 0x7F }
+
+    static func isUnsafe(_ octet: UInt8) -> Bool { [0x00, 0x0A, 0x0D].contains(octet) }
 
     static func isWhitespace(_ octet: UInt8) -> Bool { [0x09, 0x20].contains(octet) }
 }
@@ -17,7 +19,7 @@ extension `HTTP.Field.Value Tests` {
         let bytes = Self.octets(octet)
         if Self.isForbidden(octet) {
             #expect(throws: HTTP.Field.Error.self) { try HTTP.Field.Value(bytes) }
-            #expect(HTTP.Field.Value(received: bytes).bytes.isEmpty)
+            #expect(HTTP.Field.Value(received: bytes).bytes == (Self.isUnsafe(octet) ? [] : bytes))
         } else {
             let kept = Self.isWhitespace(octet) ? [] : bytes
             #expect(try HTTP.Field.Value(bytes).bytes == kept)
@@ -30,7 +32,7 @@ extension `HTTP.Field.Value Tests` {
         let bytes = Self.octets(0x61, octet, 0x62)
         if Self.isForbidden(octet) {
             #expect(throws: HTTP.Field.Error.self) { try HTTP.Field.Value(bytes) }
-            #expect(HTTP.Field.Value(received: bytes).bytes == Self.octets(0x61, 0x20, 0x62))
+            #expect(HTTP.Field.Value(received: bytes).bytes == (Self.isUnsafe(octet) ? Self.octets(0x61, 0x20, 0x62) : bytes))
         } else {
             #expect(try HTTP.Field.Value(bytes).bytes == bytes)
             #expect(HTTP.Field.Value(received: bytes).bytes == bytes)
@@ -47,6 +49,7 @@ extension `HTTP.Field.Value Tests` {
             ([0x0D], "Header field value contains CR (carriage return) character, forbidden by RFC 9110 §5.5"),
             ([0x0A], "Header field value contains LF (line feed) character, forbidden by RFC 9110 §5.5"),
             ([0x00], "Header field value contains NUL character, forbidden by RFC 9110 §5.5"),
+            ([0x7F], "Header field value contains a control character, forbidden by RFC 9110 §5.5"),
         ] as [([UInt8], String)]
     )
     func `a refusal names the octet it met`(octets: [UInt8], reason: String) {

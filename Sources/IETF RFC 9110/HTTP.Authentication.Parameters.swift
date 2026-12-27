@@ -1,3 +1,5 @@
+import Byte
+
 extension IETF.RFC.`9110`.Authentication {
 
     @frozen public struct Parameters: Hashable {
@@ -34,7 +36,7 @@ extension IETF.RFC.`9110`.Authentication.Parameters {
 
     public mutating func append(_ parameter: IETF.RFC.`9110`.Parameter) throws(Error) {
         guard self[parameter.name.description] == nil else { throw .repeated(parameter.name) }
-        for byte in parameter.value.utf8 where byte == 0x7F || (byte < 0x20 && byte != 0x09) {
+        for byte in parameter.octets.map(\.bitPattern) where byte == 0x7F || (byte < 0x20 && byte != 0x09) {
             throw .invalidValueCharacter(byte)
         }
         elements.append(parameter)
@@ -50,24 +52,30 @@ extension IETF.RFC.`9110`.Authentication.Parameters {
     }
 
     public var headerValue: String {
-        elements.map(Self.text).joined(separator: ", ")
+        String(decoding: written, as: UTF8.self)
     }
 
-    private static func text(_ parameter: IETF.RFC.`9110`.Parameter) -> String {
+    var written: [Byte] {
+        [Byte](elements.map(Self.written).joined(separator: [Byte](utf8: ", ")))
+    }
+
+    private static func written(_ parameter: IETF.RFC.`9110`.Parameter) -> [Byte] {
         let name = parameter.name.description
-        let value = parameter.value
+        let value = parameter.octets
+        var written = [Byte](utf8: "\(name)=")
         let bare =
             name.lowercased() != "realm" && !value.isEmpty
-            && value.utf8.allSatisfy(IETF.RFC.`9110`.Token.isTchar)
-        guard !bare else { return "\(name)=\(value)" }
-        var escaped: [UInt8] = []
-        for byte in value.utf8 {
-            if byte == 0x5C || byte == 0x22 {
-                escaped.append(0x5C)
+            && value.allSatisfy { IETF.RFC.`9110`.Token.isTchar($0.bitPattern) }
+        guard !bare else { return written + value }
+        written.append(Byte(bitPattern: 0x22))
+        for byte in value {
+            if byte.bitPattern == 0x5C || byte.bitPattern == 0x22 {
+                written.append(Byte(bitPattern: 0x5C))
             }
-            escaped.append(byte)
+            written.append(byte)
         }
-        return "\(name)=\"\(String(decoding: escaped, as: UTF8.self))\""
+        written.append(Byte(bitPattern: 0x22))
+        return written
     }
 }
 
@@ -97,6 +105,12 @@ extension IETF.RFC.`9110`.Authentication.Parameters: CustomStringConvertible {
 
         public func encode(to encoder: any Encoder) throws {
             var container = encoder.singleValueContainer()
+            guard elements.allSatisfy(\.isText) else {
+                throw EncodingError.invalidValue(
+                    self,
+                    .init(codingPath: encoder.codingPath, debugDescription: "a value with octets that are not UTF-8")
+                )
+            }
             try container.encode(elements.map { [$0.name.description, $0.value] })
         }
     }

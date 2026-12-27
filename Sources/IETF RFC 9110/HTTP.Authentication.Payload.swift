@@ -1,3 +1,5 @@
+import Byte
+
 extension IETF.RFC.`9110`.Authentication {
 
     @frozen public enum Payload: Hashable {
@@ -20,10 +22,12 @@ extension IETF.RFC.`9110`.Authentication.Payload {
         return parameters
     }
 
-    func headerValue(after scheme: IETF.RFC.`9110`.Authentication.Scheme) -> String {
+    func written(after scheme: IETF.RFC.`9110`.Authentication.Scheme) -> [Byte] {
         switch self {
-        case .token68(let token68): "\(scheme.name) \(token68.description)"
-        case .parameters(let parameters): parameters.isEmpty ? scheme.name : "\(scheme.name) \(parameters.headerValue)"
+        case .token68(let token68): [Byte](utf8: "\(scheme.name) \(token68.description)")
+
+        case .parameters(let parameters):
+            parameters.isEmpty ? [Byte](utf8: scheme.name) : [Byte](utf8: "\(scheme.name) ") + parameters.written
         }
     }
 }

@@ -21,7 +21,8 @@ private typealias Ranges = IETF.RFC.`9110`.Range
 
     @Test func `15.3.7.3 ranges that cover the representation become the whole`() throws {
         let transfers = [try transfer(6...9, "6789"), try transfer(0...3, "0123"), try transfer(2...7, "234567")]
-        #expect(Ranges.Combination(transfers) == .complete(.init(utf8: "0123456789")))
+        let headers: HTTP.Message.Headers = [.init(name: .contentLength, value: .init(unchecked: "10"))]
+        #expect(Ranges.Combination(transfers) == .complete(.init(utf8: "0123456789"), headers: headers))
     }
 
     @Test func `15.3.7.3 ranges with a gap stay apart, and the newer bytes are kept`() throws {
@@ -76,5 +77,72 @@ extension `HTTP.Range.Combination Tests` {
         let joined = IETF.RFC.`9110`.Range.Combination.partial([try transfer(0...3, "abcd")])
         #expect(Ranges.Combination([low, high]) == joined)
         #expect(Ranges.Combination([high, low]) == joined)
+    }
+}
+
+extension `HTTP.Range.Combination Tests` {
+    private func field(_ name: String, _ value: String) throws -> HTTP.Field {
+        try HTTP.Field(name: name, value: value)
+    }
+
+    private func response(
+        _ positions: ClosedRange<Cardinal>,
+        _ status: HTTP.Status,
+        _ headers: [HTTP.Field],
+        of length: Cardinal = 4
+    ) throws -> Ranges.Transfer {
+        let range = try #require(Ranges.Content(positions: positions, completeLength: length))
+        let bytes = [Byte](utf8: String("abcdefgh".dropFirst(Int(clamping: positions.lowerBound)).prefix(Int(clamping: positions.upperBound) - Int(clamping: positions.lowerBound) + 1)))
+        return .init(validator: tag, range: range, bytes: bytes, status: status, headers: .init(headers))
+    }
+
+    private func headers(_ combination: Ranges.Combination?) throws -> HTTP.Message.Headers {
+        switch try #require(combination) {
+        case .complete(_, let headers), .partial(_, let headers): headers
+        }
+    }
+
+    @Test func `15.3.7.3 an incomplete 200 that is newest gives its fields`() throws {
+        let stored = try response(2...3, .partialContent, [try field("A", "old"), try field("Content-Range", "bytes 2-3/4")])
+        let newest = try response(0...0, .ok, [try field("A", "new"), try field("Content-Length", "4")])
+        #expect(try headers(Ranges.Combination([stored, newest])) == .init([try field("A", "new"), try field("Content-Length", "4")]))
+    }
+
+    @Test func `15.3.7.3 a 206 that is newest keeps the fields of the newest stored 200`() throws {
+        let older = try response(0...0, .ok, [try field("A", "older")])
+        let stored = try response(0...0, .ok, [try field("A", "stored"), try field("Content-Length", "4")])
+        let partial = try response(1...1, .partialContent, [try field("A", "partial")])
+        let newest = try response(2...2, .partialContent, [try field("A", "new"), try field("B", "new")])
+        #expect(
+            try headers(Ranges.Combination([older, stored, partial, newest]))
+                == .init([try field("A", "stored"), try field("Content-Length", "4")])
+        )
+    }
+
+    @Test func `15.3.7.3 a 206 over stored 206 responses replaces their fields, but not by Content-Range`() throws {
+        let older = try response(0...0, .partialContent, [try field("A", "older")])
+        let stored = try response(
+            1...1,
+            .partialContent,
+            [try field("A", "1"), try field("A", "2"), try field("B", "stored"), try field("Content-Length", "1")]
+        )
+        let newest = try response(2...2, .partialContent, [try field("A", "new"), try field("Content-Range", "bytes 2-2/4")])
+        #expect(
+            try headers(Ranges.Combination([older, stored, newest]))
+                == .init([try field("B", "stored"), try field("A", "new")])
+        )
+    }
+
+    @Test func `15.3.7.3 a whole representation has its complete length and no Content-Range`() throws {
+        let stored = try response(0...1, .partialContent, [try field("Content-Length", "2"), try field("Content-Range", "bytes 0-1/4")])
+        let newest = try response(2...3, .partialContent, [try field("Content-Length", "2"), try field("Content-Range", "bytes 2-3/4")])
+        #expect(
+            Ranges.Combination([stored, newest])
+                == .complete(.init(utf8: "abcd"), headers: [try field("Content-Length", "4")])
+        )
+    }
+
+    @Test func `15.3.7.3 a response of another status combines nothing`() throws {
+        #expect(Ranges.Combination([try response(0...0, .notModified, [])]) == nil)
     }
 }

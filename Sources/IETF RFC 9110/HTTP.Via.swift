@@ -1,3 +1,5 @@
+import Byte
+
 extension IETF.RFC.`9110` {
 
     @frozen public struct Via: Hashable {
@@ -22,7 +24,7 @@ extension IETF.RFC.`9110`.Via {
 extension IETF.RFC.`9110`.Field.Value {
 
     public init(via: IETF.RFC.`9110`.Via) {
-        self.init(unchecked: via.members.map(\.description).joined(separator: ", "))
+        self.init(unchecked: [Byte](via.members.map(\.written).joined(separator: [Byte](utf8: ", "))))
     }
 }
 

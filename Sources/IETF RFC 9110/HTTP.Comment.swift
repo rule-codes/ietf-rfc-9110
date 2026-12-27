@@ -1,3 +1,5 @@
+import Byte
+
 extension IETF.RFC.`9110` {
 
     @frozen public struct Comment: Hashable {
@@ -24,7 +26,9 @@ extension IETF.RFC.`9110`.Comment {
         var text: [UInt8] = []
         func flush() {
             guard !text.isEmpty else { return }
-            contents.append(.text(String(decoding: text, as: UTF8.self)))
+            let decoded = String(decoding: text, as: UTF8.self)
+            let isText = decoded.utf8.elementsEqual(text)
+            contents.append(isText ? .text(decoded) : .octets(text.map(Byte.init(bitPattern:))))
             text = []
         }
         while let byte = scanner.peek() {
@@ -54,25 +58,39 @@ extension IETF.RFC.`9110`.Comment {
     }
 }
 
+extension IETF.RFC.`9110`.Comment {
+
+    var written: [Byte] {
+        var result = [UInt8]([0x28])
+        func escape(_ text: some Swift.Sequence<UInt8>) {
+            for byte in text {
+                if byte == 0x28 || byte == 0x29 || byte == 0x5C { result.append(0x5C) }
+                result.append(IETF.RFC.`9110`.Field.Scanner.isText(byte) ? byte : 0x20)
+            }
+        }
+        for content in contents {
+            switch content {
+            case .text(let text): escape(text.utf8)
+            case .octets(let octets): escape(octets.map(\.bitPattern))
+            case .comment(let comment): result += comment.written.map(\.bitPattern)
+            }
+        }
+        result.append(0x29)
+        return result.map(Byte.init(bitPattern:))
+    }
+}
+
 extension IETF.RFC.`9110`.Comment: CustomStringConvertible {
 
     public var description: String {
-        var result = "("
-        for content in contents {
-            switch content {
-            case .text(let text):
-                var escaped: [UInt8] = []
-                for byte in text.utf8 {
-                    if byte == 0x28 || byte == 0x29 || byte == 0x5C { escaped.append(0x5C) }
-                    escaped.append(IETF.RFC.`9110`.Field.Scanner.isText(byte) ? byte : 0x20)
-                }
-                result += String(decoding: escaped, as: UTF8.self)
+        String(decoding: written, as: UTF8.self)
+    }
+}
 
-            case .comment(let comment):
-                result += comment.description
-            }
-        }
-        return result + ")"
+extension IETF.RFC.`9110`.Field.Value {
+
+    public init(comment: IETF.RFC.`9110`.Comment) {
+        self.init(unchecked: comment.written)
     }
 }
 

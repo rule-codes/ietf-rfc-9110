@@ -32,21 +32,16 @@
                 throw .expectedOpaqueTag(.expectedOpenQuote)
             }
 
-            var octets: [UInt8] = []
+            var octets: [Byte] = []
             while let byte = input.next() {
                 if byte.bitPattern == 0x22 {
-                    let value = String(decoding: octets, as: UTF8.self)
-                    guard value.utf8.elementsEqual(octets) else {
-                        input.seek(to: start)
-                        throw .expectedOpaqueTag(.invalidCharacter(Byte(bitPattern: 0x80)))
-                    }
-                    return Output(value: value, isWeak: isWeak)
+                    return Output(octets: octets, isWeak: isWeak)
                 }
                 guard Self.isTagCharacter(byte.bitPattern) else {
                     input.seek(to: start)
                     throw .expectedOpaqueTag(.invalidCharacter(byte))
                 }
-                octets.append(byte.bitPattern)
+                octets.append(byte)
             }
 
             input.seek(to: start)
@@ -54,12 +49,10 @@
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
-            if let forbidden = output.value.utf8.first(where: { !Self.isTagCharacter($0) }) {
-                throw .expectedOpaqueTag(.invalidCharacter(Byte(bitPattern: forbidden)))
+            if let forbidden = output.octets.first(where: { !Self.isTagCharacter($0.bitPattern) }) {
+                throw .expectedOpaqueTag(.invalidCharacter(forbidden))
             }
-            for octet in output.headerValue.utf8 {
-                buffer.append(Byte(bitPattern: octet))
-            }
+            buffer.append(contentsOf: output.written)
         }
 
         private static func isTagCharacter(_ octet: UInt8) -> Bool {
@@ -69,7 +62,11 @@
 
     extension IETF.RFC.`9110`.Representation.Validator.EntityTag {
         public static func parse(_ headerValue: String) -> Self? {
-            var input = ArraySlice([Byte](utf8: headerValue))
+            parse(octets: [Byte](utf8: headerValue))
+        }
+
+        static func parse(octets: [Byte]) -> Self? {
+            var input = ArraySlice(octets)
             do throws(Error) {
                 let tag = try coder.parse(&input)
                 IETF.RFC.`9110`.OWS.Coder<ArraySlice<Byte>, [Byte]>().parse(&input)
@@ -104,6 +101,12 @@
 
         public func encode(to encoder: any Encoder) throws {
             var container = encoder.singleValueContainer()
+            guard isText else {
+                throw EncodingError.invalidValue(
+                    self,
+                    .init(codingPath: encoder.codingPath, debugDescription: "an entity tag with octets that are not UTF-8")
+                )
+            }
             try container.encode(headerValue)
         }
     }
