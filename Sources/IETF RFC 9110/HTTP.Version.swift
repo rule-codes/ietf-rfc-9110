@@ -13,6 +13,11 @@ extension IETF.RFC.`9110` {
             self.major = major
             self.minor = minor
         }
+
+        public init(major: Digit, minor: Digit) {
+            self.major = major.rawValue
+            self.minor = minor.rawValue
+        }
     }
 }
 

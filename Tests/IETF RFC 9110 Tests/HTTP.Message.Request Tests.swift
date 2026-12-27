@@ -65,4 +65,11 @@ extension `HTTP.Message.Request Tests` {
         #expect(throws: HTTP.Version.Error.self) { try HTTP.Version(major: 10, minor: 0) }
         #expect(throws: HTTP.Version.Error.self) { try HTTP.Version(major: 1, minor: 10) }
     }
+
+    @Test
+    func `a version of two digits is the version of their numbers`() throws {
+        #expect(try HTTP.Version(major: .one, minor: .zero) == HTTP.Version(major: 1, minor: 0))
+        #expect(try HTTP.Version(major: .zero, minor: .nine) == HTTP.Version(major: 0, minor: 9))
+        #expect(HTTP.Version.Digit(rawValue: 10) == nil)
+    }
 }
