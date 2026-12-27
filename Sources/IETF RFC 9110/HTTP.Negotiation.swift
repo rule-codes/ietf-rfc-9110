@@ -31,14 +31,8 @@ extension IETF.RFC.`9110`.Negotiation {
             guard let quality = Self.quality(of: availableType, in: preferences), quality > .zero else {
                 continue
             }
-            var position = results.endIndex
-            while position > results.startIndex,
-                let previous = Self.quality(of: results[position - 1], in: preferences),
-                previous < quality
-            {
-                position -= 1
-            }
-            results.insert(availableType, at: position)
+            let worse = results.reversed().prefix { Self.quality(of: $0, in: preferences).map { $0 < quality } == true }.count
+            results.insert(availableType, at: results.endIndex &- worse)
         }
 
         return results

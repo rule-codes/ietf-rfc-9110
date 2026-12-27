@@ -27,12 +27,16 @@ extension IETF.RFC.`9110`.Range.Spec {
     }
 
     public func positions(length: Cardinal) -> ClosedRange<Cardinal>? {
-        guard length > .zero, isSatisfiable(length: length) else { return nil }
+        guard length > .zero else { return nil }
         let end = length.subtract.saturating(.one)
+        let first: Cardinal
+        let last: Cardinal
         switch self {
-        case .int(let range): return range.first...min(range.last ?? end, end)
-        case .suffix(let suffix): return length.subtract.saturating(suffix)...end
+        case .int(let range): (first, last) = (range.first, min(range.last ?? end, end))
+        case .suffix(let suffix): (first, last) = (length.subtract.saturating(suffix), end)
         case .other: return nil
         }
+        guard first <= last else { return nil }
+        return first...last
     }
 }

@@ -56,24 +56,28 @@ extension IETF.RFC.`9110`.Field.Value {
     }
 
     private init(trimming bytes: [Byte]) {
-        guard
-            let first = bytes.firstIndex(where: { !Self.isWhitespace($0.bitPattern) }),
-            let last = bytes.lastIndex(where: { !Self.isWhitespace($0.bitPattern) })
+        guard let first = bytes.first, let last = bytes.last,
+            Self.isWhitespace(first.bitPattern) || Self.isWhitespace(last.bitPattern)
         else {
-            self.init(unchecked: "")
+            self.init(copied: bytes)
             return
         }
-        let isWhole = first == bytes.startIndex && last == bytes.index(before: bytes.endIndex)
-        self.init(copied: isWhole ? bytes : [Byte](bytes[first...last]))
+        var trailing = 0
+        for byte in bytes.reversed() {
+            guard Self.isWhitespace(byte.bitPattern) else { break }
+            trailing += 1
+        }
+        self.init(copied: [Byte](bytes.dropLast(trailing).drop { Self.isWhitespace($0.bitPattern) }))
     }
 
     private static func trimmed(_ text: String) -> String {
-        guard
-            let first = text.utf8.firstIndex(where: { !isWhitespace($0) }),
-            let last = text.utf8.lastIndex(where: { !isWhitespace($0) })
-        else { return "" }
-        let end = text.utf8.index(after: last)
-        return first == text.startIndex && end == text.endIndex ? text : String(text[first..<end])
+        guard let first = text.utf8.first, let last = text.utf8.last, isWhitespace(first) || isWhitespace(last) else { return text }
+        var trailing = 0
+        for byte in text.utf8.reversed() {
+            guard isWhitespace(byte) else { break }
+            trailing += 1
+        }
+        return String(Substring(text.utf8.dropLast(trailing).drop(while: isWhitespace)))
     }
 
     private static func isWhitespace(_ octet: UInt8) -> Bool {

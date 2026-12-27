@@ -30,7 +30,7 @@ extension IETF.RFC.`9110`.TE.TransferCoding {
                 let parsed = IETF.RFC.`9110`.Negotiation.QualityValue(text: parameters[index].value)
             else { return nil }
             weight = parsed
-            parameters.removeLast()
+            _ = parameters.popLast()
         }
         return Self(name: name, parameters: parameters, weight: weight)
     }

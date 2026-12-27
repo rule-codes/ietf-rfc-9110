@@ -47,13 +47,7 @@
             }
 
             guard output.quality != .default else { return }
-            buffer.append(contentsOf: ";q=".utf8.lazy.map(Byte.init(bitPattern:)))
-            do throws(IETF.RFC.`9110`.Negotiation.QualityValue.Error) {
-                try IETF.RFC.`9110`.Negotiation.QualityValue.Coder<Input, Buffer>()
-                    .serialize(output.quality, into: &buffer)
-            } catch {
-                throw .weight(error)
-            }
+            buffer.append(contentsOf: ";q=\(output.quality)".utf8.lazy.map(Byte.init(bitPattern:)))
         }
     }
 

@@ -11,13 +11,12 @@ extension IETF.RFC.`9110` {
         public let isCacheable: Bool
 
         public init(
-            _ rawValue: String,
+            _ token: IETF.RFC.`9110`.Token,
             isSafe: Bool,
             isIdempotent: Bool,
             isCacheable: Bool
         ) {
-            precondition(Self.isToken(rawValue), "a method is a token")
-            self.rawValue = rawValue
+            self.rawValue = token.rawValue
             self.isSafe = isSafe
             self.isIdempotent = isIdempotent
             self.isCacheable = isCacheable
@@ -59,7 +58,7 @@ extension IETF.RFC.`9110` {
 
             default:
 
-                self.init(token.rawValue, isSafe: false, isIdempotent: false, isCacheable: false)
+                self.init(token, isSafe: false, isIdempotent: false, isCacheable: false)
             }
         }
 
@@ -90,28 +89,28 @@ extension IETF.RFC.`9110`.Method {
 extension IETF.RFC.`9110`.Method {
 
     public static var get: Self {
-        Self("GET", isSafe: true, isIdempotent: true, isCacheable: true)
+        Self(IETF.RFC.`9110`.Token(unchecked: "GET"), isSafe: true, isIdempotent: true, isCacheable: true)
     }
 
     public static var head: Self {
-        Self("HEAD", isSafe: true, isIdempotent: true, isCacheable: true)
+        Self(IETF.RFC.`9110`.Token(unchecked: "HEAD"), isSafe: true, isIdempotent: true, isCacheable: true)
     }
 
     public static var post: Self {
-        Self("POST", isSafe: false, isIdempotent: false, isCacheable: true)
+        Self(IETF.RFC.`9110`.Token(unchecked: "POST"), isSafe: false, isIdempotent: false, isCacheable: true)
     }
 
     public static var put: Self {
-        Self("PUT", isSafe: false, isIdempotent: true, isCacheable: false)
+        Self(IETF.RFC.`9110`.Token(unchecked: "PUT"), isSafe: false, isIdempotent: true, isCacheable: false)
     }
 
     public static var delete: Self {
-        Self("DELETE", isSafe: false, isIdempotent: true, isCacheable: false)
+        Self(IETF.RFC.`9110`.Token(unchecked: "DELETE"), isSafe: false, isIdempotent: true, isCacheable: false)
     }
 
     public static var connect: Self {
         Self(
-            "CONNECT",
+            IETF.RFC.`9110`.Token(unchecked: "CONNECT"),
             isSafe: false,
             isIdempotent: false,
             isCacheable: false
@@ -120,7 +119,7 @@ extension IETF.RFC.`9110`.Method {
 
     public static var options: Self {
         Self(
-            "OPTIONS",
+            IETF.RFC.`9110`.Token(unchecked: "OPTIONS"),
             isSafe: true,
             isIdempotent: true,
             isCacheable: false
@@ -128,11 +127,11 @@ extension IETF.RFC.`9110`.Method {
     }
 
     public static var trace: Self {
-        Self("TRACE", isSafe: true, isIdempotent: true, isCacheable: false)
+        Self(IETF.RFC.`9110`.Token(unchecked: "TRACE"), isSafe: true, isIdempotent: true, isCacheable: false)
     }
 
     public static var patch: Self {
-        Self("PATCH", isSafe: false, isIdempotent: false, isCacheable: false)
+        Self(IETF.RFC.`9110`.Token(unchecked: "PATCH"), isSafe: false, isIdempotent: false, isCacheable: false)
     }
 }
 
@@ -151,7 +150,8 @@ extension IETF.RFC.`9110`.Method: LosslessStringConvertible {
 
 extension IETF.RFC.`9110`.Method: ExpressibleByStringLiteral {
     public init(stringLiteral value: String) {
-        self.init(value, isSafe: false, isIdempotent: false, isCacheable: false)
+        precondition(Self.isToken(value), "a method is a token")
+        self.init(IETF.RFC.`9110`.Token(unchecked: value), isSafe: false, isIdempotent: false, isCacheable: false)
         if let registered = Self.allCases.first(where: { $0.description == value }) { self = registered }
     }
 }

@@ -27,8 +27,8 @@ extension IETF.RFC.`9110`.Content.Length {
             }
         }
         let numerals = Set(tokens.map { String($0.drop(while: { $0 == "0" })) })
-        guard numerals.count == 1, let numeral = numerals.first else { throw .conflicting(tokens) }
-        guard let count = numeral.isEmpty ? .zero : Cardinal(numeral) else { throw .excessive(tokens[0]) }
+        guard let first = tokens.first, numerals.count == 1, let numeral = numerals.first else { throw .conflicting(tokens) }
+        guard let count = numeral.isEmpty ? .zero : Cardinal(numeral) else { throw .excessive(first) }
         self.init(count)
     }
 

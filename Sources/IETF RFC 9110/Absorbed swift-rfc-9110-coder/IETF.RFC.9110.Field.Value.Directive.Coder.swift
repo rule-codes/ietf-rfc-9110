@@ -51,9 +51,11 @@
                 try IETF.RFC.`9110`.Token.Coder<Input, Buffer>().serialize(IETF.RFC.`9110`.Token(unchecked: value), into: &token)
                 buffer.append(contentsOf: token)
             } catch {
+                let unwritable = error
                 do throws(IETF.RFC.`9110`.QuotedString.Error) {
                     try IETF.RFC.`9110`.QuotedString.Coder<Input, Buffer>().serialize(value, into: &buffer)
                 } catch {
+                    throw unwritable
                 }
             }
         }

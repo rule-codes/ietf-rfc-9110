@@ -16,10 +16,11 @@ extension IETF.RFC.`9110`.Target {
             self = .resource(IETF.RFC.`3986`.URI(unchecked: resource))
             return
         }
-        let mark = resource.firstIndex(of: "?")
+        let head = resource.utf8.prefix { $0 != UInt8(ascii: "?") }
         do {
-            let path = try IETF.RFC.`3986`.URI.Path(resource[..<(mark ?? resource.endIndex)])
-            let query = try mark.map { mark in try IETF.RFC.`3986`.URI.Query(resource[resource.index(after: mark)...]) }
+            let path = try IETF.RFC.`3986`.URI.Path(Substring(head))
+            let rest = resource.utf8.dropFirst(head.count)
+            let query = rest.isEmpty ? nil : try IETF.RFC.`3986`.URI.Query(Substring(rest.dropFirst()))
             self = .origin(path: path, query: query)
         } catch {
             self = .resource(IETF.RFC.`3986`.URI(unchecked: resource))
@@ -47,19 +48,20 @@ extension IETF.RFC.`9110`.Target {
             self = .resource(resource)
             return
         }
-        let parts = text.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false)
+        let head = text.utf8.prefix { $0 != UInt8(ascii: "?") }
         let path: IETF.RFC.`3986`.URI.Path
         do throws(IETF.RFC.`3986`.URI.Path.Error) {
-            path = try IETF.RFC.`3986`.URI.Path(parts[0])
+            path = try IETF.RFC.`3986`.URI.Path(Substring(head))
         } catch {
             throw .path(error)
         }
-        guard parts.count == 2 else {
+        let rest = text.utf8.dropFirst(head.count)
+        guard !rest.isEmpty else {
             self = .origin(path: path, query: nil)
             return
         }
         do throws(IETF.RFC.`3986`.URI.Query.Error) {
-            self = .origin(path: path, query: try IETF.RFC.`3986`.URI.Query(parts[1]))
+            self = .origin(path: path, query: try IETF.RFC.`3986`.URI.Query(Substring(rest.dropFirst())))
         } catch {
             throw .query(error)
         }

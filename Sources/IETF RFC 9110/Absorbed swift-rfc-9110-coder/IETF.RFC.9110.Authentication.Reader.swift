@@ -95,7 +95,6 @@
             do throws(IETF.RFC.`9110`.Token.Error) {
                 name = try IETF.RFC.`9110`.Token.Coder<Input, [Byte]>().parse(&input)
             } catch {
-                input.seek(to: start)
                 return nil
             }
             _ = IETF.RFC.`9110`.Whitespace.skip(&input)

@@ -17,47 +17,50 @@ extension IETF.RFC.`9110`.Field {
 extension IETF.RFC.`9110`.Field.Scanner {
 
     var isAtEnd: Bool {
-        index == bytes.count
+        index >= bytes.count
     }
 
     func peek() -> UInt8? {
-        isAtEnd ? nil : bytes[index]
+        index < bytes.count ? bytes[index] : nil
     }
 
     mutating func next() -> UInt8? {
         guard let byte = peek() else { return nil }
-        index += 1
+        index &+= 1
         return byte
     }
 
     mutating func consume(_ byte: UInt8) -> Bool {
         guard peek() == byte else { return false }
-        index += 1
+        index &+= 1
         return true
     }
 
     @discardableResult
     mutating func skipWhitespace() -> Bool {
         let start = index
-        while peek() == 0x20 || peek() == 0x09 { index += 1 }
+        while peek() == 0x20 || peek() == 0x09 { index &+= 1 }
         return index != start
     }
 
     mutating func token() -> IETF.RFC.`9110`.Token? {
         let start = index
-        while let byte = peek(), IETF.RFC.`9110`.Token.isTchar(byte) { index += 1 }
+        while let byte = peek(), IETF.RFC.`9110`.Token.isTchar(byte) { index &+= 1 }
         guard index != start else { return nil }
-        return IETF.RFC.`9110`.Token(unchecked: String(decoding: bytes[start..<index], as: UTF8.self))
+        return IETF.RFC.`9110`.Token(unchecked: text(from: start))
     }
 
     mutating func digits() -> String {
         let start = index
-        while let byte = peek(), (0x30...0x39).contains(byte) { index += 1 }
-        return String(decoding: bytes[start..<index], as: UTF8.self)
+        while let byte = peek(), (0x30...0x39).contains(byte) { index &+= 1 }
+        return text(from: start)
     }
 
-    mutating func quotedString() -> String? {
-        guard consume(0x22) else { return nil }
+    private func text(from start: Int) -> String {
+        String(decoding: bytes.dropFirst(max(0, start)).prefix(max(0, index &- start)), as: UTF8.self)
+    }
+
+    private mutating func quotedText() -> String? {
         var text: [UInt8] = []
         while let byte = next() {
             switch byte {
@@ -77,8 +80,7 @@ extension IETF.RFC.`9110`.Field.Scanner {
     }
 
     mutating func word() -> String? {
-        guard peek() == 0x22 else { return token()?.description }
-        return quotedString()
+        consume(0x22) ? quotedText() : token()?.description
     }
 
     mutating func parameters() -> [IETF.RFC.`9110`.Parameter]? {

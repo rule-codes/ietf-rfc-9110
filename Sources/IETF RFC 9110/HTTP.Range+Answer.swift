@@ -22,10 +22,10 @@ extension IETF.RFC.`9110`.Range {
         var overlapping = Cardinal.zero
         var reach: Cardinal?
         for (index, range) in sorted.enumerated() {
-            let next = sorted.index(after: index)
+            let next = sorted.dropFirst(index).dropFirst().first
             let meetsEarlier = reach.map { range.lowerBound <= $0 } ?? false
-            let meetsLater = next < sorted.endIndex && sorted[next].lowerBound <= range.upperBound
-            if meetsEarlier || meetsLater { overlapping += .one }
+            let meetsLater = next.map { $0.lowerBound <= range.upperBound } ?? false
+            if meetsEarlier || meetsLater { overlapping = overlapping.add.saturating(.one) }
             reach = reach.map { max($0, range.upperBound) } ?? range.upperBound
         }
         if overlapping > policy.overlapping { return true }
@@ -34,7 +34,7 @@ extension IETF.RFC.`9110`.Range {
         guard !isAscending else { return false }
         var small = Cardinal.zero
         for range in positions where range.upperBound.subtract.saturating(range.lowerBound) < policy.small.subtract.saturating(.one) {
-            small += .one
+            small = small.add.saturating(.one)
         }
         return small > policy.unordered
     }

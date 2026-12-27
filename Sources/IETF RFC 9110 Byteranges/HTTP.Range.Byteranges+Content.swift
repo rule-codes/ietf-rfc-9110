@@ -9,22 +9,18 @@
             let delimiter = [Byte](utf8: "--\(boundary.description)")
             var writer = IETF.RFC.`2046`.Multipart.Writer(boundary: boundary)
             var buffer: [Byte] = []
-            for part in parts {
-                guard !Self.contains(part.content, delimiter) else { throw .boundaryInContent }
-                var fields: [IETF.RFC.`2046`.Entity.Field] = []
-                if let contentType = part.contentType {
-                    fields.append(.init(name: IETF.RFC.`9110`.Field.Name.contentType.description, value: contentType.bytes))
-                }
-                fields.append(.init(name: IETF.RFC.`9110`.Field.Name.contentRange.description, value: part.contentRange.bytes))
-                do throws(IETF.RFC.`2046`.Multipart.Writer.Error) {
+            guard !parts.contains(where: { Self.contains($0.content, delimiter) }) else { throw .boundaryInContent }
+            do throws(IETF.RFC.`2046`.Multipart.Writer.Error) {
+                for part in parts {
+                    var fields: [IETF.RFC.`2046`.Entity.Field] = []
+                    if let contentType = part.contentType {
+                        fields.append(.init(name: IETF.RFC.`9110`.Field.Name.contentType.description, value: contentType.bytes))
+                    }
+                    fields.append(.init(name: IETF.RFC.`9110`.Field.Name.contentRange.description, value: part.contentRange.bytes))
                     try writer.write(.fields(fields), into: &buffer)
                     try writer.write(.content(ArraySlice(part.content)), into: &buffer)
                     try writer.write(.partEnd, into: &buffer)
-                } catch {
-                    throw .write(error)
                 }
-            }
-            do throws(IETF.RFC.`2046`.Multipart.Writer.Error) {
                 try writer.write(.end, into: &buffer)
             } catch {
                 throw .write(error)
@@ -43,14 +39,13 @@
             var parts: [Part] = []
             var fields: [IETF.RFC.`2046`.Entity.Field] = []
             var body: [Byte] = []
-            while true {
+            reading: while true {
                 let event: IETF.RFC.`2046`.Multipart.Event?
                 do throws(IETF.RFC.`2046`.Multipart.Reader.Error) {
                     event = try reader.next()
                 } catch {
                     throw .read(error)
                 }
-                guard let event, event != .end else { break }
                 switch event {
                 case .fields(let header): fields = header
                 case .content(let bytes): body.append(contentsOf: bytes)
@@ -68,7 +63,7 @@
                     )
                     body = []
 
-                case .end: break
+                case .end, .none: break reading
                 }
             }
             guard let byteranges = Self(parts: parts) else { throw .noPart }
@@ -84,10 +79,13 @@
         }
 
         private static func contains(_ content: [Byte], _ delimiter: [Byte]) -> Bool {
-            guard content.count >= delimiter.count else { return false }
-            return (0...(content.count - delimiter.count)).contains { start in
-                content[start..<(start + delimiter.count)].elementsEqual(delimiter)
+            let hyphen = Byte(bitPattern: 0x2D)
+            var rest = content.drop { $0 != hyphen }
+            while rest.count >= delimiter.count {
+                if rest.starts(with: delimiter) { return true }
+                rest = rest.dropFirst().drop { $0 != hyphen }
             }
+            return false
         }
     }
 #endif

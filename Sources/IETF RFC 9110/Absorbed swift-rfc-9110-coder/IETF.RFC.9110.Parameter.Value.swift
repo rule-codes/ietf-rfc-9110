@@ -18,8 +18,11 @@
             do throws(IETF.RFC.`9110`.Token.Error) {
                 return try IETF.RFC.`9110`.Token.Coder<Input, Buffer>().parse(&input).description
             } catch {
-                guard error == .empty else { throw .invalidTokenValue(error) }
+                return try quoted(&input)
             }
+        }
+
+        private borrowing func quoted(_ input: inout Input) throws(Failure) -> String {
             do throws(IETF.RFC.`9110`.QuotedString.Error) {
                 return try IETF.RFC.`9110`.QuotedString.Coder<Input, Buffer>().parse(&input)
             } catch {

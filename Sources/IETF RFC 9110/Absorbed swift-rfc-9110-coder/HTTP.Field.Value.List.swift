@@ -33,11 +33,9 @@
         public borrowing func parse(_ input: inout Element.Input) throws(Failure) -> Output {
             IETF.RFC.`9110`.OWS.Coder<Input, Buffer>().parse(&input)
 
-            let mark = input.checkpoint
             do throws(IETF.RFC.`9110`.Field.Value.Delimiter.Error) {
                 try IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>().parse(&input)
             } catch {
-                input.seek(to: mark)
             }
 
             var last = input.checkpoint
@@ -64,7 +62,6 @@
                 do throws(IETF.RFC.`9110`.Field.Value.Delimiter.Error) {
                     try IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>().parse(&input)
                 } catch {
-                    input.seek(to: last)
                     return output
                 }
             }
@@ -73,12 +70,7 @@
         public borrowing func serialize(_ output: Output, into buffer: inout Element.Buffer) throws(Failure) {
             for (index, value) in output.enumerated() {
                 if index > 0 {
-                    do throws(IETF.RFC.`9110`.Field.Value.Delimiter.Error) {
-                        try IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>()
-                            .serialize((), into: &buffer)
-                    } catch {
-                        throw .delimiter
-                    }
+                    buffer.append(contentsOf: IETF.RFC.`9110`.Field.Value.Delimiter.Coder<Input, Buffer>().canonical)
                 }
                 do throws(Element.Failure) {
                     try element.serialize(value, into: &buffer)

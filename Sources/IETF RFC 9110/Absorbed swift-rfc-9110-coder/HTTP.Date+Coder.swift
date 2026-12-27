@@ -27,25 +27,34 @@ extension IETF.RFC.`9110`.Field {
 }
 
 private func imfFixdate(_ dateTime: IETF.RFC.`5322`.DateTime) -> String {
-
     let components = dateTime.withTimezone(offsetSeconds: 0).components
-
-    let dayName = IETF.RFC.`5322`.DateTime.dayNames[components.weekday]
-    let monthName = IETF.RFC.`5322`.DateTime.monthNames[components.month - 1]
-
-    let day = paddedDecimal(components.day, width: 2)
-    let year = paddedDecimal(components.year, width: 4)
-    let hour = paddedDecimal(components.hour, width: 2)
-    let minute = paddedDecimal(components.minute, width: 2)
-    let second = paddedDecimal(components.second, width: 2)
-
-    return "\(dayName), \(day) \(monthName) \(year) \(hour):\(minute):\(second) GMT"
+    var text = ""
+    text.reserveCapacity(29)
+    for (weekday, name) in zip(0..., IETF.RFC.`5322`.DateTime.dayNames) where weekday == components.weekday { text += name }
+    text += ", "
+    append(components.day, width: 2, to: &text)
+    text += " "
+    for (month, name) in zip(1..., IETF.RFC.`5322`.DateTime.monthNames) where month == components.month { text += name }
+    text += " "
+    append(components.year, width: 4, to: &text)
+    text += " "
+    append(components.hour, width: 2, to: &text)
+    text += ":"
+    append(components.minute, width: 2, to: &text)
+    text += ":"
+    append(components.second, width: 2, to: &text)
+    text += " GMT"
+    return text
 }
 
-private func paddedDecimal(_ value: Int, width: Int) -> String {
+private func append(_ value: Int, width: Int, to text: inout String) {
     let digits = String(value)
-    guard digits.count < width else { return digits }
-    return String(repeating: "0", count: width - digits.count) + digits
+    var length = digits.utf8.count
+    while length < width {
+        text += "0"
+        length += 1
+    }
+    text += digits
 }
 
 private func parseHTTPDate(_ string: String, now: IETF.RFC.`5322`.DateTime?) -> IETF.RFC.`5322`.DateTime? {
@@ -100,12 +109,12 @@ private func fullYear(
     now: IETF.RFC.`5322`.DateTime
 ) -> Int {
     let present = now.withTimezone(offsetSeconds: 0).components
-    let limit = present.year + 50
-    let distance = ((limit - twoDigitYear) % 100 + 100) % 100
-    guard distance == 0 else { return limit - distance }
+    let limit = present.year &+ 50
+    let distance = ((limit &- twoDigitYear) % 100 &+ 100) % 100
+    guard distance == 0 else { return limit &- distance }
     let asked = (month, day, time.hour, time.minute, time.second)
     let bound = (present.month, present.day, present.hour, present.minute, present.second)
-    return asked > bound ? limit - 100 : limit
+    return asked > bound ? limit &- 100 : limit
 }
 
 private func parseAsctimeDate(_ fields: [String]) -> IETF.RFC.`5322`.DateTime? {
@@ -127,7 +136,7 @@ private func parseTimeOfDay(_ field: String) -> (hour: Int, minute: Int, second:
 }
 
 private func monthNumber(_ name: String) -> Int? {
-    IETF.RFC.`5322`.DateTime.monthNames.firstIndex(of: name).map { $0 + 1 }
+    IETF.RFC.`5322`.DateTime.monthNames.firstIndex(of: name).map { $0 &+ 1 }
 }
 
 private func gmtDateTime(
@@ -136,6 +145,7 @@ private func gmtDateTime(
     day: Int,
     time: (hour: Int, minute: Int, second: Int)
 ) -> IETF.RFC.`5322`.DateTime? {
+    guard (0...9999).contains(year) else { return nil }
     let isLeapSecond = time.second == 60
     do {
         let moment = try IETF.RFC.`5322`.DateTime(

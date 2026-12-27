@@ -21,12 +21,7 @@
         public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
             let start = input.checkpoint
 
-            guard let leading = input.next() else {
-                input.seek(to: start)
-                throw .invalidQValue
-            }
-            let integer = leading.bitPattern
-            guard integer == 0x30 || integer == 0x31 else {
+            guard let integer = input.next()?.bitPattern, integer == 0x30 || integer == 0x31 else {
                 input.seek(to: start)
                 throw .invalidQValue
             }
@@ -40,7 +35,7 @@
             var fraction = 0
             var digits = 0
             while digits < 3, let digit = Self.digit(&input) {
-                fraction = fraction * 10 + digit
+                fraction = fraction &* 10 &+ digit
                 digits += 1
             }
 
@@ -50,19 +45,11 @@
             }
 
             while digits < 3 {
-                fraction *= 10
+                fraction = fraction &* 10
                 digits += 1
             }
 
-            if integer == 0x31 {
-                guard fraction == 0 else {
-                    input.seek(to: start)
-                    throw .invalidQValue
-                }
-                return .default
-            }
-
-            guard let quality = Output(fraction) else {
+            guard let quality = Output(integer == 0x31 ? 1000 &+ fraction : fraction) else {
                 input.seek(to: start)
                 throw .invalidQValue
             }
