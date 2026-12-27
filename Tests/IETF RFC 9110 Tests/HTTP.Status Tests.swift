@@ -89,4 +89,9 @@ extension `HTTP.Status Tests` {
     func `a status keeps any code it is given`(_ code: Int) {
         #expect(HTTP.Status(code).code == code)
     }
+
+    @Test
+    func `a code beyond what Int holds stays beyond every status`() {
+        #expect(HTTP.Status(UInt64.max).code == Int.max)
+    }
 }

@@ -1,3 +1,3 @@
 extension IETF.RFC.`9110` {
-    @frozen public enum Message {}
+    public enum Message {}
 }

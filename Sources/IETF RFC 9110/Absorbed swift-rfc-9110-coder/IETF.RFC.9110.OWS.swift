@@ -1,6 +1,6 @@
 #if Coder
     extension IETF.RFC.`9110` {
 
-        @frozen public enum OWS {}
+        public enum OWS {}
     }
 #endif
