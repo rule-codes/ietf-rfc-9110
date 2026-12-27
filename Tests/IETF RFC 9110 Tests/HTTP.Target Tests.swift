@@ -119,3 +119,15 @@ extension `HTTP.Target Tests` {
         }
     }
 }
+
+extension `HTTP.Target Tests` {
+    @Test(arguments: ["http://user@example.com/", "https://user:secret@example.com/", "http:///a", "https://:443/a", "http:/a"])
+    func `an http target with user information or without a host is refused`(_ text: String) {
+        #expect(throws: HTTP.Target.Error.resource(.invalidURI(text))) { try HTTP.Target(text) }
+    }
+
+    @Test(arguments: ["http://example.com", "https://EXAMPLE.com:/a@b?c@d", "ftp://user@example.com/a", "urn:a:b"])
+    func `an absolute target that names its host, or of another scheme, is read`(_ text: String) throws {
+        #expect(try HTTP.Target(text) == .resource(try IETF.RFC.`3986`.URI(text)))
+    }
+}

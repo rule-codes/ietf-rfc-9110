@@ -20,3 +20,10 @@ extension `HTTP.Content.Location Tests` {
         #expect(HTTP.Content.Location(HTTP.Field.Value(unchecked: text)) == nil)
     }
 }
+
+extension `HTTP.Content.Location Tests` {
+    @Test(arguments: ["/a#b", "http://user@example.org/a", "https:///a"])
+    func `a reference with a fragment, user information or no host is refused`(_ text: String) {
+        #expect(HTTP.Content.Location(HTTP.Field.Value(unchecked: text)) == nil)
+    }
+}

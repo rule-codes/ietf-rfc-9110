@@ -15,7 +15,7 @@ extension IETF.RFC.`9110` {
 extension IETF.RFC.`9110`.Location {
 
     public init?(_ value: IETF.RFC.`9110`.Field.Value) {
-        guard let reference = IETF.RFC.`3986`.URI(field: value) else { return nil }
+        guard let reference = IETF.RFC.`3986`.URI(field: value), reference.isUsableInHTTP else { return nil }
         self.init(reference)
     }
 
@@ -32,6 +32,7 @@ extension IETF.RFC.`9110`.Location {
 extension IETF.RFC.`9110`.Field.Value {
 
     public init(location: IETF.RFC.`9110`.Location) {
-        self.init(unchecked: location.reference.value)
+        let reference = location.reference
+        self.init(unchecked: (reference.isHTTP || reference.isRelative ? reference.withoutUserinfo : reference).value)
     }
 }

@@ -7,7 +7,7 @@ extension IETF.RFC.`9110`.Content {
         public let reference: IETF.RFC.`3986`.URI
 
         public init?(_ reference: IETF.RFC.`3986`.URI) {
-            guard reference.fragment == nil else { return nil }
+            guard reference.fragment == nil, reference.isUsableInHTTP else { return nil }
             self.reference = reference
         }
     }

@@ -11,10 +11,7 @@ extension IETF.RFC.`9110` {
             if let mark = text.firstIndex(of: "#") {
                 text = text[..<mark]
             }
-            if reference.userinfo != nil {
-                text = "\(text.prefix { $0 != "/" })//\(text.drop { $0 != "@" }.dropFirst())"
-            }
-            self.reference = IETF.RFC.`3986`.URI(unchecked: String(text))
+            self.reference = IETF.RFC.`3986`.URI(unchecked: String(text)).withoutUserinfo
         }
     }
 }

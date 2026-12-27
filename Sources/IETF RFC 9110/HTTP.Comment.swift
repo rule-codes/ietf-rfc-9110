@@ -64,7 +64,7 @@ extension IETF.RFC.`9110`.Comment: CustomStringConvertible {
                 var escaped: [UInt8] = []
                 for byte in text.utf8 {
                     if byte == 0x28 || byte == 0x29 || byte == 0x5C { escaped.append(0x5C) }
-                    escaped.append(byte)
+                    escaped.append(IETF.RFC.`9110`.Field.Scanner.isText(byte) ? byte : 0x20)
                 }
                 result += String(decoding: escaped, as: UTF8.self)
 

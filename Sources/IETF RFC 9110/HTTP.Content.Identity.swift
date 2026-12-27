@@ -28,7 +28,9 @@ extension IETF.RFC.`9110`.Content.Identity {
         status: IETF.RFC.`9110`.Status,
         headers: IETF.RFC.`9110`.Message.Headers
     ) {
-        if method == .head || status == .noContent || status == .notModified {
+        if method == .head || status == .noContent || status == .notModified || status.isInformational
+            || (method == .connect && status.isSuccessful)
+        {
             self = .absent
         } else if method == .get, status == .ok {
             self = .target

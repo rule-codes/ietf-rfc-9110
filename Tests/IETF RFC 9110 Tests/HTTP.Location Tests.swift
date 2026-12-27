@@ -38,3 +38,20 @@ extension `HTTP.Location Tests` {
         #expect(HTTP.Location(HTTP.Field.Value(unchecked: text)) == nil)
     }
 }
+
+extension `HTTP.Location Tests` {
+    @Test(arguments: ["http://user@example.org/", "//user@example.org/", "https:///a", "http:a"])
+    func `a reference with user information or without a host is refused`(_ text: String) {
+        #expect(HTTP.Location(HTTP.Field.Value(unchecked: text)) == nil)
+    }
+
+    @Test(arguments: [
+        ("https://user:secret@example.org/a#b", "https://example.org/a#b"),
+        ("//user@example.org/a", "//example.org/a"),
+        ("ftp://user@example.org/a", "ftp://user@example.org/a"),
+        ("/a@b", "/a@b"),
+    ])
+    func `a Location is written without the user information of an HTTP reference`(_ text: String, _ written: String) throws {
+        #expect(HTTP.Field.Value(location: HTTP.Location(try IETF.RFC.`3986`.URI(text))).text == written)
+    }
+}

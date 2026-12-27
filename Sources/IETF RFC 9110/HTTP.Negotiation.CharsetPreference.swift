@@ -24,3 +24,19 @@ extension IETF.RFC.`9110`.Negotiation.CharsetPreference: CustomStringConvertible
 }
 
 extension IETF.RFC.`9110`.Negotiation.CharsetPreference: Swift.Hashable {}
+
+extension IETF.RFC.`9110`.Negotiation.CharsetPreference {
+
+    public static func best(of offered: [String], accepting preferences: [Self]?) -> String? {
+        guard let preferences else { return offered.first }
+        let qualities = Dictionary(preferences.map { ($0.charset, $0.quality) }, uniquingKeysWith: { first, _ in first })
+        let wildcard = qualities["*"] ?? .zero
+        var best: (charset: String, quality: IETF.RFC.`9110`.Negotiation.QualityValue)?
+        for charset in offered {
+            let quality = qualities[charset.lowercased()] ?? wildcard
+            guard quality > best?.quality ?? .zero else { continue }
+            best = (charset, quality)
+        }
+        return best?.charset
+    }
+}

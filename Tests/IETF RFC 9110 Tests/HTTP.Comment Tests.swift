@@ -40,3 +40,10 @@ extension `HTTP.Comment Tests` {
         #expect(HTTP.Comment([.text("a\\b")]).description == "(a\\\\b)")
     }
 }
+
+extension `HTTP.Comment Tests` {
+    @Test
+    func `a control character in a comment is written as a space`() {
+        #expect(HTTP.Comment([.text("a\r\nb\u{7F}\t")]).description == "(a  b \t)")
+    }
+}

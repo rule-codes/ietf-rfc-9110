@@ -45,6 +45,7 @@ extension IETF.RFC.`9110`.Target {
                 throw .resource(error)
             }
             guard !resource.isRelative else { throw .relative(text) }
+            guard resource.isUsableInHTTP else { throw .resource(.invalidURI(text)) }
             self = .resource(resource)
             return
         }

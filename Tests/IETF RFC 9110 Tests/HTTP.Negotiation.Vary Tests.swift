@@ -165,3 +165,13 @@ struct `HTTP.Negotiation.Vary Tests` {
         #expect(vary.fieldNames == ["accept-encoding", "user-agent"])
     }
 }
+
+extension `HTTP.Negotiation.Vary Tests` {
+    @Test
+    func `matches - field names are compared without case`() {
+        let vary: HTTP.Negotiation.Vary = ["Accept-Encoding"]
+        #expect(!vary.matches(requestHeaders: ["Accept-Encoding": "br"], cachedRequestHeaders: ["Accept-Encoding": "gzip"]))
+        #expect(vary.matches(requestHeaders: ["Accept-Encoding": "br"], cachedRequestHeaders: ["accept-encoding": "br"]))
+        #expect(!vary.matches(requestHeaders: ["ACCEPT-ENCODING": "br"], cachedRequestHeaders: [:]))
+    }
+}

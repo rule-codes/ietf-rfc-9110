@@ -64,3 +64,17 @@ extension `HTTP.Negotiation.Preference Tests` {
         #expect(HTTP.Negotiation.LanguagePreference.lookup(of: ["zh-Hant", "zh"], accepting: range) == "zh-Hant")
     }
 }
+
+extension `HTTP.Negotiation.Preference Tests` {
+    @Test
+    func `a charset is chosen by its quality, and the wildcard stands for those not named`() {
+        let preferences: [HTTP.Negotiation.CharsetPreference] = [
+            .init(charset: "ISO-8859-5", quality: half), .init(charset: "ascii", quality: .zero), .init(charset: "*"),
+        ]
+        #expect(HTTP.Negotiation.CharsetPreference.best(of: ["iso-8859-5", "UTF-8"], accepting: preferences) == "UTF-8")
+        #expect(HTTP.Negotiation.CharsetPreference.best(of: ["ASCII", "iso-8859-5"], accepting: preferences) == "iso-8859-5")
+        #expect(HTTP.Negotiation.CharsetPreference.best(of: ["utf-16", "utf-8"], accepting: preferences) == "utf-16")
+        #expect(HTTP.Negotiation.CharsetPreference.best(of: ["utf-8"], accepting: [.init(charset: "ascii")]) == nil)
+        #expect(HTTP.Negotiation.CharsetPreference.best(of: ["utf-8", "ascii"], accepting: nil) == "utf-8")
+    }
+}

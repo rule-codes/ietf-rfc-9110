@@ -48,3 +48,15 @@ extension `HTTP.Expect Tests` {
         #expect(HTTP.Expect(HTTP.Field.Value(unchecked: text)) == nil)
     }
 }
+
+extension `HTTP.Expect Tests` {
+    @Test
+    func `a control character in a value is written as a space`() throws {
+        let expectation = HTTP.Expect.Expectation(
+            name: try HTTP.Token("a"),
+            value: "b\r\nc",
+            parameters: [.init(name: try HTTP.Token("d"), value: "\u{0}\t")]
+        )
+        #expect(HTTP.Field.Value(expect: HTTP.Expect([expectation])).text == "a=\"b  c\";d=\" \t\"")
+    }
+}

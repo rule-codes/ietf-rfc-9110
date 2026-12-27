@@ -52,3 +52,28 @@ extension `HTTP.Content.Identity Tests` {
         #expect(HTTP.Content.Identity(requestHeaders: headers, target: relative) == .unidentified)
     }
 }
+
+extension `HTTP.Content.Identity Tests` {
+    @Test(
+        arguments: [
+            (.get, 100, .absent), (.post, 103, .absent), (.connect, 200, .absent), (.connect, 299, .absent),
+            (.connect, 407, .asserted), (.post, 299, .asserted),
+        ] as [(HTTP.Method, Int, Presence)]
+    )
+    func `an interim response and a tunnel have no content, whatever their Content-Location`(
+        _ method: HTTP.Method,
+        _ code: Int,
+        _ expected: Presence
+    ) throws {
+        let identity = HTTP.Content.Identity(
+            responseTo: method,
+            target: try IETF.RFC.`3986`.URI("http://example.org/a"),
+            status: HTTP.Status(code),
+            headers: [.init(name: .contentLocation, value: .init(unchecked: "/b"))]
+        )
+        let asserted = HTTP.Content.Identity.asserted(try IETF.RFC.`3986`.URI("http://example.org/b"))
+        #expect(identity == (expected == .absent ? .absent : asserted))
+    }
+
+    enum Presence { case absent, asserted }
+}

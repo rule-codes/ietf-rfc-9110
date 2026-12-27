@@ -46,8 +46,8 @@ extension IETF.RFC.`9110`.Negotiation.Vary {
         }
 
         for fieldName in fieldNames {
-            let requestValue = requestHeaders[fieldName]
-            let cachedValue = cachedRequestHeaders[fieldName]
+            let requestValue = Self.values(of: fieldName, in: requestHeaders)
+            let cachedValue = Self.values(of: fieldName, in: cachedRequestHeaders)
 
             if requestValue != cachedValue {
                 return false
@@ -55,6 +55,10 @@ extension IETF.RFC.`9110`.Negotiation.Vary {
         }
 
         return true
+    }
+
+    private static func values(of name: String, in headers: [String: String]) -> [String] {
+        headers.filter { $0.key.lowercased() == name }.map(\.value).sorted()
     }
 }
 

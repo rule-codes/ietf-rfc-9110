@@ -124,7 +124,7 @@ extension IETF.RFC.`9110`.Field.Scanner {
         var escaped: [UInt8] = [0x22]
         for byte in word.utf8 {
             if byte == 0x22 || byte == 0x5C { escaped.append(0x5C) }
-            escaped.append(byte)
+            escaped.append(isText(byte) ? byte : 0x20)
         }
         escaped.append(0x22)
         return String(decoding: escaped, as: UTF8.self)

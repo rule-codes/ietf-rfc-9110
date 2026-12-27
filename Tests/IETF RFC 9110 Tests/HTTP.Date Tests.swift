@@ -161,3 +161,14 @@ extension `HTTP.Date Tests` {
         #expect(HTTP.Field.Value(dateTime: leap).text == "Sun, 01 Jan 2017 00:00:00 GMT")
     }
 }
+
+extension `HTTP.Date Tests` {
+    @Test
+    func `Last-Modified is never written later than the Date`() {
+        let date = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 784_111_777)
+        let later = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 784_111_778)
+        let earlier = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 784_111_776)
+        #expect(HTTP.Field.Value(lastModified: later, date: date).text == "Sun, 06 Nov 1994 08:49:37 GMT")
+        #expect(HTTP.Field.Value(lastModified: earlier, date: date).text == "Sun, 06 Nov 1994 08:49:36 GMT")
+    }
+}

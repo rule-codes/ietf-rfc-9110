@@ -71,3 +71,11 @@ struct `HTTP.Status.Reason Tests` {
         #expect(HTTP.Status.Reason(HTTP.Status(429)) == nil)
     }
 }
+
+extension `HTTP.Status.Reason Tests` {
+    @Test(arguments: [306, 418])
+    func `a status that RFC 9110 reserves and leaves unused has no reason phrase`(_ code: Int) {
+        #expect(HTTP.Status.Reason.phrase(HTTP.Status(code)) == nil)
+        #expect(HTTP.Status.Reason(HTTP.Status(code)) == nil)
+    }
+}

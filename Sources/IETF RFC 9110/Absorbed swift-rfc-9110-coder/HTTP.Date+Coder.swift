@@ -6,6 +6,10 @@ extension IETF.RFC.`9110`.Field.Value {
         self.init(unchecked: imfFixdate(dateTime))
     }
 
+    public init(lastModified: IETF.RFC.`5322`.DateTime, date: IETF.RFC.`5322`.DateTime) {
+        self.init(dateTime: min(lastModified, date))
+    }
+
     public func dateTime(now: IETF.RFC.`5322`.DateTime) -> IETF.RFC.`5322`.DateTime? {
         dateTime(reference: now)
     }
