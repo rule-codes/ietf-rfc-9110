@@ -83,3 +83,10 @@ extension `HTTP.Status Tests` {
         #expect(Set<HTTP.Status>([.ok, 200, .created]).count == 2)
     }
 }
+
+extension `HTTP.Status Tests` {
+    @Test(arguments: [Int.min, 0, 99, 1000, Int.max])
+    func `a status keeps any code it is given`(_ code: Int) {
+        #expect(HTTP.Status(code).code == code)
+    }
+}

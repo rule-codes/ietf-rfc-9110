@@ -14,3 +14,15 @@ struct `HTTP.Product.Identifiers Tests` {
         #expect(HTTP.Product.Identifiers(HTTP.Field.Value(unchecked: text)) == nil)
     }
 }
+
+extension `HTTP.Product.Identifiers Tests` {
+    @Test(arguments: ["a (b", "a @", "a b/"])
+    func `an open comment or what is no product after the first is refused`(_ text: String) {
+        #expect(HTTP.Product.Identifiers(HTTP.Field.Value(unchecked: text)) == nil)
+    }
+
+    @Test
+    func `white space around the products is left out`() {
+        #expect(HTTP.Product.Identifiers(HTTP.Field.Value(unchecked: " a/1  b\t"))?.description == "a/1 b")
+    }
+}

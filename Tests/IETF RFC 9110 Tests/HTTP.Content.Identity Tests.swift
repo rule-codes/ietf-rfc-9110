@@ -43,3 +43,12 @@ struct `HTTP.Content.Identity Tests` {
         #expect(created == .asserted(other))
     }
 }
+
+extension `HTTP.Content.Identity Tests` {
+    @Test
+    func `a Content-Location that cannot be resolved identifies nothing`() throws {
+        let headers: HTTP.Message.Headers = [.init(name: .contentLocation, value: .init(unchecked: "b"))]
+        let relative = try IETF.RFC.`3986`.URI("a")
+        #expect(HTTP.Content.Identity(requestHeaders: headers, target: relative) == .unidentified)
+    }
+}

@@ -57,3 +57,35 @@ extension `HTTP.Method Tests` {
         #expect(HTTP.Method.allCases.count == 9)
     }
 }
+
+extension `HTTP.Method Tests` {
+    @Test
+    func `a method of one's own is a token with the properties given`() throws {
+        let query = HTTP.Method(try HTTP.Token("QUERY"), isSafe: true, isIdempotent: true, isCacheable: false)
+        #expect(query.rawValue == "QUERY")
+        #expect(query.isSafe)
+        #expect(query.isIdempotent)
+        #expect(!query.isCacheable)
+    }
+
+    #if os(macOS) || os(Linux) || os(Windows)
+        @Test
+        func `a string literal that is no token stops the program`() async {
+            await #expect(processExitsWith: .success) { _ = HTTP.Method(stringLiteral: "a") }
+            await #expect(processExitsWith: .failure) { _ = HTTP.Method(stringLiteral: "") }
+            await #expect(processExitsWith: .failure) { _ = HTTP.Method(stringLiteral: "a b") }
+        }
+    #endif
+}
+
+extension `HTTP.Method Tests` {
+    @Test
+    func `a method that is not registered promises nothing`() {
+        let purge = HTTP.Method(rawValue: "PURGE")
+        #expect(purge?.rawValue == "PURGE")
+        #expect(purge?.isSafe == false)
+        #expect(purge?.isIdempotent == false)
+        #expect(purge?.isCacheable == false)
+        #expect(HTTP.Method(rawValue: "get") != .get)
+    }
+}

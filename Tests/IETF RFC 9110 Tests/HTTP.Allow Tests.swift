@@ -17,3 +17,10 @@ struct `HTTP.Allow Tests` {
         #expect(HTTP.Field.Value(allow: allow).text.isEmpty)
     }
 }
+
+extension `HTTP.Allow Tests` {
+    @Test(arguments: ["GET, @", "GET HEAD"])
+    func `a list with what is no method is refused`(_ text: String) {
+        #expect(HTTP.Allow(HTTP.Field.Value(unchecked: text)) == nil)
+    }
+}

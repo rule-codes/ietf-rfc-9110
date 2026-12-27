@@ -20,3 +20,31 @@ struct `HTTP.Expect Tests` {
         #expect(HTTP.Field.Value(expect: expect).text == text)
     }
 }
+
+extension `HTTP.Expect Tests` {
+    @Test(arguments: ["@", "a=", "a=b;c", "a=b;c="])
+    func `an expectation outside the grammar is refused`(_ text: String) {
+        #expect(HTTP.Expect(HTTP.Field.Value(unchecked: text)) == nil)
+    }
+}
+
+extension `HTTP.Expect Tests` {
+    @Test
+    func `a quoted value is read without its escapes and written with them`() throws {
+        let text = #"a="b\"\\é""#
+        let expect = try #require(HTTP.Expect(HTTP.Field.Value(unchecked: text)))
+        #expect(expect.expectations.first?.value == #"b"\é"#)
+        #expect(HTTP.Field.Value(expect: expect).text == text)
+    }
+
+    @Test
+    func `an empty value is written as an empty quoted string`() throws {
+        let expectation = HTTP.Expect.Expectation(name: try HTTP.Token("a"), value: "")
+        #expect(HTTP.Field.Value(expect: HTTP.Expect([expectation])).text == #"a="""#)
+    }
+
+    @Test(arguments: [#"a="b"#, #"a="b\"#, "a=\"b\u{1}\"", "a=\"\\\u{1}\""])
+    func `an open quoted string or one with a control character is refused`(_ text: String) {
+        #expect(HTTP.Expect(HTTP.Field.Value(unchecked: text)) == nil)
+    }
+}

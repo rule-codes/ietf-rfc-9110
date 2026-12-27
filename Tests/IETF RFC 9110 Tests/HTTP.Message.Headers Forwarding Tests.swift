@@ -23,3 +23,14 @@ struct `HTTP.Message.Headers Forwarding Tests` {
         #expect(trailers.forwarded(with: headers).map(\.name) == [.etag])
     }
 }
+
+extension `HTTP.Message.Headers Forwarding Tests` {
+    @Test
+    func `an empty member of Connection names nothing`() throws {
+        let kept = try HTTP.Field(name: "B", value: "2")
+        let headers: HTTP.Message.Headers = [
+            .init(name: .connection, value: .init(unchecked: "a , ,")), try HTTP.Field(name: "A", value: "1"), kept,
+        ]
+        #expect(headers.forwarded() == [kept])
+    }
+}

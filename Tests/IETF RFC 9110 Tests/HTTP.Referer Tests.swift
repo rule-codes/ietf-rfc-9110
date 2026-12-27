@@ -19,3 +19,14 @@ struct `HTTP.Referer Tests` {
         #expect(try referer.resolved(against: target).value == "http://example.org/b/a")
     }
 }
+
+extension `HTTP.Referer Tests` {
+    @Test(arguments: [
+        ("http://user@example.org", "http://example.org"),
+        ("//user@example.org/a@b", "//example.org/a@b"),
+        ("http://example.org/a@b", "http://example.org/a@b"),
+    ])
+    func `only the userinfo of the authority goes`(_ text: String, _ kept: String) throws {
+        #expect(HTTP.Referer(try IETF.RFC.`3986`.URI(text)).reference.value == kept)
+    }
+}

@@ -89,3 +89,33 @@ struct `HTTP.Target Tests` {
         #expect(throws: (any Swift.Error).self) { try HTTP.Target("/apps?q=%zz") }
     }
 }
+
+extension `HTTP.Target Tests` {
+    @Test(arguments: [("/a?", ""), ("/a?b?c", "b?c")])
+    func `a checked target's query is all that follows the first question mark`(_ text: String, _ query: String) throws {
+        #expect(try HTTP.Target(text).query?.description == query)
+        #expect(HTTP.Target(unchecked: text).query?.description == query)
+        #expect(try HTTP.Target(text).path?.segments == ["a"])
+    }
+}
+
+extension `HTTP.Target Tests` {
+    @Test
+    func `a refusal says which part of the target is wrong`() {
+        #expect {
+            try HTTP.Target("http://[")
+        } throws: { error in
+            if case HTTP.Target.Error.resource? = error as? HTTP.Target.Error { true } else { false }
+        }
+        #expect {
+            try HTTP.Target("/%zz")
+        } throws: { error in
+            if case HTTP.Target.Error.path? = error as? HTTP.Target.Error { true } else { false }
+        }
+        #expect {
+            try HTTP.Target("/a?%zz")
+        } throws: { error in
+            if case HTTP.Target.Error.query? = error as? HTTP.Target.Error { true } else { false }
+        }
+    }
+}

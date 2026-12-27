@@ -107,3 +107,57 @@ struct `HTTP.Date Tests` {
         #expect(Self.read("Sat, 31 Dec 2016 23:59:61 GMT") == nil)
     }
 }
+
+extension `HTTP.Date Tests` {
+    @Test(arguments: [
+        (0, "Thu, 01 Jan 1970 00:00:00 GMT"),
+        (-1, "Wed, 31 Dec 1969 23:59:59 GMT"),
+        (-62_135_596_800, "Mon, 01 Jan 0001 00:00:00 GMT"),
+        (253_402_300_799, "Fri, 31 Dec 9999 23:59:59 GMT"),
+    ])
+    func `a moment is written with two digits a part and four for the year`(_ seconds: Int, _ text: String) {
+        let moment = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: seconds)
+        #expect(HTTP.Field.Value(dateTime: moment).text == text)
+    }
+
+    @Test
+    func `a moment in another zone is written in GMT`() {
+        let moment = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 784_111_777, timezoneOffsetSeconds: -5 * 3600)
+        #expect(HTTP.Field.Value(dateTime: moment).text == "Sun, 06 Nov 1994 08:49:37 GMT")
+    }
+}
+
+extension `HTTP.Date Tests` {
+    @Test(arguments: [
+        "Sun, 06 Nov 1994 08:49:37 UTC", "Sun, 06 Nov 94 08:49:37 GMT", "Sun, 06 Abc 1994 08:49:37 GMT", "Sun, 32 Jan 1994 08:49:37 GMT",
+        "Sunday, 06-Nov-94 08:49:37 UTC", "Sunday, 06-Nov-1994 08:49:37 GMT", "Sunday, 06-Nov 08:49:37 GMT", "Sunday, 06-Nov-94 08:49:37",
+        "Sun Nov 6 08:49:37 94", "Sun Nov 6 08:49:37", "Sun Nov 6 08:49:xx 1994", "Sun Nov 6 08:49 1994",
+    ])
+    func `a date outside the three forms is not read`(_ text: String) {
+        #expect(Self.read(text) == nil)
+    }
+}
+
+extension `HTTP.Date Tests` {
+    @Test(arguments: [Int.min, Int.max])
+    func `a two-digit year read at a moment without a four-digit year is no date`(_ seconds: Int) {
+        let now = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: seconds)
+        #expect(Self.read("Sunday, 06-Nov-94 08:49:37 GMT", now: now) == nil)
+    }
+
+    @Test
+    func `a year is four digits, without a sign`() {
+        #expect(Self.read("Sun, 06 Nov -994 08:49:37 GMT") == nil)
+        #expect(Self.read("Sat, 01 Jan 0000 00:00:00 GMT")?.components.year == 0)
+        #expect(Self.read("Fri, 31 Dec 9999 23:59:59 GMT")?.components.year == 9999)
+    }
+}
+
+extension `HTTP.Date Tests` {
+    @Test
+    func `a leap second is written as the second after it, as it is read`() throws {
+        let before = try #require(Self.read("Sat, 31 Dec 2016 23:59:59 GMT"))
+        let leap = try IETF.RFC.`5322`.DateTime(leapSecondAfter: before)
+        #expect(HTTP.Field.Value(dateTime: leap).text == "Sun, 01 Jan 2017 00:00:00 GMT")
+    }
+}

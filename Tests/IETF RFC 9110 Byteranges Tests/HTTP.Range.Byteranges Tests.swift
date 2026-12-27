@@ -89,5 +89,41 @@
                 try Byteranges(reading: .init(utf8: bare), boundary: boundary)
             }
         }
+
+        @Test func `14.6 content that is no longer than the boundary, or almost holds it, is written`() throws {
+            for text in ["", "-", "--THIS_STRING_SEPARATE", "x--THIS_STRING_SEPARATE-"] {
+                let part = Byteranges.Part(contentType: nil, range: .init(unsatisfied: 1), content: .init(utf8: text))
+                let held = try #require(Byteranges(parts: [part]))
+                #expect(try Byteranges(reading: try held.content(boundary: boundary), boundary: boundary) == held)
+            }
+            for text in ["ab--THIS_STRING_SEPARATESc", "a-b--THIS_STRING_SEPARATES", "---THIS_STRING_SEPARATES"] {
+                let part = Byteranges.Part(contentType: nil, range: .init(unsatisfied: 1), content: .init(utf8: text))
+                let held = try #require(Byteranges(parts: [part]))
+                #expect(throws: Byteranges.Error.boundaryInContent) { try held.content(boundary: boundary) }
+            }
+        }
+
+        @Test func `14.6 there is no multipart without a part, written or read`() {
+            #expect(Byteranges(parts: []) == nil)
+            #expect(throws: Byteranges.Error.noPart) {
+                try Byteranges(reading: .init(utf8: "--THIS_STRING_SEPARATES--"), boundary: boundary)
+            }
+        }
+
+        @Test func `14.6 a content type with a line break is not written`() throws {
+            let part = Byteranges.Part(
+                contentType: IETF.RFC.`9110`.Field.Value(unchecked: "a/b\r\nX: y"),
+                contentRange: IETF.RFC.`9110`.Field.Value(unchecked: "bytes */1"),
+                content: []
+            )
+            let held = try #require(Byteranges(parts: [part]))
+            #expect(throws: Byteranges.Error.write(.malformedField("Content-Type"))) { try held.content(boundary: boundary) }
+        }
+
+        @Test func `14.6 content that ends within a part is refused`() {
+            #expect(throws: Byteranges.Error.self) {
+                try Byteranges(reading: .init(utf8: "--THIS_STRING_SEPARATES\r\nContent-Range: bytes */1\r\n\r\nx"), boundary: boundary)
+            }
+        }
     }
 #endif

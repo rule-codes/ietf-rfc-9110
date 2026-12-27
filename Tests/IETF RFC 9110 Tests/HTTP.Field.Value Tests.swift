@@ -138,3 +138,18 @@ extension `HTTP.Field.Value Tests` {
         #expect(HTTP.Field.Value(unchecked: Self.octets(0x20, 0xC3, 0xA9)) == HTTP.Field.Value(unchecked: " \u{E9}"))
     }
 }
+
+extension `HTTP.Field.Value Tests` {
+    @Test(arguments: ["", " ", "\t \t", "a", " a", "a ", "\t a b \t", "é ", " \u{301}a", "a\u{301} "])
+    func `white space goes at both ends and nowhere else`(_ text: String) throws {
+        let octets = Array(text.utf8)
+        var kept = octets[...]
+        while let first = kept.first, Self.isWhitespace(first) { kept = kept.dropFirst() }
+        while let last = kept.last, Self.isWhitespace(last) { kept = kept.dropLast() }
+        let bytes = octets.map(Byte.init(bitPattern:))
+        let expected = kept.map(Byte.init(bitPattern:))
+        #expect(try HTTP.Field.Value(text).bytes == expected)
+        #expect(try HTTP.Field.Value(bytes).bytes == expected)
+        #expect(HTTP.Field.Value(received: bytes).bytes == expected)
+    }
+}

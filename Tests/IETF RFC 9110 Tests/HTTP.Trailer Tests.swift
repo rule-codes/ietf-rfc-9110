@@ -10,3 +10,10 @@ struct `HTTP.Trailer Tests` {
         #expect(HTTP.Field.Value(trailer: trailer).text == "Expires, etag")
     }
 }
+
+extension `HTTP.Trailer Tests` {
+    @Test(arguments: ["Expires, @", "Expires ETag"])
+    func `a list with what is no field name is refused`(_ text: String) {
+        #expect(HTTP.Trailer(HTTP.Field.Value(unchecked: text)) == nil)
+    }
+}

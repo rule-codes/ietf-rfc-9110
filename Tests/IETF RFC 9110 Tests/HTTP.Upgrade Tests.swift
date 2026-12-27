@@ -19,3 +19,10 @@ struct `HTTP.Upgrade Tests` {
         #expect(Set(upper.protocols + lower.protocols).count == 1)
     }
 }
+
+extension `HTTP.Upgrade Tests` {
+    @Test(arguments: ["@", "IRC/", "IRC/@"])
+    func `a protocol outside the grammar is refused`(_ text: String) {
+        #expect(HTTP.Upgrade(HTTP.Field.Value(unchecked: text)) == nil)
+    }
+}

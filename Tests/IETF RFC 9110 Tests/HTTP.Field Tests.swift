@@ -119,3 +119,33 @@ extension `HTTP.Field Tests` {
         #expect(try HTTP.Field(name: "Server", value: "one").description == "Server: one")
     }
 }
+
+extension `HTTP.Field Tests` {
+    @Test
+    func `a field name is a token`() {
+        #expect(throws: HTTP.Field.Name.Error.empty) { try HTTP.Field.Name("") }
+        #expect(throws: HTTP.Field.Name.Error.invalidCharacter(0x20)) { try HTTP.Field.Name("a b") }
+        #expect(throws: HTTP.Field.Error.invalidFieldName(.empty)) { try HTTP.Field(name: "", value: "a") }
+    }
+
+    @Test
+    func `names beyond ASCII are compared without case too`() {
+        #expect(HTTP.Field.Name(unchecked: "É") == HTTP.Field.Name(unchecked: "é"))
+        #expect(HTTP.Field.Name(unchecked: "É") != HTTP.Field.Name(unchecked: "e"))
+    }
+
+    @Test
+    func `only letters are compared without case`() {
+        #expect(HTTP.Field.Name(unchecked: "AZ") == HTTP.Field.Name(unchecked: "az"))
+        #expect(HTTP.Field.Name(unchecked: "@") != HTTP.Field.Name(unchecked: "`"))
+        #expect(HTTP.Field.Name(unchecked: "[") != HTTP.Field.Name(unchecked: "{"))
+    }
+}
+
+extension `HTTP.Field Tests` {
+    @Test
+    func `a name beyond ASCII equals the ASCII name it is written as without case`() {
+        #expect(HTTP.Field.Name(unchecked: "\u{212A}") == HTTP.Field.Name(unchecked: "k"))
+        #expect(HTTP.Field.Name(unchecked: "k") == HTTP.Field.Name(unchecked: "\u{212A}"))
+    }
+}

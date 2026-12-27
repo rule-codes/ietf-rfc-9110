@@ -27,3 +27,15 @@ struct `HTTP.Via Tests` {
         #expect(HTTP.Via(HTTP.Field.Value(unchecked: text)) == nil)
     }
 }
+
+extension `HTTP.Via Tests` {
+    @Test(arguments: ["@", "HTTP/ a", "HTTP/1.1", "1.1 a (b", "1.1 @"])
+    func `a member without a version, a receiver or the end of its comment is refused`(_ text: String) {
+        #expect(HTTP.Via(HTTP.Field.Value(unchecked: text)) == nil)
+    }
+
+    @Test
+    func `a colon without digits states no port`() {
+        #expect(HTTP.Via(HTTP.Field.Value(unchecked: "1.1 a:"))?.members.first?.port == nil)
+    }
+}

@@ -169,6 +169,15 @@
         }
 
         @Test
+        func `A list refuses a cursor that seems not to move, and goes back to the element before`() {
+            var input = Stalled("a,b")
+            #expect(throws: HTTP.Field.Value.List<HTTP.Token.Coder<Stalled, [Byte]>>.Error.delimiter) {
+                _ = try HTTP.Field.Value.List(HTTP.Token.Coder<Stalled, [Byte]>()).parse(&input)
+            }
+            #expect(input.position == 1)
+        }
+
+        @Test
         func `A challenge is read from a cursor whose checkpoints compare equal`() throws {
             var input = Stalled("Basic ")
             #expect(try HTTP.Authentication.Challenge.Coder<Stalled, [Byte]>().parse(&input) == .init(scheme: .basic))

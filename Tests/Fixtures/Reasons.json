@@ -1,0 +1,58 @@
+[
+  {
+    "place": "Sources/IETF RFC 9110/Absorbed swift-rfc-9110-coder/HTTP.Token.Coder.swift parse unseen",
+    "digest": "bd4ebe2a4fdbc639-a9ea9a9abd49f5e3",
+    "claim": "safe",
+    "reason": "String(unsafeUninitializedCapacity:initializingUTF8With:) needs a capacity of at least 0 and a returned count from 0 to that capacity. count starts at 0 and only grows, and `guard count > 0` stands before the call; the closure returns index, which starts at 0 and, by `while index < count`, never passes count.",
+    "writer": 9749
+  },
+  {
+    "place": "Sources/IETF RFC 9110/Absorbed swift-rfc-9110-coder/HTTP.Token.Coder.swift parse index",
+    "digest": "d610dfc05f05426c-a9ea9a9abd49f5e3",
+    "claim": "safe",
+    "reason": "The buffer holds count bytes, the capacity asked for on the line that makes it. index starts at 0, only grows, and `while index < count` holds at each write.",
+    "writer": 9749
+  },
+  {
+    "place": "Sources/IETF RFC 9110/HTTP.Field.Scanner.swift peek index",
+    "digest": "3a25870c1baa3bcb-6cf739011034ecfd",
+    "claim": "safe",
+    "reason": "`index < bytes.count` stands on the same line, and index is never below 0: it is private, starts at 0, is only raised by 1, each time after peek() gave a byte, and parameters() only sets it back to mark, a value it had before.",
+    "writer": 9749
+  },
+  {
+    "place": "Sources/IETF RFC 9110/HTTP.Message.Headers.swift subscript index",
+    "digest": "673a19284629d8e7-42a661d2606c4209",
+    "claim": "precondition",
+    "reason": "RandomAccessCollection fixes the signature of subscript(_:): it can neither throw nor return nothing. The caller hands over an index from startIndex up to, but not including, endIndex, which are those of fields. A test holds that the index at the end stops the program.",
+    "writer": 9749
+  },
+  {
+    "place": "Sources/IETF RFC 9110/HTTP.Message.Trailers.swift subscript index",
+    "digest": "813a0fdbc8276706-47c6a30d4be455a7",
+    "claim": "precondition",
+    "reason": "RandomAccessCollection fixes the signature of subscript(_:): it can neither throw nor return nothing. The caller hands over an index from startIndex up to, but not including, endIndex, which are those of fields. A test holds that the index at the end stops the program.",
+    "writer": 9749
+  },
+  {
+    "place": "Sources/IETF RFC 9110/HTTP.Method.swift init precondition",
+    "digest": "d5f65b9aba1bf0e5-e560db7b685b073e",
+    "claim": "precondition",
+    "reason": "ExpressibleByStringLiteral fixes the signature of init(stringLiteral:): it can neither throw nor return nothing. The literal must be a token; text that is not known when the code is written goes through init(rawValue:), which returns nil. A test holds that an empty literal and one with a space stop the program.",
+    "writer": 9749
+  },
+  {
+    "place": "Sources/IETF RFC 9110/HTTP.Negotiation.swift selectMediaTypes index",
+    "digest": "6fd3150d96899325-7daf5c4ea1dbb040",
+    "claim": "safe",
+    "reason": "worse counts elements of results.reversed() on the line before, so it is from 0 to results.count, and results is not changed between the two: results.endIndex less worse lies from results.startIndex to results.endIndex, where an element may be inserted.",
+    "writer": 9749
+  },
+  {
+    "place": "Sources/IETF RFC 9110/HTTP.Field.Name.swift IETF.RFC.`9110`.Field.Name.isASCII result",
+    "digest": "22ea9180fc1e3c04",
+    "claim": "unnoticeable",
+    "reason": "isASCII only chooses the faster way to compare two names. Were it false for every byte, == would compare `folded`, the lowercased text, which for two ASCII names gives the same answer as the comparison byte by byte; only the time and the memory differ.",
+    "writer": 9749
+  }
+]

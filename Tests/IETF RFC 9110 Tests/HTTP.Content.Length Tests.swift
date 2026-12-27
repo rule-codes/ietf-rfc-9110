@@ -37,3 +37,10 @@ struct `HTTP.Content.Length Tests` {
         }
     }
 }
+
+extension `HTTP.Content.Length Tests` {
+    @Test(arguments: ["0", "000"])
+    func `zero is a length, however many digits it has`(_ text: String) throws {
+        #expect(try HTTP.Content.Length([HTTP.Field.Value(unchecked: text)])?.count == 0)
+    }
+}

@@ -17,3 +17,26 @@ struct `HTTP.Comment Tests` {
         #expect(HTTP.Comment(HTTP.Field.Value(unchecked: deep)) == nil)
     }
 }
+
+extension `HTTP.Comment Tests` {
+    @Test(arguments: ["(a\u{1})", "(a\\", "(a\\\u{1})", "(a) b", "a"])
+    func `a comment with a control character, or one that ends in a backslash, is refused`(_ text: String) {
+        #expect(HTTP.Comment(HTTP.Field.Value(unchecked: text)) == nil)
+    }
+}
+
+extension `HTTP.Comment Tests` {
+    @Test
+    func `a comment nests at most 32 deep`() {
+        func nested(_ depth: Int) -> HTTP.Field.Value {
+            HTTP.Field.Value(unchecked: String(repeating: "(", count: depth) + String(repeating: ")", count: depth))
+        }
+        #expect(HTTP.Comment(nested(32)) != nil)
+        #expect(HTTP.Comment(nested(33)) == nil)
+    }
+
+    @Test
+    func `a backslash in a comment is written escaped`() {
+        #expect(HTTP.Comment([.text("a\\b")]).description == "(a\\\\b)")
+    }
+}

@@ -126,3 +126,42 @@ private func answer(_ text: String, length: Cardinal = 10000, policy: Ranges.Pol
         #expect(contentRange(text) == nil)
     }
 }
+
+extension `HTTP.Range Tests` {
+    @Test func `14.1.1 white space around a range-spec and an empty member are left out`() {
+        #expect(positions("bytes=0-1 \t, ,2-3") == [0...1, 2...3])
+        #expect(read("bytes=0-x") == nil)
+    }
+
+    @Test func `14.1.1 a range-spec of another unit asks no positions`() throws {
+        let spec = Ranges.Spec.other(try #require(Ranges.Spec.Other("1-x")))
+        #expect(read("exampleunit=1-x")?.specs == [spec])
+        #expect(!spec.isSatisfiable(length: 10))
+        #expect(spec.positions(length: 10) == nil)
+        #expect(Ranges.Spec.Other("") == nil)
+        #expect(Ranges.Spec.Other("a b") == nil)
+    }
+
+    @Test func `14.1.1 a range that ends before it starts is no range`() {
+        #expect(Ranges.Spec.IntRange(first: 1, last: 0) == nil)
+        #expect(Ranges.Spec.IntRange(first: 1, last: 1)?.last == 1)
+    }
+
+    @Test func `14.3 an empty member of Accept-Ranges is left out and a member that is no unit refused`() {
+        #expect(Ranges.Accept(IETF.RFC.`9110`.Field.Value(unchecked: "bytes, ,")) == .bytes)
+        #expect(Ranges.Accept(IETF.RFC.`9110`.Field.Value(unchecked: "by tes")) == nil)
+        #expect(Ranges.Accept(IETF.RFC.`9110`.Field.Value(unchecked: "")) == nil)
+    }
+
+    @Test(arguments: ["bytes 0-1", "bytes */*", "bytes 0/2", "bytes 1-0/2", "bytes 0-2/2", "bytes x-1/2", "0-1/2", "b@ 0-1/2"])
+    func `14.4 a Content-Range without its parts is not read`(_ text: String) {
+        #expect(contentRange(text) == nil)
+    }
+}
+
+extension `HTTP.Range Tests` {
+    @Test func `14.4 a Content-Range of one byte is read, and a length that is no number refused`() {
+        #expect(contentRange("bytes 5-5/10")?.positions == 5...5)
+        #expect(contentRange("bytes 0-1/x") == nil)
+    }
+}

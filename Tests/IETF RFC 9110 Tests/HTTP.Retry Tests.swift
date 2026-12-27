@@ -51,3 +51,20 @@ import Testing
         #expect(IETF.RFC.`9110`.Retry.wait(in: [sent]) == nil)
     }
 }
+
+extension `HTTP.Retry Tests` {
+    @Test func `a wait beyond what seconds can count is the longest one, and none backwards`() {
+        let last = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: Int.max)
+        let first = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: Int.min)
+        #expect(IETF.RFC.`9110`.Retry.date(last).wait(from: first) == .seconds(Int64.max))
+        #expect(IETF.RFC.`9110`.Retry.date(first).wait(from: last) == .zero)
+    }
+}
+
+extension `HTTP.Retry Tests` {
+    @Test func `a two-digit year without a moment to read it at is no wait`() {
+        let asked = IETF.RFC.`9110`.Field(name: .retryAfter, value: .init(unchecked: "Sunday, 06-Nov-94 08:49:37 GMT"))
+        #expect(IETF.RFC.`9110`.Retry.wait(in: [asked]) == nil)
+        #expect(IETF.RFC.`9110`.Retry.wait(in: [asked], now: Self.example) == nil)
+    }
+}

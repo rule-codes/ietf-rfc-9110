@@ -31,3 +31,10 @@ struct `HTTP.Location Tests` {
         #expect(try value.resolved(against: original, status: .created).value == "http://example.org/b")
     }
 }
+
+extension `HTTP.Location Tests` {
+    @Test(arguments: ["a b", "%zz"])
+    func `text that is no URI reference is refused`(_ text: String) {
+        #expect(HTTP.Location(HTTP.Field.Value(unchecked: text)) == nil)
+    }
+}

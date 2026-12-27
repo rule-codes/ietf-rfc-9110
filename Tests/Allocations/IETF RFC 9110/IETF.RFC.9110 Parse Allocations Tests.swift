@@ -5,18 +5,13 @@
     import Testing
 
     private enum Input {
-        // WHY: built once and never mutated, so the counted calls only read it.
-        nonisolated(unsafe) static let text: String = "a"
-        // WHY: built once and never mutated, so the counted calls only read it.
-        nonisolated(unsafe) static let now = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 784_111_777)
-        // WHY: built once and never mutated, so the counted calls only read it.
-        nonisolated(unsafe) static let value = IETF.RFC.`9110`.Field.Value(unchecked: text)
-        // WHY: built once and never mutated, so the counted calls only read it.
-        nonisolated(unsafe) static let mediaTypes: [IETF.RFC.`9110`.MediaType] = [
+        static let text: String = "a"
+        static let now = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 784_111_777)
+        static let value = IETF.RFC.`9110`.Field.Value(unchecked: text)
+        static let mediaTypes: [IETF.RFC.`9110`.MediaType] = [
             .init(type: .init(__unchecked: (), rawValue: "text"), subtype: .init(__unchecked: (), rawValue: "plain"))
         ]
-        // WHY: built once and never mutated, so the counted calls only read it.
-        nonisolated(unsafe) static let languages: [IETF.RFC.`9110`.Representation.Language] = [.english]
+        static let languages: [IETF.RFC.`9110`.Representation.Language] = [.english]
     }
 
     extension Allocations {
