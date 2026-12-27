@@ -1,0 +1,822 @@
+{
+  "document": "RFC 9110",
+  "shown": [
+    {
+      "clauses": ["section 2.3"],
+      "code": ["IETF.RFC.9110.Content.Length.init", "IETF.RFC.9110.MaxForwards.init", "IETF.RFC.9110.Range.init"],
+      "tests": ["differing, malformed and very large values are refused", "the recipient's maximum bounds the forwarded value", "14.1.2 what is beyond the end, empty or very large"]
+    },
+    {
+      "clauses": ["section 2.5"],
+      "code": ["IETF.RFC.9110.Version.init", "IETF.RFC.9110.Version.<"],
+      "tests": ["a version has single digit parts and is ordered by major then minor", "a version of two digits is the version of their numbers"]
+    },
+    {
+      "clauses": ["section 3.4", "section 6", "section 6.2"],
+      "code": ["IETF.RFC.9110.Message.Request.init", "IETF.RFC.9110.Message.Response.init"],
+      "tests": ["Request retains semantic control and content", "Response retains semantic control and content"]
+    },
+    {
+      "clauses": ["section 4.2.1", "section 4.2.2", "rule http-URI", "rule https-URI"],
+      "code": ["IETF.RFC.9110.Target.init"],
+      "tests": ["an http target with user information or without a host is refused", "an absolute target that names its host, or of another scheme, is read"]
+    },
+    {
+      "clauses": ["section 4.2.4"],
+      "code": ["IETF.RFC.9110.Target.init", "IETF.RFC.9110.Location.init", "IETF.RFC.9110.Content.Location.init", "IETF.RFC.9110.Referer.init", "IETF.RFC.9110.Field.Value.init"],
+      "tests": ["an http target with user information or without a host is refused", "a reference with user information or without a host is refused", "a Location is written without the user information of an HTTP reference", "a reference with a fragment, user information or no host is refused", "a Referer never carries a fragment or userinfo"]
+    },
+    {
+      "clauses": ["rule absolute-path"],
+      "code": ["IETF.RFC.9110.Target.init", "IETF.RFC.9110.Target.path"],
+      "tests": ["a target that starts with a slash is origin-form, its path kept segment by segment", "a checked target reads origin-form, absolute-form and an asterisk", "a target gives its path, whichever form holds it"]
+    },
+    {
+      "clauses": ["rule partial-URI"],
+      "code": ["IETF.RFC.9110.Content.Location.init", "IETF.RFC.9110.Content.Location.resolved", "IETF.RFC.9110.Referer.resolved"],
+      "tests": ["Content-Location is read, resolved and written", "a reference with a fragment, user information or no host is refused", "a partial URI is relative to the target"]
+    },
+    {
+      "clauses": ["section 5"],
+      "code": ["IETF.RFC.9110.Field.init"],
+      "tests": ["A field retains its name and value", "a field is written as its name, a colon and its value"]
+    },
+    {
+      "clauses": ["section 5.1", "rule field-name"],
+      "code": ["IETF.RFC.9110.Field.Name.init", "IETF.RFC.9110.Field.Name.=="],
+      "tests": ["Names compare without case", "a field name is a token", "only letters are compared without case"]
+    },
+    {
+      "clauses": ["section 5.2"],
+      "code": ["IETF.RFC.9110.Message.Headers.combined"],
+      "tests": ["the example of section 5.2 is one list"]
+    },
+    {
+      "clauses": ["section 5.3"],
+      "code": ["IETF.RFC.9110.Message.Headers.combined", "IETF.RFC.9110.Message.Headers.merging", "IETF.RFC.9110.Message.Headers.subscript"],
+      "tests": ["the example of section 5.2 is one list", "Set-Cookie lines are not combined", "Section 5.2: field lines of one name keep their order, first side before later", "Section 5.3: a field that may occur once keeps the named side", "Headers preserve field line order"]
+    },
+    {
+      "clauses": ["rule obs-text"],
+      "code": ["IETF.RFC.9110.Field.Value.init", "IETF.RFC.9110.Field.Value.bytes"],
+      "tests": ["octets that are not UTF-8 come back as they came", "each octet in the middle is kept or refused"]
+    },
+    {
+      "clauses": ["section 5.6.1"],
+      "code": ["IETF.RFC.9110.Field.Value.List.parse", "IETF.RFC.9110.Field.Value.List.serialize"],
+      "tests": ["A field value list tolerates empty elements and surrounding whitespace", "the elements of a list are written with a comma and a space between them"]
+    },
+    {
+      "clauses": ["section 5.6.1.1"],
+      "code": ["IETF.RFC.9110.Field.Value.List.serialize"],
+      "tests": ["the elements of a list are written with a comma and a space between them", "A field value list serializes with comma and space"]
+    },
+    {
+      "clauses": ["section 5.6.1.2", "rule example-list-elmt"],
+      "code": ["IETF.RFC.9110.Field.Value.tokens"],
+      "tests": ["a recipient accepts the empty list elements of section 5.6.1.2"]
+    },
+    {
+      "clauses": ["section 5.6.2", "rule token", "rule tchar"],
+      "code": ["IETF.RFC.9110.Token.init", "IETF.RFC.9110.Token.isTchar", "IETF.RFC.9110.Token.Coder.parse"],
+      "tests": ["A token round-trips through bytes", "A token stops at the first delimiter", "An empty token is refused", "A validating initialiser rejects delimiters"]
+    },
+    {
+      "clauses": ["section 5.6.3", "rule OWS", "rule RWS"],
+      "code": ["IETF.RFC.9110.OWS.Coder.parse", "IETF.RFC.9110.OWS.Coder.serialize", "IETF.RFC.9110.RWS.Coder.parse", "IETF.RFC.9110.RWS.Coder.serialize"],
+      "tests": ["white space, a delimiter and a weight are written as their coders state", "required white space is read and written as its canonical bytes", "white space may stand before a weight and around the equals sign of a directive"]
+    },
+    {
+      "clauses": ["rule BWS"],
+      "code": ["IETF.RFC.9110.Authentication.Challenge.parse"],
+      "tests": ["bad white space around the equals sign is removed"]
+    },
+    {
+      "clauses": ["rule quoted-string"],
+      "code": ["IETF.RFC.9110.QuotedString.Coder.parse", "IETF.RFC.9110.QuotedString.Coder.serialize"],
+      "tests": ["A quoted string round-trips with escapes", "A quoted string must close", "a quoted string says why it is refused"]
+    },
+    {
+      "clauses": ["rule comment"],
+      "code": ["IETF.RFC.9110.Comment.init", "IETF.RFC.9110.Comment.description"],
+      "tests": ["a comment nests and quotes parentheses", "an open or too deeply nested comment is refused", "a control character in a comment is written as a space"]
+    },
+    {
+      "clauses": ["section 5.6.6", "rule parameters", "rule parameter", "rule parameter-name", "rule parameter-value"],
+      "code": ["IETF.RFC.9110.Parameter.Coder", "IETF.RFC.9110.Parameter.Prefixed.parse", "IETF.RFC.9110.Parameter.Value.parse", "IETF.RFC.9110.Parameter.Value.serialize"],
+      "tests": ["A parameter serializes as a token when it can and quotes otherwise", "a parameter says why it is refused", "empty parameters are allowed", "A media type with parameters round-trips as a range"]
+    },
+    {
+      "clauses": ["section 5.6.7", "rule HTTP-date", "rule obs-date"],
+      "code": ["IETF.RFC.9110.Field.Value.init", "IETF.RFC.9110.Field.Value.dateTime"],
+      "tests": ["Header value format - IMF-fixdate", "Parse IMF-fixdate format", "Parse RFC 850 format (obsolete)", "Parse asctime format (obsolete)", "a two-digit year more than 50 years ahead is the most recent past year with those digits", "a date outside the three forms is not read"]
+    },
+    {
+      "clauses": ["rule IMF-fixdate", "rule day-name", "rule month", "rule GMT", "rule time-of-day"],
+      "code": ["IETF.RFC.9110.Field.Value.init", "IETF.RFC.9110.Field.Value.dateTime"],
+      "tests": ["Header value format - IMF-fixdate", "Parse IMF-fixdate format", "a moment is written with two digits a part and four for the year", "a moment in another zone is written in GMT", "a leap second is the second after 59"]
+    },
+    {
+      "clauses": ["rule rfc850-date", "rule date2", "rule day-name-l"],
+      "code": ["IETF.RFC.9110.Field.Value.dateTime"],
+      "tests": ["Parse RFC 850 format (obsolete)", "a two-digit year more than 50 years ahead is the most recent past year with those digits"]
+    },
+    {
+      "clauses": ["rule date3"],
+      "code": ["IETF.RFC.9110.Field.Value.dateTime"],
+      "tests": ["Parse asctime format (obsolete)"]
+    },
+    {
+      "clauses": ["section 6.3"],
+      "code": ["IETF.RFC.9110.Message.Headers.init", "IETF.RFC.9110.Message.Headers.subscript"],
+      "tests": ["Headers preserve field line order", "headers and trailers append, find and remove fields by name"]
+    },
+    {
+      "clauses": ["section 6.4"],
+      "code": ["IETF.RFC.9110.Message.Request.init", "IETF.RFC.9110.Message.Response.init"],
+      "tests": ["Request retains semantic control and content", "Response retains semantic control and content"]
+    },
+    {
+      "clauses": ["section 6.4.1"],
+      "code": ["IETF.RFC.9110.Content.Identity.init"],
+      "tests": ["an interim response and a tunnel have no content, whatever their Content-Location", "the rules of section 6.4.2 apply in order to a response"]
+    },
+    {
+      "clauses": ["section 6.4.2"],
+      "code": ["IETF.RFC.9110.Content.Identity.init"],
+      "tests": ["the rules of section 6.4.2 apply in order to a response", "a different Content-Location is asserted, in a request too"]
+    },
+    {
+      "clauses": ["section 6.5", "section 6.5.2"],
+      "code": ["IETF.RFC.9110.Message.Trailers.init", "IETF.RFC.9110.Message.Trailers.subscript", "IETF.RFC.9110.Message.Trailers.append"],
+      "tests": ["Trailers remain distinct from headers", "headers and trailers append, find and remove fields by name", "header and trailer fields are read in order by index"]
+    },
+    {
+      "clauses": ["section 6.6.1", "rule Date"],
+      "code": ["IETF.RFC.9110.Field.init", "IETF.RFC.9110.Field.dateTime"],
+      "tests": ["HTTP.Date Tests/Round trip - format and parse", "a response states the moment of a date by its Date field"]
+    },
+    {
+      "clauses": ["section 6.6.2", "rule Trailer"],
+      "code": ["IETF.RFC.9110.Trailer.init", "IETF.RFC.9110.Field.Value.init"],
+      "tests": ["Trailer lists field names", "a list with what is no field name is refused"]
+    },
+    {
+      "clauses": ["section 7.2", "rule Host"],
+      "code": ["IETF.RFC.9110.Host.init", "IETF.RFC.9110.Host.authority"],
+      "tests": ["A registered name with no port", "A registered name with a port", "An IPv6 literal in brackets with a port", "User information is refused", "A path, query or fragment is refused"]
+    },
+    {
+      "clauses": ["section 7.6", "section 7.6.1", "rule Connection", "rule connection-option"],
+      "code": ["IETF.RFC.9110.Message.Headers.forwarded", "IETF.RFC.9110.Message.Trailers.forwarded"],
+      "tests": ["Connection, what it names and the hop fields are not forwarded", "an empty member of Connection names nothing"]
+    },
+    {
+      "clauses": ["section 7.6.2", "rule Max-Forwards"],
+      "code": ["IETF.RFC.9110.MaxForwards.init", "IETF.RFC.9110.MaxForwards.forwarded"],
+      "tests": ["Max-Forwards is counted down and stops at zero", "the recipient's maximum bounds the forwarded value"]
+    },
+    {
+      "clauses": ["section 7.6.3", "rule Via", "rule received-protocol", "rule received-by", "rule pseudonym"],
+      "code": ["IETF.RFC.9110.Via.init", "IETF.RFC.9110.Via.Member.description", "IETF.RFC.9110.Field.Value.init"],
+      "tests": ["the example of section 7.6.3 is read and written", "a protocol name, a port and a comment with a comma are held", "a member outside the grammar is refused"]
+    },
+    {
+      "clauses": ["section 7.8", "rule Upgrade", "rule protocol", "rule protocol-name", "rule protocol-version"],
+      "code": ["IETF.RFC.9110.Upgrade.init", "IETF.RFC.9110.Upgrade.Protocol.==", "IETF.RFC.9110.Field.Value.init"],
+      "tests": ["the example of section 7.8 is read and written", "protocol names are compared without case", "a protocol outside the grammar is refused"]
+    },
+    {
+      "clauses": ["section 8.3", "rule Content-Type"],
+      "code": ["IETF.RFC.9110.Field.init"],
+      "tests": ["A content type field is written from a media type"]
+    },
+    {
+      "clauses": ["section 8.3.1", "rule media-type", "rule type", "rule subtype"],
+      "code": ["IETF.RFC.9110.MediaRange.init", "IETF.RFC.9110.MediaRange.Coder", "IETF.RFC.9110.MediaRange.contains"],
+      "tests": ["A media type parses with its parameters", "A media type with parameters round-trips as a range", "A media range contains the media types it describes"]
+    },
+    {
+      "clauses": ["section 8.3.2"],
+      "code": ["IETF.RFC.9110.MediaRange.contains", "IETF.RFC.9110.Negotiation.CharsetPreference.init", "IETF.RFC.9110.Negotiation.CharsetPreference.best"],
+      "tests": ["the charset of a media range is compared without case, another parameter with it", "a charset is chosen by its quality, and the wildcard stands for those not named"]
+    },
+    {
+      "clauses": ["section 8.4", "rule Content-Encoding"],
+      "code": ["IETF.RFC.9110.Representation.Encoding.parse", "IETF.RFC.9110.Representation.Encoding.formatHeader"],
+      "tests": ["Parse multiple encodings", "Format header - multiple"]
+    },
+    {
+      "clauses": ["section 8.4.1", "rule content-coding"],
+      "code": ["IETF.RFC.9110.Representation.Encoding.init"],
+      "tests": ["HTTP.Representation.Encoding Tests/Case insensitive", "HTTP.Representation.Encoding Tests/Standard encodings"]
+    },
+    {
+      "clauses": ["section 8.4.1.1", "section 8.4.1.3"],
+      "code": ["IETF.RFC.9110.Representation.Encoding.init"],
+      "tests": ["x-gzip and x-compress are gzip and compress"]
+    },
+    {
+      "clauses": ["section 8.5", "rule Content-Language"],
+      "code": ["IETF.RFC.9110.Representation.Language.parse", "IETF.RFC.9110.Representation.Language.formatHeader"],
+      "tests": ["a language list is read token by token", "a language goes and comes back through its header and coded forms"]
+    },
+    {
+      "clauses": ["section 8.6", "rule Content-Length"],
+      "code": ["IETF.RFC.9110.Content.Length.init", "IETF.RFC.9110.Field.Value.init"],
+      "tests": ["a length is read and written", "a repeated equal value is one value", "differing, malformed and very large values are refused", "zero is a length, however many digits it has"]
+    },
+    {
+      "clauses": ["section 8.7", "rule Content-Location"],
+      "code": ["IETF.RFC.9110.Content.Location.init", "IETF.RFC.9110.Content.Location.resolved", "IETF.RFC.9110.Field.Value.init"],
+      "tests": ["Content-Location is read, resolved and written", "HTTP.Content.Location Tests/text that is no URI reference is refused"]
+    },
+    {
+      "clauses": ["section 8.8"],
+      "code": ["IETF.RFC.9110.Representation.Validator.description"],
+      "tests": ["a validator is written as its tag or its date"]
+    },
+    {
+      "clauses": ["section 8.8.1"],
+      "code": ["IETF.RFC.9110.Representation.Validator.EntityTag.strong", "IETF.RFC.9110.Representation.Validator.EntityTag.weak", "IETF.RFC.9110.Precondition.evaluate"],
+      "tests": ["HTTP.Representation.Validator.EntityTag Tests/Strong ETag creation", "HTTP.Representation.Validator.EntityTag Tests/Weak ETag creation", "entity tag preconditions compare the listed tags with the current one"]
+    },
+    {
+      "clauses": ["section 8.8.2", "section 8.8.2.1", "rule Last-Modified"],
+      "code": ["IETF.RFC.9110.Field.Value.init", "IETF.RFC.9110.Field.Value.dateTime"],
+      "tests": ["Last-Modified is never written later than the Date", "HTTP.Date Tests/Round trip - format and parse"]
+    },
+    {
+      "clauses": ["section 8.8.2.2"],
+      "code": ["IETF.RFC.9110.Representation.Validator.Strength.init", "IETF.RFC.9110.Precondition.evaluate"],
+      "tests": ["a Last-Modified date is strong one second or more before the Date", "an If-Range date must equal a strong Last-Modified exactly"]
+    },
+    {
+      "clauses": ["rule ETag", "rule entity-tag", "rule weak", "rule opaque-tag"],
+      "code": ["IETF.RFC.9110.Representation.Validator.EntityTag.Coder.parse", "IETF.RFC.9110.Representation.Validator.EntityTag.Coder.serialize"],
+      "tests": ["the ETag examples of RFC 9110 are read", "An entity tag round-trips in both strengths", "a space, what follows the closing quote and an open quote are refused"]
+    },
+    {
+      "clauses": ["section 8.8.3.2"],
+      "code": ["IETF.RFC.9110.Representation.Validator.EntityTag.strongCompare", "IETF.RFC.9110.Representation.Validator.EntityTag.weakCompare"],
+      "tests": ["HTTP.Representation.Validator.EntityTag Tests/Strong comparison - both strong and equal", "HTTP.Representation.Validator.EntityTag Tests/Strong comparison - both strong but different", "HTTP.Representation.Validator.EntityTag Tests/Strong comparison - one weak", "HTTP.Representation.Validator.EntityTag Tests/Strong comparison - both weak", "HTTP.Representation.Validator.EntityTag Tests/Weak comparison - values match", "HTTP.Representation.Validator.EntityTag Tests/Weak comparison - values differ"]
+    },
+    {
+      "clauses": ["section 9.1", "rule method"],
+      "code": ["IETF.RFC.9110.Method.init"],
+      "tests": ["a registered method has its token and properties however it is made", "text that is no token makes no method", "a method that is not registered promises nothing"]
+    },
+    {
+      "clauses": ["section 9.2.1", "section 9.2.2", "section 9.2.3"],
+      "code": ["IETF.RFC.9110.Method.init", "IETF.RFC.9110.Method.get", "IETF.RFC.9110.Method.head", "IETF.RFC.9110.Method.post", "IETF.RFC.9110.Method.put", "IETF.RFC.9110.Method.delete", "IETF.RFC.9110.Method.options", "IETF.RFC.9110.Method.trace"],
+      "tests": ["a registered method has its token and properties however it is made", "Standard methods retain their semantics"]
+    },
+    {
+      "clauses": ["section 9.3.1"],
+      "code": ["IETF.RFC.9110.Method.get", "IETF.RFC.9110.Content.Identity.init"],
+      "tests": ["a registered method has its token and properties however it is made", "the rules of section 6.4.2 apply in order to a response"]
+    },
+    {
+      "clauses": ["section 9.3.2"],
+      "code": ["IETF.RFC.9110.Method.head", "IETF.RFC.9110.Content.Identity.init"],
+      "tests": ["a registered method has its token and properties however it is made", "the rules of section 6.4.2 apply in order to a response"]
+    },
+    {
+      "clauses": ["section 9.3.3"],
+      "code": ["IETF.RFC.9110.Method.post", "IETF.RFC.9110.Content.Identity.init"],
+      "tests": ["a registered method has its token and properties however it is made", "the rules of section 6.4.2 apply in order to a response"]
+    },
+    {
+      "clauses": ["section 9.3.4"],
+      "code": ["IETF.RFC.9110.Method.put"],
+      "tests": ["a registered method has its token and properties however it is made"]
+    },
+    {
+      "clauses": ["section 9.3.5"],
+      "code": ["IETF.RFC.9110.Method.delete"],
+      "tests": ["a registered method has its token and properties however it is made"]
+    },
+    {
+      "clauses": ["section 9.3.6"],
+      "code": ["IETF.RFC.9110.Method.connect", "IETF.RFC.9110.Content.Identity.init"],
+      "tests": ["a registered method has its token and properties however it is made", "an interim response and a tunnel have no content, whatever their Content-Location"]
+    },
+    {
+      "clauses": ["section 9.3.7"],
+      "code": ["IETF.RFC.9110.Method.options", "IETF.RFC.9110.Target.init", "IETF.RFC.9110.MaxForwards.forwarded"],
+      "tests": ["a registered method has its token and properties however it is made", "a checked target reads origin-form, absolute-form and an asterisk", "Max-Forwards is counted down and stops at zero"]
+    },
+    {
+      "clauses": ["section 9.3.8"],
+      "code": ["IETF.RFC.9110.Method.trace", "IETF.RFC.9110.MaxForwards.forwarded"],
+      "tests": ["a registered method has its token and properties however it is made", "Max-Forwards is counted down and stops at zero"]
+    },
+    {
+      "clauses": ["section 10.1.1", "rule Expect", "rule expectation"],
+      "code": ["IETF.RFC.9110.Expect.init", "IETF.RFC.9110.Expect.expectsContinue", "IETF.RFC.9110.Expect.Expectation.description", "IETF.RFC.9110.Field.Value.init"],
+      "tests": ["100-continue is read without case and ignored from HTTP/1.0", "an expectation with a value and parameters is held", "an expectation outside the grammar is refused"]
+    },
+    {
+      "clauses": ["section 10.1.3", "rule Referer"],
+      "code": ["IETF.RFC.9110.Referer.init", "IETF.RFC.9110.Referer.resolved", "IETF.RFC.9110.Field.Value.init"],
+      "tests": ["a Referer never carries a fragment or userinfo", "a partial URI is relative to the target", "only the userinfo of the authority goes"]
+    },
+    {
+      "clauses": ["section 10.1.4", "rule TE", "rule t-codings", "rule transfer-coding", "rule transfer-parameter"],
+      "code": ["IETF.RFC.9110.TE.init", "IETF.RFC.9110.TE.TransferCoding.description", "IETF.RFC.9110.Field.Value.init"],
+      "tests": ["trailers, transfer parameters and weights are read and written", "a weight outside the grammar is refused", "a coding outside the grammar is refused", "white space may stand around each part, and a semicolon without a parameter is passed over"]
+    },
+    {
+      "clauses": ["section 10.1.5", "rule User-Agent", "rule product", "rule product-version", "section 10.2.4", "rule Server"],
+      "code": ["IETF.RFC.9110.Product.Identifiers.init", "IETF.RFC.9110.Product.Identifiers.description", "IETF.RFC.9110.Product.description", "IETF.RFC.9110.Field.Value.init"],
+      "tests": ["the products of User-Agent and Server are read and written", "HTTP.Product.Identifiers Tests/a value outside the grammar is refused", "an open comment or what is no product after the first is refused"]
+    },
+    {
+      "clauses": ["section 10.2.1", "rule Allow"],
+      "code": ["IETF.RFC.9110.Allow.init", "IETF.RFC.9110.Field.Value.init"],
+      "tests": ["the example of section 10.2.1 is read and written", "an empty Allow allows no method", "a list with what is no method is refused"]
+    },
+    {
+      "clauses": ["section 10.2.2", "rule Location"],
+      "code": ["IETF.RFC.9110.Location.init", "IETF.RFC.9110.Location.resolved", "IETF.RFC.9110.Field.Value.init"],
+      "tests": ["the examples of section 10.2.2 resolve against the target", "a 201 response inherits no fragment", "a Location is written without the user information of an HTTP reference"]
+    },
+    {
+      "clauses": ["section 10.2.3", "rule Retry-After", "rule delay-seconds"],
+      "code": ["IETF.RFC.9110.Retry.init", "IETF.RFC.9110.Retry.wait", "IETF.RFC.9110.Field.Value.init"],
+      "tests": ["a number of seconds is read, between spaces and tabs, and written back", "each of the three date forms is read, and IMF-fixdate is written", "the wait of a date is counted from the moment given, and is zero when the date is not after it"]
+    },
+    {
+      "clauses": ["section 11.1", "rule auth-scheme"],
+      "code": ["IETF.RFC.9110.Authentication.Scheme.init", "IETF.RFC.9110.Authentication.Scheme.=="],
+      "tests": ["Scheme equality (case-insensitive)", "a scheme or a parameter name that is no token is not written"]
+    },
+    {
+      "clauses": ["section 11.2", "rule token68", "rule auth-param"],
+      "code": ["IETF.RFC.9110.Authentication.Token68.init", "IETF.RFC.9110.Authentication.Parameters.init", "IETF.RFC.9110.Authentication.Parameters.append", "IETF.RFC.9110.Authentication.Parameters.parse"],
+      "tests": ["a token68 holds base64 with its padding and nothing after it", "each parameter name occurs once and the order is kept", "parameter names are matched without case", "authentication information is a list of parameters", "names are matched without case when read and a repeated name is refused"]
+    },
+    {
+      "clauses": ["section 11.3", "rule challenge"],
+      "code": ["IETF.RFC.9110.Authentication.Challenge.parse", "IETF.RFC.9110.Authentication.Challenge.headerValue"],
+      "tests": ["a challenge is read with its parameters and written back", "token68 is read in challenges and credentials", "Challenge parsing - scheme only"]
+    },
+    {
+      "clauses": ["section 11.4", "rule credentials", "section 11.6.2", "rule Authorization", "section 11.7.2", "rule Proxy-Authorization"],
+      "code": ["IETF.RFC.9110.Authentication.Credentials.init", "IETF.RFC.9110.Authentication.Credentials.parse", "IETF.RFC.9110.Authentication.Credentials.headerValue"],
+      "tests": ["credentials hold a scheme alone or a token68 or parameters", "credentials are read as a scheme with parameters", "Credentials round-trip"]
+    },
+    {
+      "clauses": ["section 11.5"],
+      "code": ["IETF.RFC.9110.Authentication.Protection.Space.init", "IETF.RFC.9110.Authentication.Challenge.realm", "IETF.RFC.9110.Authentication.Challenge.headerValue"],
+      "tests": ["a protection space is an origin and a realm", "a sender writes realm only as a quoted string"]
+    },
+    {
+      "clauses": ["section 11.6.1", "rule WWW-Authenticate", "section 11.7.1", "rule Proxy-Authenticate"],
+      "code": ["IETF.RFC.9110.Authentication.Challenge.parse", "IETF.RFC.9110.Authentication.Challenge.headerValue", "IETF.RFC.9110.Authentication.Challenge.List.Coder.parse"],
+      "tests": ["a field value holds several challenges", "a list skips empty elements and tells a parameter from a new challenge", "a malformed list is refused"]
+    },
+    {
+      "clauses": ["section 11.6.3", "rule Authentication-Info", "section 11.7.3", "rule Proxy-Authentication-Info"],
+      "code": ["IETF.RFC.9110.Authentication.Parameters.parse", "IETF.RFC.9110.Authentication.Parameters.headerValue", "IETF.RFC.9110.Field.Name.authenticationInfo", "IETF.RFC.9110.Field.Name.proxyAuthenticationInfo"],
+      "tests": ["authentication information is a list of parameters", "authentication information fields have their names"]
+    },
+    {
+      "clauses": ["section 12.1"],
+      "code": ["IETF.RFC.9110.Negotiation.selectMediaType", "IETF.RFC.9110.Negotiation.selectMediaTypes", "IETF.RFC.9110.Negotiation.EncodingPreference.best", "IETF.RFC.9110.Negotiation.LanguagePreference.best"],
+      "tests": ["media types are chosen by quality, and in the order offered at the same quality", "Select media type skips zero quality preferences", "the higher weight wins between named encodings", "The highest q-value wins"]
+    },
+    {
+      "clauses": ["section 12.3"],
+      "code": ["IETF.RFC.9110.Negotiation.MediaTypePreference.parse", "IETF.RFC.9110.Negotiation.EncodingPreference.parse"],
+      "tests": ["preferences are read in order of quality and written back", "the Accept-Encoding examples"]
+    },
+    {
+      "clauses": ["section 12.4.1"],
+      "code": ["IETF.RFC.9110.Negotiation.selectMediaType", "IETF.RFC.9110.Negotiation.EncodingPreference.best"],
+      "tests": ["a request without Accept has no preference, and an empty field asks for nothing", "the Accept-Encoding examples"]
+    },
+    {
+      "clauses": ["section 12.4.2", "rule weight", "rule qvalue"],
+      "code": ["IETF.RFC.9110.Negotiation.QualityValue.init", "IETF.RFC.9110.Negotiation.QualityValue.description", "IETF.RFC.9110.Negotiation.QualityValue.Coder.parse", "IETF.RFC.9110.Negotiation.Weighted.parse", "IETF.RFC.9110.Negotiation.Weighted.serialize"],
+      "tests": ["every quality is read as it is written", "text outside the grammar is no quality", "white space may stand before a weight and around the equals sign of a directive", "Quality value description drops trailing zeros", "a weighted value is written with its weight, and without when that is 1"]
+    },
+    {
+      "clauses": ["section 12.4.3"],
+      "code": ["IETF.RFC.9110.Negotiation.selectMediaType", "IETF.RFC.9110.Negotiation.EncodingPreference.best", "IETF.RFC.9110.Negotiation.LanguagePreference.best", "IETF.RFC.9110.Negotiation.CharsetPreference.best", "IETF.RFC.9110.Negotiation.Vary.all"],
+      "tests": ["a more specific refusal overrides the wildcard", "the wildcard accepts an encoding it does not name", "an encoding the request does not name is not chosen", "The wildcard matches anything", "a charset is chosen by its quality, and the wildcard stands for those not named", "Vary.all - varies on all aspects"]
+    },
+    {
+      "clauses": ["section 12.5.1", "rule Accept", "rule media-range"],
+      "code": ["IETF.RFC.9110.Negotiation.MediaTypePreference.parse", "IETF.RFC.9110.Negotiation.selectMediaType", "IETF.RFC.9110.MediaRange.parse", "IETF.RFC.9110.MediaRange.specificity"],
+      "tests": ["selection follows the qualities of Table 5", "Select media type - quality preference", "the rows of Table 5, the last as verified erratum 7138 corrects it", "the precedence example orders the ranges by specificity", "a parameter named q is the weight wherever it stands", "a media range is read, refused when a wildcard type names a subtype, and written back"]
+    },
+    {
+      "clauses": ["section 12.5.2", "rule Accept-Charset"],
+      "code": ["IETF.RFC.9110.Negotiation.CharsetPreference.parse", "IETF.RFC.9110.Negotiation.CharsetPreference.best"],
+      "tests": ["preferences are read in order of quality and written back", "a charset is chosen by its quality, and the wildcard stands for those not named"]
+    },
+    {
+      "clauses": ["section 12.5.3", "rule Accept-Encoding", "rule codings"],
+      "code": ["IETF.RFC.9110.Negotiation.EncodingPreference.parse", "IETF.RFC.9110.Negotiation.EncodingPreference.best"],
+      "tests": ["the Accept-Encoding examples", "identity excluded by the wildcard leaves nothing", "an encoding weighted zero is refused and identity is left", "no preferences leave identity only"]
+    },
+    {
+      "clauses": ["section 12.5.4", "rule Accept-Language", "rule language-range"],
+      "code": ["IETF.RFC.9110.Negotiation.LanguageRange.init", "IETF.RFC.9110.Negotiation.LanguagePreference.parse", "IETF.RFC.9110.Negotiation.LanguagePreference.best", "IETF.RFC.9110.Negotiation.LanguagePreference.lookup"],
+      "tests": ["A basic range or the wildcard is accepted", "Anything else is refused", "A field with q-values picks the highest", "A field range matches a regional tag", "A field with a regional range falls back to its language in lookup", "preferences are read in order of quality and written back"]
+    },
+    {
+      "clauses": ["section 12.5.5", "rule Vary"],
+      "code": ["IETF.RFC.9110.Negotiation.Vary.init", "IETF.RFC.9110.Negotiation.Vary.parse", "IETF.RFC.9110.Negotiation.Vary.matches", "IETF.RFC.9110.Negotiation.Vary.headerValue"],
+      "tests": ["Parse field names", "a Vary list that holds a star varies on everything", "matches - field names are compared without case", "matches - all aspects never matches", "Header value - field names"]
+    },
+    {
+      "clauses": ["section 13", "section 13.1"],
+      "code": ["IETF.RFC.9110.Precondition.evaluate", "IETF.RFC.9110.Precondition.headerValue"],
+      "tests": ["each precondition is written as its header line", "entity tag preconditions compare the listed tags with the current one", "date preconditions compare the date with the last change"]
+    },
+    {
+      "clauses": ["section 13.1.1", "rule If-Match"],
+      "code": ["IETF.RFC.9110.Precondition.parseIfMatch", "IETF.RFC.9110.Precondition.evaluate"],
+      "tests": ["the list examples of RFC 9110 are read", "entity tag preconditions compare the listed tags with the current one", "a wildcard asks whether a current representation exists", "If-Match comes first and refuses what is no list"]
+    },
+    {
+      "clauses": ["section 13.1.2", "rule If-None-Match"],
+      "code": ["IETF.RFC.9110.Precondition.parseIfNoneMatch", "IETF.RFC.9110.Precondition.evaluate"],
+      "tests": ["the list examples of RFC 9110 are read", "entity tag preconditions compare the listed tags with the current one", "a wildcard asks whether a current representation exists", "If-None-Match gives 304 to GET and HEAD and 412 to other methods"]
+    },
+    {
+      "clauses": ["section 13.1.3", "rule If-Modified-Since"],
+      "code": ["IETF.RFC.9110.Precondition.parseIfModifiedSince", "IETF.RFC.9110.Precondition.evaluate"],
+      "tests": ["Parse If-Modified-Since as an HTTP-date", "date preconditions compare the date with the last change", "If-Modified-Since counts only for GET and HEAD without If-None-Match", "an invalid date or a list of dates is ignored"]
+    },
+    {
+      "clauses": ["section 13.1.4", "rule If-Unmodified-Since"],
+      "code": ["IETF.RFC.9110.Precondition.parseIfUnmodifiedSince", "IETF.RFC.9110.Precondition.evaluate"],
+      "tests": ["Parse If-Unmodified-Since as an HTTP-date", "date preconditions compare the date with the last change", "If-Unmodified-Since counts only without If-Match", "an invalid date or a list of dates is ignored"]
+    },
+    {
+      "clauses": ["section 13.1.5", "rule If-Range"],
+      "code": ["IETF.RFC.9110.Precondition.parseIfRange", "IETF.RFC.9110.Precondition.evaluate"],
+      "tests": ["Parse If-Range as an HTTP-date", "Parse If-Range as an entity tag", "an If-Range date must equal a strong Last-Modified exactly", "If-Range ignores Range on a mismatch and counts only for GET with Range"]
+    },
+    {
+      "clauses": ["section 13.2.1"],
+      "code": ["IETF.RFC.9110.Precondition.evaluate"],
+      "tests": ["preconditions are ignored for methods that select no representation"]
+    },
+    {
+      "clauses": ["section 13.2.2"],
+      "code": ["IETF.RFC.9110.Precondition.evaluate"],
+      "tests": ["If-Match comes first and refuses what is no list", "If-Unmodified-Since counts only without If-Match", "If-None-Match gives 304 to GET and HEAD and 412 to other methods", "If-Modified-Since counts only for GET and HEAD without If-None-Match", "If-Range ignores Range on a mismatch and counts only for GET with Range"]
+    },
+    {
+      "clauses": ["section 14", "section 14.2", "rule Range"],
+      "code": ["IETF.RFC.9110.Range.init", "IETF.RFC.9110.Range.answer", "IETF.RFC.9110.Field.Value.init"],
+      "tests": ["14.2 a satisfiable set is sent as parts, in the order asked", "14.2 the field is ignored for another method, unit or an empty representation", "15.5.17 an unsatisfiable set is answered with 416", "14.1.1 the three forms of a range-spec are read and written"]
+    },
+    {
+      "clauses": ["section 14.1", "rule range-unit"],
+      "code": ["IETF.RFC.9110.Range.Unit.init", "IETF.RFC.9110.Range.Unit.=="],
+      "tests": ["14.1 a range unit is compared without case, and none is reserved"]
+    },
+    {
+      "clauses": ["section 14.1.1", "rule ranges-specifier", "rule range-set", "rule range-spec", "rule int-range", "rule first-pos", "rule last-pos", "rule suffix-range", "rule suffix-length", "rule other-range"],
+      "code": ["IETF.RFC.9110.Range.init", "IETF.RFC.9110.Range.Spec.IntRange.init", "IETF.RFC.9110.Range.Spec.Other.init", "IETF.RFC.9110.Field.Value.init"],
+      "tests": ["14.1.1 the three forms of a range-spec are read and written", "14.1.1 an invalid ranges-specifier is not read", "14.1.1 a range that ends before it starts is no range", "14.1.1 a range-spec of another unit asks no positions"]
+    },
+    {
+      "clauses": ["section 14.1.2"],
+      "code": ["IETF.RFC.9110.Range.Spec.positions", "IETF.RFC.9110.Range.Spec.isSatisfiable"],
+      "tests": ["14.1.2 the byte range examples for length 10000", "14.2 a satisfiable set is sent as parts, in the order asked", "14.1.2 what is beyond the end, empty or very large"]
+    },
+    {
+      "clauses": ["section 14.3", "rule Accept-Ranges", "rule acceptable-ranges"],
+      "code": ["IETF.RFC.9110.Range.Accept.init", "IETF.RFC.9110.Field.Value.init"],
+      "tests": ["14.3 Accept-Ranges is read and written", "14.3 an empty member of Accept-Ranges is left out and a member that is no unit refused"]
+    },
+    {
+      "clauses": ["section 14.4", "rule Content-Range", "rule range-resp", "rule incl-range", "rule unsatisfied-range", "rule complete-length"],
+      "code": ["IETF.RFC.9110.Range.Content.init", "IETF.RFC.9110.Field.Value.init"],
+      "tests": ["14.4 the Content-Range examples are read and written", "14.4 an invalid Content-Range is not read"]
+    },
+    {
+      "clauses": ["section 14.6"],
+      "code": ["IETF.RFC.9110.Range.Byteranges.mediaType", "IETF.RFC.9110.Range.Byteranges.content", "IETF.RFC.9110.Range.Byteranges.init"],
+      "tests": ["14.6 the media type names the boundary", "14.6 the example with another range unit keeps its Content-Range as sent", "14.6 content that holds the boundary is not written, and a part needs a Content-Range"]
+    },
+    {
+      "clauses": ["section 15"],
+      "code": ["IETF.RFC.9110.Status.equivalent", "IETF.RFC.9110.Status.isValid"],
+      "tests": ["an unrecognized status is the x00 of its class"]
+    },
+    {
+      "clauses": ["section 15.1"],
+      "code": ["IETF.RFC.9110.Status.Reason.phrase", "IETF.RFC.9110.Status.isHeuristicallyCacheable"],
+      "tests": ["a status of RFC 9110 has the reason phrase section 15 gives it", "the heuristically cacheable statuses are those of section 15.1"]
+    },
+    {
+      "clauses": ["section 15.2"],
+      "code": ["IETF.RFC.9110.Status.isInformational", "IETF.RFC.9110.Status.isFinal", "IETF.RFC.9110.Content.Identity.init"],
+      "tests": ["each registered status carries its code and belongs to the class of its first digit", "Status classes follow the first digit", "an interim response and a tunnel have no content, whatever their Content-Location"]
+    },
+    {
+      "clauses": ["section 15.3"],
+      "code": ["IETF.RFC.9110.Status.isSuccessful"],
+      "tests": ["each registered status carries its code and belongs to the class of its first digit"]
+    },
+    {
+      "clauses": ["section 15.5"],
+      "code": ["IETF.RFC.9110.Status.isClientError"],
+      "tests": ["each registered status carries its code and belongs to the class of its first digit"]
+    },
+    {
+      "clauses": ["section 15.6"],
+      "code": ["IETF.RFC.9110.Status.isServerError"],
+      "tests": ["each registered status carries its code and belongs to the class of its first digit"]
+    },
+    {
+      "clauses": ["section 15.2.1", "section 15.2.2"],
+      "code": ["IETF.RFC.9110.Status.continue", "IETF.RFC.9110.Status.switchingProtocols", "IETF.RFC.9110.Status.Reason.phrase"],
+      "tests": ["each registered status carries its code and belongs to the class of its first digit", "a status of RFC 9110 has the reason phrase section 15 gives it"]
+    },
+    {
+      "clauses": ["section 15.3.1", "section 15.3.4", "section 15.3.5"],
+      "code": ["IETF.RFC.9110.Status.ok", "IETF.RFC.9110.Status.nonAuthoritativeInformation", "IETF.RFC.9110.Status.noContent", "IETF.RFC.9110.Status.Reason.phrase", "IETF.RFC.9110.Status.isHeuristicallyCacheable", "IETF.RFC.9110.Content.Identity.init"],
+      "tests": ["each registered status carries its code and belongs to the class of its first digit", "a status of RFC 9110 has the reason phrase section 15 gives it", "the heuristically cacheable statuses are those of section 15.1", "the rules of section 6.4.2 apply in order to a response"]
+    },
+    {
+      "clauses": ["section 15.3.2", "section 15.3.3", "section 15.3.6"],
+      "code": ["IETF.RFC.9110.Status.created", "IETF.RFC.9110.Status.accepted", "IETF.RFC.9110.Status.resetContent", "IETF.RFC.9110.Status.Reason.phrase"],
+      "tests": ["each registered status carries its code and belongs to the class of its first digit", "a status of RFC 9110 has the reason phrase section 15 gives it"]
+    },
+    {
+      "clauses": ["section 15.3.7"],
+      "code": ["IETF.RFC.9110.Status.partialContent", "IETF.RFC.9110.Status.Reason.phrase", "IETF.RFC.9110.Status.isHeuristicallyCacheable"],
+      "tests": ["each registered status carries its code and belongs to the class of its first digit", "a status of RFC 9110 has the reason phrase section 15 gives it", "the heuristically cacheable statuses are those of section 15.1"]
+    },
+    {
+      "clauses": ["section 15.4.1", "section 15.4.2", "section 15.4.9"],
+      "code": ["IETF.RFC.9110.Status.multipleChoices", "IETF.RFC.9110.Status.movedPermanently", "IETF.RFC.9110.Status.permanentRedirect", "IETF.RFC.9110.Status.Reason.phrase", "IETF.RFC.9110.Status.isHeuristicallyCacheable"],
+      "tests": ["each registered status carries its code and belongs to the class of its first digit", "a status of RFC 9110 has the reason phrase section 15 gives it", "the heuristically cacheable statuses are those of section 15.1"]
+    },
+    {
+      "clauses": ["section 15.4.3", "section 15.4.4", "section 15.4.6", "section 15.4.8"],
+      "code": ["IETF.RFC.9110.Status.found", "IETF.RFC.9110.Status.seeOther", "IETF.RFC.9110.Status.useProxy", "IETF.RFC.9110.Status.temporaryRedirect", "IETF.RFC.9110.Status.Reason.phrase"],
+      "tests": ["each registered status carries its code and belongs to the class of its first digit", "a status of RFC 9110 has the reason phrase section 15 gives it"]
+    },
+    {
+      "clauses": ["section 15.4.5"],
+      "code": ["IETF.RFC.9110.Status.notModified", "IETF.RFC.9110.Status.Reason.phrase", "IETF.RFC.9110.Content.Identity.init"],
+      "tests": ["each registered status carries its code and belongs to the class of its first digit", "a status of RFC 9110 has the reason phrase section 15 gives it", "the rules of section 6.4.2 apply in order to a response"]
+    },
+    {
+      "clauses": ["section 15.5.1", "section 15.5.2", "section 15.5.3", "section 15.5.4", "section 15.5.7", "section 15.5.8", "section 15.5.9", "section 15.5.10", "section 15.5.12", "section 15.5.13", "section 15.5.14", "section 15.5.16", "section 15.5.18", "section 15.5.20", "section 15.5.21", "section 15.5.22"],
+      "code": ["IETF.RFC.9110.Status.badRequest", "IETF.RFC.9110.Status.unauthorized", "IETF.RFC.9110.Status.paymentRequired", "IETF.RFC.9110.Status.forbidden", "IETF.RFC.9110.Status.notAcceptable", "IETF.RFC.9110.Status.proxyAuthenticationRequired", "IETF.RFC.9110.Status.requestTimeout", "IETF.RFC.9110.Status.conflict", "IETF.RFC.9110.Status.lengthRequired", "IETF.RFC.9110.Status.preconditionFailed", "IETF.RFC.9110.Status.contentTooLarge", "IETF.RFC.9110.Status.unsupportedMediaType", "IETF.RFC.9110.Status.expectationFailed", "IETF.RFC.9110.Status.misdirectedRequest", "IETF.RFC.9110.Status.unprocessableContent", "IETF.RFC.9110.Status.upgradeRequired", "IETF.RFC.9110.Status.Reason.phrase"],
+      "tests": ["each registered status carries its code and belongs to the class of its first digit", "a status of RFC 9110 has the reason phrase section 15 gives it"]
+    },
+    {
+      "clauses": ["section 15.5.5", "section 15.5.6", "section 15.5.11", "section 15.5.15"],
+      "code": ["IETF.RFC.9110.Status.notFound", "IETF.RFC.9110.Status.methodNotAllowed", "IETF.RFC.9110.Status.gone", "IETF.RFC.9110.Status.uriTooLong", "IETF.RFC.9110.Status.Reason.phrase", "IETF.RFC.9110.Status.isHeuristicallyCacheable"],
+      "tests": ["each registered status carries its code and belongs to the class of its first digit", "a status of RFC 9110 has the reason phrase section 15 gives it", "the heuristically cacheable statuses are those of section 15.1"]
+    },
+    {
+      "clauses": ["section 15.5.17"],
+      "code": ["IETF.RFC.9110.Status.rangeNotSatisfiable", "IETF.RFC.9110.Status.Reason.phrase", "IETF.RFC.9110.Range.answer", "IETF.RFC.9110.Range.Content.init"],
+      "tests": ["each registered status carries its code and belongs to the class of its first digit", "a status of RFC 9110 has the reason phrase section 15 gives it", "15.5.17 an unsatisfiable set is answered with 416"]
+    },
+    {
+      "clauses": ["section 15.6.1", "section 15.6.3", "section 15.6.4", "section 15.6.5", "section 15.6.6"],
+      "code": ["IETF.RFC.9110.Status.internalServerError", "IETF.RFC.9110.Status.badGateway", "IETF.RFC.9110.Status.serviceUnavailable", "IETF.RFC.9110.Status.gatewayTimeout", "IETF.RFC.9110.Status.httpVersionNotSupported", "IETF.RFC.9110.Status.Reason.phrase"],
+      "tests": ["each registered status carries its code and belongs to the class of its first digit", "a status of RFC 9110 has the reason phrase section 15 gives it"]
+    },
+    {
+      "clauses": ["section 15.6.2"],
+      "code": ["IETF.RFC.9110.Status.notImplemented", "IETF.RFC.9110.Status.Reason.phrase", "IETF.RFC.9110.Status.isHeuristicallyCacheable"],
+      "tests": ["each registered status carries its code and belongs to the class of its first digit", "a status of RFC 9110 has the reason phrase section 15 gives it", "the heuristically cacheable statuses are those of section 15.1"]
+    },
+    {
+      "clauses": ["section 15.4.7", "section 15.5.19"],
+      "code": ["IETF.RFC.9110.Status.Reason.phrase", "IETF.RFC.9110.Status.Reason.init"],
+      "tests": ["a status that RFC 9110 reserves and leaves unused has no reason phrase"]
+    },
+    {
+      "clauses": ["section 15.3.7.1"],
+      "code": ["IETF.RFC.9110.Range.Content.init", "IETF.RFC.9110.Field.Value.init"],
+      "tests": ["14.4 the Content-Range examples are read and written", "14.4 an invalid Content-Range is not read"]
+    },
+    {
+      "clauses": ["section 15.3.7.2"],
+      "code": ["IETF.RFC.9110.Range.Byteranges.init", "IETF.RFC.9110.Range.Byteranges.content", "IETF.RFC.9110.Range.answer"],
+      "tests": ["15.3.7.2 the example is read and written back", "14.2 a satisfiable set is sent as parts, in the order asked"]
+    },
+    {
+      "clauses": ["section 17.15"],
+      "code": ["IETF.RFC.9110.Range.answer", "IETF.RFC.9110.Range.Policy.init"],
+      "tests": ["17.15 overlapping and small unordered ranges follow the caller's policy"]
+    }
+  ],
+  "left out": [
+    {
+      "clauses": ["section 1.1", "section 1.2", "section 1.3", "section 1.4"],
+      "reason": "advice",
+      "why": "They say what the document is for, where it comes from and which documents it replaces, and ask nothing of a program."
+    },
+    {
+      "clauses": ["section 2.1", "section 2.2"],
+      "reason": "advice",
+      "why": "They explain the notation of the grammar and the words of requirement, and who is meant by each."
+    },
+    {
+      "clauses": ["section 2.4"],
+      "reason": "advice",
+      "why": "It lets a recipient choose whether to recover from what is invalid, and names no recovery."
+    },
+    {
+      "clauses": ["section 3", "section 3.1", "section 3.2", "section 3.3", "section 3.5", "section 3.6", "section 3.7"],
+      "reason": "advice",
+      "why": "They define words (resource, representation, connection, client, server, proxy, gateway, tunnel) that the later sections use, and ask nothing that a later section does not state."
+    },
+    {
+      "clauses": ["section 3.8", "section 7.3.1"],
+      "reason": "another package",
+      "package": "rule-codes/ietf-rfc-9111, which holds what a cache may store and use"
+    },
+    {
+      "clauses": ["section 3.9"],
+      "reason": "advice",
+      "why": "It is an example of one exchange in HTTP/1.1."
+    },
+    {
+      "clauses": ["section 4", "rule URI-reference", "rule absolute-URI", "rule relative-part", "rule authority", "rule uri-host", "rule port", "rule path-abempty", "rule segment", "rule query"],
+      "reason": "another package",
+      "package": "rule-codes/ietf-rfc-3986, from which the section takes these rules"
+    },
+    {
+      "clauses": ["section 4.2"],
+      "reason": "advice",
+      "why": "It is a table of the two schemes, which the sections below it define."
+    },
+    {
+      "clauses": ["section 4.2.3"],
+      "reason": "another package",
+      "package": "rule-codes/ietf-rfc-3986, whose URI.normalized leaves out the default port of http and https and writes an empty path as a slash"
+    },
+    {
+      "clauses": ["section 4.3"],
+      "reason": "advice",
+      "why": "It introduces the idea of authority over a resource, which the sections below it define."
+    },
+    {
+      "clauses": ["section 4.3.1"],
+      "reason": "another package",
+      "package": "rule-codes/ietf-rfc-6454, whose Origin.Triple is the scheme, host and port with the default port filled in"
+    },
+    {
+      "clauses": ["section 4.3.2"],
+      "reason": "another package",
+      "package": "rule-codes/http-client, which connects to the host and port of an address"
+    },
+    {
+      "clauses": ["section 4.3.3"],
+      "reason": "another package",
+      "package": "rule-codes/http-client and rule-codes/tls, which connect to a host and secure the connection"
+    },
+    {
+      "clauses": ["section 4.3.4", "section 4.3.5"],
+      "reason": "another package",
+      "package": "rule-codes/ietf-rfc-9525, which holds the reference identities a certificate is compared with"
+    },
+    {
+      "clauses": ["section 5.4", "section 17.5"],
+      "reason": "another package",
+      "package": "rule-codes/ietf-rfc-9112, whose Message.Limits bound the lines and sections that are read"
+    },
+    {
+      "clauses": ["section 5.5", "rule field-value", "rule field-content", "rule field-vchar"],
+      "reason": "not done yet",
+      "issue": "rule-codes/Issues#360"
+    },
+    {
+      "clauses": ["section 5.6.4", "section 5.6.5", "rule qdtext", "rule quoted-pair", "rule ctext", "section 8.8.3", "rule etagc"],
+      "reason": "not done yet",
+      "issue": "rule-codes/Issues#359"
+    },
+    {
+      "clauses": ["section 6.1"],
+      "reason": "another package",
+      "package": "rule-codes/ietf-rfc-9112, rule-codes/ietf-rfc-9113 and rule-codes/ietf-rfc-9114, one for each version, which frame messages"
+    },
+    {
+      "clauses": ["section 6.5.1"],
+      "reason": "advice",
+      "why": "Whether a field may stand in a trailer, or be merged into the header, is said by the definition of that field, which the one who sends or merges it has to know. Trailers are a type of their own here, and nothing merges them."
+    },
+    {
+      "clauses": ["section 6.6"],
+      "reason": "advice",
+      "why": "It introduces the two sections below it."
+    },
+    {
+      "clauses": ["section 7", "section 7.3", "section 7.3.2", "section 7.7"],
+      "reason": "advice",
+      "why": "They describe the choices of a client or a proxy that follow from its own configuration: where a request goes, and whether content is transformed on the way. No message states them."
+    },
+    {
+      "clauses": ["section 7.1"],
+      "reason": "another package",
+      "package": "rule-codes/ietf-rfc-9112, whose Request.Target reads and writes each form of the request target"
+    },
+    {
+      "clauses": ["section 7.3.3"],
+      "reason": "another package",
+      "package": "rule-codes/http-client, which sends a request to the origin of its address"
+    },
+    {
+      "clauses": ["section 7.4"],
+      "reason": "another package",
+      "package": "rule-codes/http-server, whose Canonical decides what a request for another host is answered with"
+    },
+    {
+      "clauses": ["section 7.5"],
+      "reason": "another package",
+      "package": "rule-codes/ietf-rfc-9112, whose Connection.Pipeline matches responses to requests, and rule-codes/ietf-rfc-9113 and rule-codes/ietf-rfc-9114, which match them by stream"
+    },
+    {
+      "clauses": ["section 8.1", "section 8.2"],
+      "reason": "advice",
+      "why": "They say how the fields defined below them describe the data of a representation."
+    },
+    {
+      "clauses": ["section 8.3.3"],
+      "reason": "another package",
+      "package": "rule-codes/ietf-rfc-2046, which reads and writes multipart content"
+    },
+    {
+      "clauses": ["section 8.4.1.2"],
+      "reason": "another package",
+      "package": "rule-codes/ietf-rfc-1950 and rule-codes/ietf-rfc-1951, which define the format"
+    },
+    {
+      "clauses": ["section 8.5.1", "rule language-tag"],
+      "reason": "another package",
+      "package": "rule-codes/ietf-rfc-5646, from which the section takes the rule"
+    },
+    {
+      "clauses": ["section 8.8.3.1", "section 8.8.3.3"],
+      "reason": "advice",
+      "why": "How a tag is made is the choice of the author of a service; the second section is an example of that choice."
+    },
+    {
+      "clauses": ["section 10.1", "section 10.2", "section 14.5"],
+      "reason": "advice",
+      "why": "They introduce the fields defined below them, or, for a partial PUT, describe a private agreement between a client and a server that the document does not define."
+    },
+    {
+      "clauses": ["section 10.1.2", "rule From", "rule mailbox"],
+      "reason": "another package",
+      "package": "rule-codes/ietf-rfc-5322, from which the section takes the mailbox that is the whole value of the field"
+    },
+    {
+      "clauses": ["section 12", "section 12.2"],
+      "reason": "advice",
+      "why": "They describe the ways to negotiate. For the reactive way, in which the user agent chooses from a list, the document defines no mechanism."
+    },
+    {
+      "clauses": ["section 15.4"],
+      "reason": "another package",
+      "package": "rule-codes/http-client, whose Redirect follows a redirect: it changes the method and the fields as the section says and stops a loop"
+    },
+    {
+      "clauses": ["section 15.3.7.3"],
+      "reason": "not done yet",
+      "issue": "rule-codes/Issues#361"
+    },
+    {
+      "clauses": ["section 16", "section 16.1.1", "section 16.1.2", "section 16.2.1", "section 16.2.2", "section 16.3", "section 16.3.1", "section 16.3.2", "section 16.3.2.1", "section 16.3.2.2", "section 16.4.1", "section 16.4.2", "section 16.5.1", "section 16.5.2", "section 16.6.1", "section 16.6.2", "section 16.7"],
+      "reason": "advice",
+      "why": "They tell authors of specifications how to define and register a new method, status, field, scheme, range unit, coding or protocol."
+    },
+    {
+      "clauses": ["section 17", "section 17.1", "section 17.2", "section 17.3", "section 17.4", "section 17.6", "section 17.7", "section 17.8", "section 17.9", "section 17.10", "section 17.11", "section 17.12", "section 17.13", "section 17.14", "section 17.16", "section 17.16.1", "section 17.16.2", "section 17.16.3", "section 17.16.4"],
+      "reason": "advice",
+      "why": "They warn those who build and run clients, servers and proxies of risks, and name no check of a message."
+    },
+    {
+      "clauses": ["section 18", "section 18.1", "section 18.2", "section 18.3", "section 18.4", "section 18.5", "section 18.6", "section 18.7", "section 18.8", "section 18.9", "section 18.10"],
+      "reason": "advice",
+      "why": "They ask the keeper of the registries, IANA, to update them."
+    },
+    {
+      "clauses": ["section A"],
+      "reason": "advice",
+      "why": "It repeats the grammar of the sections, whose rules are each counted by themselves."
+    },
+    {
+      "clauses": ["section B.1", "section B.2", "section B.3", "section B.4", "section B.5", "section B.6", "section B.7", "section B.8", "section B.9"],
+      "reason": "advice",
+      "why": "They list what changed since earlier documents; what holds now is in the sections."
+    }
+  ]
+}
