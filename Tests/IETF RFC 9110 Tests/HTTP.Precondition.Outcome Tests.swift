@@ -10,7 +10,7 @@
 
         static let selected = HTTP.Precondition.Selected(
             entityTag: .strong("a"),
-            modification: .init(moment: modified, now: modified.addingSeconds(1_000), strength: .strong)
+            modification: .init(moment: modified, now: .init(secondsSinceEpoch: 784_112_777), strength: .strong)
         )
 
         static let same = "Sun, 06 Nov 1994 08:49:37 GMT"

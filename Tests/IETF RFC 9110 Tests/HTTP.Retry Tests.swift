@@ -54,8 +54,8 @@ import Testing
 
 extension `HTTP.Retry Tests` {
     @Test func `a wait beyond what seconds can count is the longest one, and none backwards`() {
-        let last = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: Int.max)
-        let first = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: Int.min)
+        let last = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: .max)
+        let first = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: .min)
         #expect(IETF.RFC.`9110`.Retry.date(last).wait(from: first) == .seconds(Int64.max))
         #expect(IETF.RFC.`9110`.Retry.date(first).wait(from: last) == .zero)
     }

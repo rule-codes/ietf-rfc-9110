@@ -157,7 +157,7 @@ private func gmtDateTime(
             second: isLeapSecond ? 59 : time.second,
             timezoneOffsetSeconds: 0
         )
-        return isLeapSecond ? moment.addingSeconds(1) : moment
+        return isLeapSecond ? try moment.addingSeconds(1) : moment
     } catch {
         return nil
     }

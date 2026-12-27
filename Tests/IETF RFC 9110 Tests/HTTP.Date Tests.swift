@@ -26,7 +26,7 @@ struct `HTTP.Date Tests` {
 
         #expect(parsed != nil)
 
-        let expectedTimestamp = 784_111_777
+        let expectedTimestamp: Int64 = 784_111_777
         let diff = abs(parsed!.secondsSinceEpoch - expectedTimestamp)
         #expect(diff < 1)
     }
@@ -39,7 +39,7 @@ struct `HTTP.Date Tests` {
 
         #expect(parsed != nil)
 
-        let expectedTimestamp = 784_111_777
+        let expectedTimestamp: Int64 = 784_111_777
         #expect(abs(parsed!.secondsSinceEpoch - expectedTimestamp) < 1)
     }
 
@@ -51,7 +51,7 @@ struct `HTTP.Date Tests` {
 
         #expect(parsed != nil)
 
-        let expectedTimestamp = 784_111_777
+        let expectedTimestamp: Int64 = 784_111_777
         #expect(abs(parsed!.secondsSinceEpoch - expectedTimestamp) < 1)
     }
 
@@ -115,7 +115,7 @@ extension `HTTP.Date Tests` {
         (-62_135_596_800, "Mon, 01 Jan 0001 00:00:00 GMT"),
         (253_402_300_799, "Fri, 31 Dec 9999 23:59:59 GMT"),
     ])
-    func `a moment is written with two digits a part and four for the year`(_ seconds: Int, _ text: String) {
+    func `a moment is written with two digits a part and four for the year`(_ seconds: Int64, _ text: String) {
         let moment = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: seconds)
         #expect(HTTP.Field.Value(dateTime: moment).text == text)
     }
@@ -139,8 +139,8 @@ extension `HTTP.Date Tests` {
 }
 
 extension `HTTP.Date Tests` {
-    @Test(arguments: [Int.min, Int.max])
-    func `a two-digit year read at a moment without a four-digit year is no date`(_ seconds: Int) {
+    @Test(arguments: [Int64.min, Int64.max])
+    func `a two-digit year read at a moment without a four-digit year is no date`(_ seconds: Int64) {
         let now = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: seconds)
         #expect(Self.read("Sunday, 06-Nov-94 08:49:37 GMT", now: now) == nil)
     }

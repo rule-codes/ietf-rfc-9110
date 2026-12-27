@@ -31,7 +31,7 @@ extension IETF.RFC.`9110`.Retry {
             return .seconds(Int64(Int(clamping: seconds)))
 
         case .date(let date):
-            let (seconds, overflow) = Int64(date.secondsSinceEpoch).subtractingReportingOverflow(Int64(now.secondsSinceEpoch))
+            let (seconds, overflow) = date.secondsSinceEpoch.subtractingReportingOverflow(now.secondsSinceEpoch)
             guard !overflow else { return date > now ? .seconds(Int64.max) : .zero }
             return .seconds(max(seconds, 0))
         }

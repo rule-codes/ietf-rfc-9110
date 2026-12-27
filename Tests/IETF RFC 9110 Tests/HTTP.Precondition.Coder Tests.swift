@@ -132,7 +132,7 @@
             }
             #expect(HTTP.Precondition.ifRange(.lastModified(moment)).evaluate(against: selected(.strong)))
             #expect(!HTTP.Precondition.ifRange(.lastModified(moment)).evaluate(against: selected(.weak)))
-            #expect(!HTTP.Precondition.ifRange(.lastModified(moment.addingSeconds(1))).evaluate(against: selected(.strong)))
+            #expect(!HTTP.Precondition.ifRange(.lastModified(.init(secondsSinceEpoch: 784_111_778))).evaluate(against: selected(.strong)))
             #expect(!HTTP.Precondition.ifRange(.lastModified(moment)).evaluate(against: HTTP.Precondition.Selected()))
         }
 
@@ -140,7 +140,7 @@
         func `a Last-Modified date is strong one second or more before the Date`() {
             let modified = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 784_111_777)
             #expect(HTTP.Representation.Validator.Strength(lastModified: modified, date: modified) == .weak)
-            #expect(HTTP.Representation.Validator.Strength(lastModified: modified, date: modified.addingSeconds(1)) == .strong)
+            #expect(HTTP.Representation.Validator.Strength(lastModified: modified, date: .init(secondsSinceEpoch: 784_111_778)) == .strong)
         }
 
         @Test
