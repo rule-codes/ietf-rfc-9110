@@ -25,4 +25,10 @@ extension `HTTP.Product.Identifiers Tests` {
     func `white space around the products is left out`() {
         #expect(HTTP.Product.Identifiers(HTTP.Field.Value(unchecked: " a/1  b\t"))?.description == "a/1 b")
     }
+
+    @Test
+    func `each product and comment after the first is written as text`() throws {
+        let identifiers = try #require(HTTP.Product.Identifiers(HTTP.Field.Value(unchecked: "curl/8.0 (x) zlib")))
+        #expect(identifiers.rest.map(\.description) == ["(x)", "zlib"])
+    }
 }

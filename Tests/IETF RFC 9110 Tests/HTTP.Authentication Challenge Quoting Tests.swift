@@ -39,5 +39,14 @@ extension `HTTP.Authentication Challenge Quoting Tests` {
             )
             #expect(challenge.headerValue == "Digest algorithm=SHA-256")
         }
+
+        @Test
+        func `several challenges are written in one field value, parted by commas`() throws {
+            let challenges = [
+                try IETF.RFC.`9110`.Authentication.Challenge(scheme: .basic, realm: "a"),
+                IETF.RFC.`9110`.Authentication.Challenge(scheme: .digest),
+            ]
+            #expect(IETF.RFC.`9110`.Authentication.Challenge.headerValue(of: challenges) == #"Basic realm="a", Digest"#)
+        }
     }
 }

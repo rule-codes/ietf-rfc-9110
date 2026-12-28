@@ -38,6 +38,14 @@ extension `HTTP.Opaque Octets Tests` {
     }
 
     @Test
+    func `a parameter whose text is set holds the octets of that text`() {
+        var parameter = HTTP.Parameter(name: .init(unchecked: "a"), octets: Self.octets(0xE9))
+        parameter.value = "b"
+        #expect(parameter.isText)
+        #expect(parameter.octets == Self.octets(0x62))
+    }
+
+    @Test
     func `a comment is read and written back with its octets`() throws {
         let field = Self.value(0x28, 0x61, 0xE9, 0x20, 0x28, 0xFF, 0x29, 0x29)
         let comment = try #require(HTTP.Comment(field))
@@ -139,6 +147,13 @@ extension `HTTP.Opaque Octets Tests` {
             #expect(throws: HTTP.Parameter.Error.invalidValue(.invalidEncoding)) {
                 try HTTP.Parameter.Value<ArraySlice<Byte>, [Byte]>().parse(&input)
             }
+        }
+
+        @Test(arguments: [("utf-8", "utf-8"), ("API Access", "\"API Access\"")])
+        func `the text coder of a parameter value writes a token as it is and quotes any other text`(_ text: String, _ written: String) throws {
+            var buffer: [Byte] = []
+            try HTTP.Parameter.Value<ArraySlice<Byte>, [Byte]>().serialize(text, into: &buffer)
+            #expect(buffer == [Byte](utf8: written))
         }
     }
 #endif

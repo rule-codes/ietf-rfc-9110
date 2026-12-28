@@ -77,4 +77,11 @@ extension `HTTP.Negotiation.Preference Tests` {
         #expect(HTTP.Negotiation.CharsetPreference.best(of: ["utf-8"], accepting: [.init(charset: "ascii")]) == nil)
         #expect(HTTP.Negotiation.CharsetPreference.best(of: ["utf-8", "ascii"], accepting: nil) == "utf-8")
     }
+
+    @Test
+    func `of two preferences for one charset the first counts`() {
+        let preferences: [HTTP.Negotiation.CharsetPreference] = [.init(charset: "utf-8", quality: .zero), .init(charset: "UTF-8")]
+        #expect(HTTP.Negotiation.CharsetPreference.best(of: ["utf-8"], accepting: preferences) == nil)
+        #expect(HTTP.Negotiation.CharsetPreference.best(of: ["utf-8"], accepting: preferences.reversed()) == "utf-8")
+    }
 }
