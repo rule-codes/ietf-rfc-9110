@@ -68,5 +68,12 @@
     "claim": "safe",
     "reason": "EncodingError.invalidValue(_:_:) is a case of the standard library's enum: it only stores the value and the context, and states no precondition. The line throws it.",
     "writer": 10938
+  },
+  {
+    "place": "Sources/IETF RFC 9110/HTTP.Message.Headers.swift IETF.RFC.9110.Message.Headers declared Sendable",
+    "digest": "3123781c775233d3",
+    "claim": "toolchain",
+    "reason": "The Swift 6.4.4 compiler crashes on Windows when another module (sql) conforms this frozen type to a protocol that refines SendableMetatype and its Sendable is only inferred, so it is declared; rule-codes/toolchain-issues#139.",
+    "writer": 8511
   }
 ]
