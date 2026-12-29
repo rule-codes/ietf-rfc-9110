@@ -31,9 +31,10 @@ extension IETF.RFC.`9110`.Negotiation.LanguagePreference {
     ) -> IETF.RFC.`9110`.Representation.Language? {
         guard !preferences.isEmpty else { return offered.first }
         var best: (language: IETF.RFC.`9110`.Representation.Language, quality: IETF.RFC.`9110`.Negotiation.QualityValue, position: Int)?
+        let index = Index(preferences, offers: offered.count)
 
         for language in offered {
-            guard let match = Self.match(for: language.tag, in: preferences) else { continue }
+            guard let match = index.map({ $0.match(for: language.tag) }) ?? Self.match(for: language.tag, in: preferences) else { continue }
             guard match.quality > .zero else { continue }
             guard let current = best else {
                 best = (language, match.quality, match.position)
@@ -52,9 +53,10 @@ extension IETF.RFC.`9110`.Negotiation.LanguagePreference {
     ) -> IETF.RFC.`9110`.Representation.Language? {
         guard !preferences.isEmpty else { return offered.first }
         var best: (language: IETF.RFC.`9110`.Representation.Language, match: (quality: IETF.RFC.`9110`.Negotiation.QualityValue, position: Int, truncation: Int))?
+        let index = Index(preferences, offers: offered.count)
 
         for language in offered {
-            guard let match = Self.lookupMatch(for: language.tag, in: preferences) else { continue }
+            guard let match = index.map({ $0.lookupMatch(for: language.tag) }) ?? Self.lookupMatch(for: language.tag, in: preferences) else { continue }
             guard match.quality > .zero else { continue }
             if best.map({ Self.precedes(match, $0.match) }) ?? true {
                 best = (language, match)

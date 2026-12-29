@@ -10,8 +10,9 @@ extension IETF.RFC.`9110`.Negotiation {
         preferences: [MediaTypePreference]
     ) -> IETF.RFC.`9110`.MediaType? {
         var best: (mediaType: IETF.RFC.`9110`.MediaType, quality: QualityValue)?
+        let index = MediaTypePreference.Index(preferences, offers: available.count)
         for availableType in available {
-            guard let quality = Self.quality(of: availableType, in: preferences), quality > .zero else {
+            guard let quality = index.map({ $0.quality(of: availableType) }) ?? Self.quality(of: availableType, in: preferences), quality > .zero else {
                 continue
             }
             if best.map({ quality > $0.quality }) ?? true {
