@@ -20,7 +20,7 @@
 
         public borrowing func parse(_ input: inout Input) throws(Failure) -> String {
             let octets = try IETF.RFC.`9110`.QuotedString.Octets<Input, Buffer>().parse(&input)
-            let value = String(decoding: octets.map(\.bitPattern), as: UTF8.self)
+            let value = String(decoding: octets.map { $0.bitPattern }, as: UTF8.self)
             guard value.utf8.elementsEqual(octets, by: { $0 == $1.bitPattern }) else { throw .invalidEncoding }
             return value
         }

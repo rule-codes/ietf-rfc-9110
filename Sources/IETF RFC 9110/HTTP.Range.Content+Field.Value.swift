@@ -32,7 +32,7 @@ extension IETF.RFC.`9110`.Field.Value {
 
     public init(contentRange: IETF.RFC.`9110`.Range.Content) {
         let range = contentRange.positions.map { "\($0.lowerBound)-\($0.upperBound)" } ?? "*"
-        let length = contentRange.completeLength.map(\.description) ?? "*"
+        let length = contentRange.completeLength.map { $0.description } ?? "*"
         self.init(unchecked: "\(contentRange.unit) \(range)/\(length)")
     }
 }

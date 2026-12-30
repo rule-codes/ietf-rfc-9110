@@ -24,6 +24,6 @@ extension IETF.RFC.`9110`.Trailer {
 extension IETF.RFC.`9110`.Field.Value {
 
     public init(trailer: IETF.RFC.`9110`.Trailer) {
-        self.init(unchecked: trailer.names.map(\.rawValue).joined(separator: ", "))
+        self.init(unchecked: trailer.names.map { $0.rawValue }.joined(separator: ", "))
     }
 }

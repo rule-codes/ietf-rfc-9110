@@ -51,7 +51,7 @@
         }
 
         static func tags(in octets: [Byte]) -> IETF.RFC.`9110`.Precondition.Tags? {
-            if octets.lazy.map(\.bitPattern).filter({ $0 != 0x20 && $0 != 0x09 }).elementsEqual([0x2A]) {
+            if octets.lazy.map({ $0.bitPattern }).filter({ $0 != 0x20 && $0 != 0x09 }).elementsEqual([0x2A]) {
                 return .any
             }
 

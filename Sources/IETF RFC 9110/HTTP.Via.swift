@@ -24,7 +24,7 @@ extension IETF.RFC.`9110`.Via {
 extension IETF.RFC.`9110`.Field.Value {
 
     public init(via: IETF.RFC.`9110`.Via) {
-        self.init(unchecked: [Byte](via.members.map(\.written).joined(separator: [Byte](utf8: ", "))))
+        self.init(unchecked: [Byte](via.members.map { $0.written }.joined(separator: [Byte](utf8: ", "))))
     }
 }
 

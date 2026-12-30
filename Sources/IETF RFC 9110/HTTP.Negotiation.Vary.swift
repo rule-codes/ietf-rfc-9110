@@ -58,7 +58,7 @@ extension IETF.RFC.`9110`.Negotiation.Vary {
     }
 
     private static func values(of name: String, in headers: [String: String]) -> [String] {
-        headers.filter { $0.key.lowercased() == name }.map(\.value).sorted()
+        headers.filter { $0.key.lowercased() == name }.map { $0.value }.sorted()
     }
 }
 

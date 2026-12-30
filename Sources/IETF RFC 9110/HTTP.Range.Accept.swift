@@ -36,6 +36,6 @@ extension IETF.RFC.`9110`.Range.Accept {
 extension IETF.RFC.`9110`.Field.Value {
 
     public init(acceptRanges: IETF.RFC.`9110`.Range.Accept) {
-        self.init(unchecked: acceptRanges.units.map(\.description).joined(separator: ", "))
+        self.init(unchecked: acceptRanges.units.map { $0.description }.joined(separator: ", "))
     }
 }

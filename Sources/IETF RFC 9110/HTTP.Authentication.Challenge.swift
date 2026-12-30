@@ -57,7 +57,7 @@ extension IETF.RFC.`9110`.Authentication.Challenge {
     }
 
     static func written(of challenges: some Swift.Sequence<Self>) -> [Byte] {
-        [Byte](challenges.map(\.written).joined(separator: [Byte](utf8: ", ")))
+        [Byte](challenges.map { $0.written }.joined(separator: [Byte](utf8: ", ")))
     }
 }
 

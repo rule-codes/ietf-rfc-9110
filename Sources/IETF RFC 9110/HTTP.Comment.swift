@@ -71,8 +71,8 @@ extension IETF.RFC.`9110`.Comment {
         for content in contents {
             switch content {
             case .text(let text): escape(text.utf8)
-            case .octets(let octets): escape(octets.map(\.bitPattern))
-            case .comment(let comment): result += comment.written.map(\.bitPattern)
+            case .octets(let octets): escape(octets.map { $0.bitPattern })
+            case .comment(let comment): result += comment.written.map { $0.bitPattern }
             }
         }
         result.append(0x29)

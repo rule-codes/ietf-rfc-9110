@@ -87,7 +87,7 @@
             var input = ArraySlice([Byte](utf8: headerValue))
             let list = List(IETF.RFC.`9110`.Token.coder, rejected: { $0 == .empty })
             do throws(List<IETF.RFC.`9110`.Token.Coder<ArraySlice<Byte>, [Byte]>>.Error) {
-                return try list.parse(&input).map(\.description)
+                return try list.parse(&input).map { $0.description }
             } catch {
                 return []
             }

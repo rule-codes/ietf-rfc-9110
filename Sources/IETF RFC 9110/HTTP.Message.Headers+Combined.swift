@@ -8,6 +8,6 @@ extension IETF.RFC.`9110`.Message.Headers {
         guard values.count > 1 else { return first }
         guard name != .setCookie else { return nil }
         let separator = [Byte](utf8: ", ")
-        return IETF.RFC.`9110`.Field.Value(unchecked: Array(values.map(\.bytes).joined(separator: separator)))
+        return IETF.RFC.`9110`.Field.Value(unchecked: Array(values.map { $0.bytes }.joined(separator: separator)))
     }
 }

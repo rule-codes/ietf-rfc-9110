@@ -72,7 +72,7 @@
     extension IETF.RFC.`9110`.MediaRange {
         init(type: String, subtype: String, parameters: [IETF.RFC.`9110`.Parameter]) throws(Error) {
             guard type != "*" || subtype == "*" else { throw .wildcard }
-            guard parameters.allSatisfy(\.isText) else { throw .invalidParameter(.invalidValue(.invalidEncoding)) }
+            guard parameters.allSatisfy({ $0.isText }) else { throw .invalidParameter(.invalidValue(.invalidEncoding)) }
             do throws(IETF.RFC.`6838`.MediaType.Name.Error) {
                 var named: [IETF.RFC.`6838`.MediaType.Parameter] = []
                 for parameter in parameters {

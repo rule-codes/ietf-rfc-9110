@@ -40,7 +40,7 @@
         }
 
         private static func joined(_ values: [IETF.RFC.`9110`.Field.Value]) -> [Byte]? {
-            values.isEmpty ? nil : [Byte](values.map(\.bytes).joined(separator: [Byte](utf8: ", ")))
+            values.isEmpty ? nil : [Byte](values.map { $0.bytes }.joined(separator: [Byte](utf8: ", ")))
         }
 
         private static func single(_ values: [IETF.RFC.`9110`.Field.Value]) -> String? {

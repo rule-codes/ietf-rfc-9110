@@ -22,6 +22,6 @@ extension IETF.RFC.`9110`.Upgrade {
 extension IETF.RFC.`9110`.Field.Value {
 
     public init(upgrade: IETF.RFC.`9110`.Upgrade) {
-        self.init(unchecked: upgrade.protocols.map(\.description).joined(separator: ", "))
+        self.init(unchecked: upgrade.protocols.map { $0.description }.joined(separator: ", "))
     }
 }

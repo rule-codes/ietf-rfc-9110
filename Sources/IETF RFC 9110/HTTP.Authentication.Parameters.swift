@@ -36,7 +36,7 @@ extension IETF.RFC.`9110`.Authentication.Parameters {
 
     public mutating func append(_ parameter: IETF.RFC.`9110`.Parameter) throws(Error) {
         guard self[parameter.name.description] == nil else { throw .repeated(parameter.name) }
-        for byte in parameter.octets.map(\.bitPattern) where byte == 0x7F || (byte < 0x20 && byte != 0x09) {
+        for byte in parameter.octets.map({ $0.bitPattern }) where byte == 0x7F || (byte < 0x20 && byte != 0x09) {
             throw .invalidValueCharacter(byte)
         }
         elements.append(parameter)
@@ -105,7 +105,7 @@ extension IETF.RFC.`9110`.Authentication.Parameters: CustomStringConvertible {
 
         public func encode(to encoder: any Encoder) throws {
             var container = encoder.singleValueContainer()
-            guard elements.allSatisfy(\.isText) else {
+            guard elements.allSatisfy({ $0.isText }) else {
                 throw EncodingError.invalidValue(
                     self,
                     .init(codingPath: encoder.codingPath, debugDescription: "a value with octets that are not UTF-8")

@@ -9,7 +9,7 @@ extension IETF.RFC.`9110`.Field {
         private var index = 0
 
         init(_ value: IETF.RFC.`9110`.Field.Value) {
-            self.bytes = value.bytes.map(\.bitPattern)
+            self.bytes = value.bytes.map { $0.bitPattern }
         }
     }
 }
@@ -122,7 +122,7 @@ extension IETF.RFC.`9110`.Field.Scanner {
     static func written(_ word: [Byte]) -> [Byte] {
         guard word.isEmpty || !word.allSatisfy({ IETF.RFC.`9110`.Token.isTchar($0.bitPattern) }) else { return word }
         var escaped: [UInt8] = [0x22]
-        for byte in word.map(\.bitPattern) {
+        for byte in word.map({ $0.bitPattern }) {
             if byte == 0x22 || byte == 0x5C { escaped.append(0x5C) }
             escaped.append(isText(byte) ? byte : 0x20)
         }

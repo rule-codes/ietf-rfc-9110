@@ -32,7 +32,7 @@ extension IETF.RFC.`9110`.Field.Value {
 
     public init(te: IETF.RFC.`9110`.TE) {
         var members = te.acceptsTrailers ? [[Byte](utf8: "trailers")] : []
-        members += te.codings.map(\.written)
+        members += te.codings.map { $0.written }
         self.init(unchecked: [Byte](members.joined(separator: [Byte](utf8: ", "))))
     }
 }

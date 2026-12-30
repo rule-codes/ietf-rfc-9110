@@ -8,7 +8,7 @@ extension IETF.RFC.`9110` {
 
         public init?(unit: Unit, specs: [Spec]) {
             guard !specs.isEmpty, unit != .none else { return nil }
-            if unit == .bytes, specs.contains(where: \.isOther) { return nil }
+            if unit == .bytes, specs.contains(where: { $0.isOther }) { return nil }
             self.unit = unit
             self.specs = specs
         }

@@ -25,13 +25,13 @@ extension IETF.RFC.`9110`.Expect {
     }
 
     public func expectsContinue(in version: IETF.RFC.`9110`.Version) -> Bool {
-        (version.major, version.minor) >= (1, 1) && expectations.contains(where: \.isContinue)
+        (version.major, version.minor) >= (1, 1) && expectations.contains(where: { $0.isContinue })
     }
 }
 
 extension IETF.RFC.`9110`.Field.Value {
 
     public init(expect: IETF.RFC.`9110`.Expect) {
-        self.init(unchecked: [Byte](expect.expectations.map(\.written).joined(separator: [Byte](utf8: ", "))))
+        self.init(unchecked: [Byte](expect.expectations.map { $0.written }.joined(separator: [Byte](utf8: ", "))))
     }
 }

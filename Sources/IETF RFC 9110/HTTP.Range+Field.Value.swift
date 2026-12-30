@@ -48,7 +48,7 @@ extension IETF.RFC.`9110`.Field.Value {
     public init(range: IETF.RFC.`9110`.Range) {
         let set = range.specs.map { spec in
             switch spec {
-            case .int(let range): "\(range.first)-\(range.last.map(\.description) ?? "")"
+            case .int(let range): "\(range.first)-\(range.last.map { $0.description } ?? "")"
             case .suffix(let length): "-\(length)"
             case .other(let other): other.description
             }

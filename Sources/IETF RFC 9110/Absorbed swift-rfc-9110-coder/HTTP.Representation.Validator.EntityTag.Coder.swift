@@ -84,30 +84,32 @@
         }
     }
 
-    extension IETF.RFC.`9110`.Representation.Validator.EntityTag: Encodable, Decodable {
-        public init(from decoder: any Decoder) throws {
-            let container = try decoder.singleValueContainer()
-            let string = try container.decode(String.self)
+    #if !hasFeature(Embedded)
+        extension IETF.RFC.`9110`.Representation.Validator.EntityTag: Encodable, Decodable {
+            public init(from decoder: any Decoder) throws {
+                let container = try decoder.singleValueContainer()
+                let string = try container.decode(String.self)
 
-            guard let entityTag = Self.parse(string) else {
-                throw DecodingError.dataCorruptedError(
-                    in: container,
-                    debugDescription: "Invalid entity tag: \(string)"
-                )
+                guard let entityTag = Self.parse(string) else {
+                    throw DecodingError.dataCorruptedError(
+                        in: container,
+                        debugDescription: "Invalid entity tag: \(string)"
+                    )
+                }
+
+                self = entityTag
             }
 
-            self = entityTag
-        }
-
-        public func encode(to encoder: any Encoder) throws {
-            var container = encoder.singleValueContainer()
-            guard isText else {
-                throw EncodingError.invalidValue(
-                    self,
-                    .init(codingPath: encoder.codingPath, debugDescription: "an entity tag with octets that are not UTF-8")
-                )
+            public func encode(to encoder: any Encoder) throws {
+                var container = encoder.singleValueContainer()
+                guard isText else {
+                    throw EncodingError.invalidValue(
+                        self,
+                        .init(codingPath: encoder.codingPath, debugDescription: "an entity tag with octets that are not UTF-8")
+                    )
+                }
+                try container.encode(headerValue)
             }
-            try container.encode(headerValue)
         }
-    }
+    #endif
 #endif
