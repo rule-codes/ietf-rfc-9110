@@ -37,6 +37,16 @@
       "tests": ["an http target with user information or without a host is refused", "an absolute target that names its host, or of another scheme, is read"]
     },
     {
+      "clauses": ["section 4.1"],
+      "code": ["IETF.RFC.9110.Content.Location.init", "IETF.RFC.9110.Content.Location.resolved", "IETF.RFC.9110.Target.init"],
+      "tests": ["a partial URI is relative to the target", "a target that starts with a slash is origin-form, its path kept segment by segment", "Content-Location is read, resolved and written"]
+    },
+    {
+      "clauses": ["section 4.2.5"],
+      "code": ["IETF.RFC.9110.Location.init", "IETF.RFC.9110.Content.Location.init", "IETF.RFC.9110.Referer.init"],
+      "tests": ["a reference with a fragment, user information or no host is refused", "a Referer never carries a fragment or userinfo", "a Location is written without the user information of an HTTP reference"]
+    },
+    {
       "clauses": ["section 4.2.4"],
       "code": ["IETF.RFC.9110.Target.init", "IETF.RFC.9110.Location.init", "IETF.RFC.9110.Content.Location.init", "IETF.RFC.9110.Referer.init", "IETF.RFC.9110.Field.Value.init"],
       "tests": ["an http target with user information or without a host is refused", "a reference with user information or without a host is refused", "a Location is written without the user information of an HTTP reference", "a reference with a fragment, user information or no host is refused", "a Referer never carries a fragment or userinfo"]
