@@ -22,6 +22,6 @@ extension IETF.RFC.`9110`.Allow {
 extension IETF.RFC.`9110`.Field.Value {
 
     public init(allow: IETF.RFC.`9110`.Allow) {
-        self.init(unchecked: allow.methods.map { $0.rawValue }.joined(separator: ", "))
+        self.init(unchecked: allow.methods.map { $0.description }.joined(separator: ", "))
     }
 }
