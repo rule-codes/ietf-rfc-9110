@@ -137,9 +137,9 @@
       "tests": ["Header value format - IMF-fixdate", "Parse IMF-fixdate format", "Parse RFC 850 format (obsolete)", "Parse asctime format (obsolete)", "a two-digit year more than 50 years ahead is the most recent past year with those digits", "a date outside the three forms is not read"]
     },
     {
-      "clauses": ["rule IMF-fixdate", "rule day-name", "rule month", "rule GMT", "rule time-of-day"],
+      "clauses": ["rule IMF-fixdate", "rule day-name", "rule month", "rule GMT", "rule time-of-day", "rule day", "rule year", "rule hour", "rule minute", "rule second"],
       "code": ["IETF.RFC.9110.Field.Value.init", "IETF.RFC.9110.Field.Value.dateTime"],
-      "tests": ["Header value format - IMF-fixdate", "Parse IMF-fixdate format", "a moment is written with two digits a part and four for the year", "a moment in another zone is written in GMT", "a leap second is the second after 59"]
+      "tests": ["Header value format - IMF-fixdate", "Parse IMF-fixdate format", "a moment is written with two digits a part and four for the year", "a moment in another zone is written in GMT", "a leap second is the second after 59", "a year is four digits, without a sign", "a date outside the three forms is not read"]
     },
     {
       "clauses": ["rule rfc850-date", "rule date2", "rule day-name-l"],
