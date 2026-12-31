@@ -6,7 +6,9 @@ Use this package when you work with HTTP meaning that does not depend on the pro
 
 Class: standard.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
+
+Only this package's own tests cover it: no public test program and no public test data does.
 
 ## Install
 
@@ -14,6 +16,14 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "IETF RFC 9110", package: "ietf-rfc-9110")`
 - `.product(name: "IETF RFC 9110 Byteranges", package: "ietf-rfc-9110")`, which needs `traits: ["Byteranges"]` on the `.package` line
 - `.product(name: "IETF RFC 9110 Additional Status Codes", package: "ietf-rfc-9110")`
+
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
 
 ## Products
 
