@@ -112,4 +112,7 @@
             }
         }
     #endif
+
+    extension IETF.RFC.`9110`.Representation.Validator.EntityTag.Coder: Swift.Equatable where Input: Swift.Equatable, Buffer: Swift.Equatable {}
+    extension IETF.RFC.`9110`.Representation.Validator.EntityTag.Coder: Swift.Hashable where Input: Swift.Hashable, Buffer: Swift.Hashable {}
 #endif

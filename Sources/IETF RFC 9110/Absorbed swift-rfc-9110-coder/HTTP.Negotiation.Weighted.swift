@@ -65,4 +65,8 @@
             buffer.append(contentsOf: ";q=\(output.quality)".utf8.lazy.map(Byte.init(bitPattern:)))
         }
     }
+
+    extension IETF.RFC.`9110`.Negotiation.Weighted: Swift.Sendable where Value: Swift.Sendable {}
+    extension IETF.RFC.`9110`.Negotiation.Weighted: Swift.Equatable where Value: Swift.Equatable {}
+    extension IETF.RFC.`9110`.Negotiation.Weighted: Swift.Hashable where Value: Swift.Hashable {}
 #endif

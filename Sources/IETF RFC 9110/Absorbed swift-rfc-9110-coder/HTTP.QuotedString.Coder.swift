@@ -29,4 +29,7 @@
             try IETF.RFC.`9110`.QuotedString.Octets<Input, Buffer>().serialize([Byte](utf8: output), into: &buffer)
         }
     }
+
+    extension IETF.RFC.`9110`.QuotedString.Coder: Swift.Equatable where Input: Swift.Equatable, Buffer: Swift.Equatable {}
+    extension IETF.RFC.`9110`.QuotedString.Coder: Swift.Hashable where Input: Swift.Hashable, Buffer: Swift.Hashable {}
 #endif

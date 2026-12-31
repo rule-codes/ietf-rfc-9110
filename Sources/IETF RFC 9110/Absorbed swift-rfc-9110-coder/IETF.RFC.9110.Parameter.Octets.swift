@@ -42,4 +42,7 @@
             }
         }
     }
+
+    extension IETF.RFC.`9110`.Parameter.Octets: Swift.Equatable where Input: Swift.Equatable, Buffer: Swift.Equatable {}
+    extension IETF.RFC.`9110`.Parameter.Octets: Swift.Hashable where Input: Swift.Hashable, Buffer: Swift.Hashable {}
 #endif

@@ -46,6 +46,9 @@
             }
         }
     }
+
+    extension IETF.RFC.`9110`.Negotiation.LanguagePreference.Coder: Swift.Equatable where Input: Swift.Equatable, Buffer: Swift.Equatable {}
+    extension IETF.RFC.`9110`.Negotiation.LanguagePreference.Coder: Swift.Hashable where Input: Swift.Hashable, Buffer: Swift.Hashable {}
 #endif
 
 #if Coder

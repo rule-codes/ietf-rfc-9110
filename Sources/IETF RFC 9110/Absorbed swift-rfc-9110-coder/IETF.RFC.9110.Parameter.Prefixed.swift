@@ -28,4 +28,7 @@
             try IETF.RFC.`9110`.Parameter.Coder<Input, Buffer>().serialize(output, into: &buffer)
         }
     }
+
+    extension IETF.RFC.`9110`.Parameter.Prefixed: Swift.Equatable where Input: Swift.Equatable, Buffer: Swift.Equatable {}
+    extension IETF.RFC.`9110`.Parameter.Prefixed: Swift.Hashable where Input: Swift.Hashable, Buffer: Swift.Hashable {}
 #endif

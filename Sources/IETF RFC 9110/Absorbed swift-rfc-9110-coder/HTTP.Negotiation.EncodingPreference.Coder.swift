@@ -50,4 +50,7 @@
             return preferences.sorted { $0.quality > $1.quality }
         }
     }
+
+    extension IETF.RFC.`9110`.Negotiation.EncodingPreference.Coder: Swift.Equatable where Input: Swift.Equatable, Buffer: Swift.Equatable {}
+    extension IETF.RFC.`9110`.Negotiation.EncodingPreference.Coder: Swift.Hashable where Input: Swift.Hashable, Buffer: Swift.Hashable {}
 #endif

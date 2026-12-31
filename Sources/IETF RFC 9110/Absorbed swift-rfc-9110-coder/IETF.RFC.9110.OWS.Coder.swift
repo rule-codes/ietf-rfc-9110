@@ -29,4 +29,7 @@
             buffer.append(contentsOf: canonical)
         }
     }
+
+    extension IETF.RFC.`9110`.OWS.Coder: Swift.Equatable where Input: Swift.Equatable, Buffer: Swift.Equatable {}
+    extension IETF.RFC.`9110`.OWS.Coder: Swift.Hashable where Input: Swift.Hashable, Buffer: Swift.Hashable {}
 #endif

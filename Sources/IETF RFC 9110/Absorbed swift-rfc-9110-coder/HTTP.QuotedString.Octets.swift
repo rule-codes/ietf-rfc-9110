@@ -70,4 +70,7 @@
             byte.bitPattern == 0x09 || (0x20...0x7E).contains(byte.bitPattern) || byte.bitPattern >= 0x80
         }
     }
+
+    extension IETF.RFC.`9110`.QuotedString.Octets: Swift.Equatable where Input: Swift.Equatable, Buffer: Swift.Equatable {}
+    extension IETF.RFC.`9110`.QuotedString.Octets: Swift.Hashable where Input: Swift.Hashable, Buffer: Swift.Hashable {}
 #endif
