@@ -40,12 +40,12 @@
             #expect(bytes == [Byte](utf8: text))
         }
 
-        @Test(arguments: ["\"a b\"", "\"a\"b", "\"a\" \"b\"", "\"a", "w/\"a\""])
+        @Test(.tags(.`rule ETag`, .`rule entity-tag`, .`rule opaque-tag`, .`rule weak`), arguments: ["\"a b\"", "\"a\"b", "\"a\" \"b\"", "\"a", "w/\"a\""])
         func `a space, what follows the closing quote and an open quote are refused`(_ text: String) {
             #expect(HTTP.Representation.Validator.EntityTag.parse(text) == nil)
         }
 
-        @Test
+        @Test(.tags(.`rule ETag`, .`rule entity-tag`, .`rule opaque-tag`, .`rule weak`))
         func `the ETag examples of RFC 9110 are read`() {
             #expect(HTTP.Representation.Validator.EntityTag.parse("\"xyzzy\"") == .strong("xyzzy"))
             #expect(HTTP.Representation.Validator.EntityTag.parse("W/\"xyzzy\"") == .weak("xyzzy"))

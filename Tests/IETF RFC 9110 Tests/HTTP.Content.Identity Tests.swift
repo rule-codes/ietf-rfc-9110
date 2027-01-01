@@ -5,6 +5,7 @@ import Testing
 @Suite
 struct `HTTP.Content.Identity Tests` {
     @Test(
+        .tags(.`section 6.4.1`, .`section 6.4.2`, .`section 9.3.1`, .`section 9.3.2`, .`section 9.3.3`, .`section 15.3.1`, .`section 15.3.4`, .`section 15.3.5`, .`section 15.4.5`),
         arguments: [
             (.head, 200, nil, .absent),
             (.get, 204, nil, .absent),
@@ -32,7 +33,7 @@ struct `HTTP.Content.Identity Tests` {
         #expect(identity == expected)
     }
 
-    @Test
+    @Test(.tags(.`section 6.4.2`))
     func `a different Content-Location is asserted, in a request too`() throws {
         let target = try IETF.RFC.`3986`.URI("http://example.org/a")
         let other = try IETF.RFC.`3986`.URI("http://example.org/b")
@@ -55,6 +56,7 @@ extension `HTTP.Content.Identity Tests` {
 
 extension `HTTP.Content.Identity Tests` {
     @Test(
+        .tags(.`section 6.4.1`, .`section 9.3.6`, .`section 15.2`),
         arguments: [
             (.get, 100, .absent), (.post, 103, .absent), (.connect, 200, .absent), (.connect, 299, .absent),
             (.connect, 407, .asserted), (.post, 299, .asserted),

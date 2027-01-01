@@ -3,7 +3,7 @@ import Testing
 
 @Suite
 struct `HTTP.Expect Tests` {
-    @Test
+    @Test(.tags(.`section 10.1.1`, .`rule Expect`, .`rule expectation`))
     func `100-continue is read without case and ignored from HTTP/1.0`() throws {
         let expect = try #require(HTTP.Expect(HTTP.Field.Value(unchecked: "100-Continue")))
         #expect(expect.expectsContinue(in: try HTTP.Version(major: 1, minor: 1)))
@@ -11,7 +11,7 @@ struct `HTTP.Expect Tests` {
         #expect(HTTP.Field.Value(expect: .continue).text == "100-continue")
     }
 
-    @Test
+    @Test(.tags(.`section 10.1.1`, .`rule Expect`, .`rule expectation`))
     func `an expectation with a value and parameters is held`() throws {
         let text = "a=\"b c\";d=e"
         let expect = try #require(HTTP.Expect(HTTP.Field.Value(unchecked: text)))
@@ -22,7 +22,7 @@ struct `HTTP.Expect Tests` {
 }
 
 extension `HTTP.Expect Tests` {
-    @Test(arguments: ["@", "a=", "a=b;c", "a=b;c="])
+    @Test(.tags(.`section 10.1.1`, .`rule Expect`, .`rule expectation`), arguments: ["@", "a=", "a=b;c", "a=b;c="])
     func `an expectation outside the grammar is refused`(_ text: String) {
         #expect(HTTP.Expect(HTTP.Field.Value(unchecked: text)) == nil)
     }

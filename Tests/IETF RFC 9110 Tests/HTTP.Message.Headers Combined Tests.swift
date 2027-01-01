@@ -3,7 +3,7 @@ import Testing
 
 @Suite
 struct `HTTP.Message.Headers Combined Tests` {
-    @Test
+    @Test(.tags(.`section 5.2`, .`section 5.3`))
     func `the example of section 5.2 is one list`() throws {
         let headers: HTTP.Message.Headers = [
             try .init(name: "Example-Field", value: "Foo, Bar"),
@@ -14,7 +14,7 @@ struct `HTTP.Message.Headers Combined Tests` {
         #expect(headers.combined(.date) == nil)
     }
 
-    @Test
+    @Test(.tags(.`section 5.3`))
     func `Set-Cookie lines are not combined`() {
         let one = HTTP.Field(name: .setCookie, value: .init(unchecked: "a=1"))
         #expect(HTTP.Message.Headers([one]).combined(.setCookie) == one.value)

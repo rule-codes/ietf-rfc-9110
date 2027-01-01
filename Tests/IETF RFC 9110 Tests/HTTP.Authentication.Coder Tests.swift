@@ -10,7 +10,7 @@
     @Suite
     struct `HTTP.Authentication.Coder Tests` {
 
-        @Test(.hang)
+        @Test(.tags(.`section 11.3`, .`rule challenge`), .hang)
         func `Challenge parsing - scheme only`() async throws {
             let challenge = HTTP.Authentication.Challenge.parse("Basic")
 
@@ -62,7 +62,7 @@
 
     }
     extension `HTTP.Authentication.Coder Tests` {
-        @Test
+        @Test(.tags(.`section 11.3`, .`rule challenge`))
         func `a challenge is read with its parameters and written back`() throws {
             let challenge = try #require(HTTP.Authentication.Challenge.parse("Basic realm=\"a\", charset=UTF-8"))
             #expect(challenge.parameters == (try .init(["realm": "a", "charset": "UTF-8"])))

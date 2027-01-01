@@ -5,6 +5,53 @@ import Testing
 @Suite
 struct `HTTP.Status.Reason Tests` {
     @Test(
+        .tags(
+            .`section 15.1`,
+            .`section 15.2.1`,
+            .`section 15.2.2`,
+            .`section 15.3.1`,
+            .`section 15.3.2`,
+            .`section 15.3.3`,
+            .`section 15.3.4`,
+            .`section 15.3.5`,
+            .`section 15.3.6`,
+            .`section 15.3.7`,
+            .`section 15.4.1`,
+            .`section 15.4.2`,
+            .`section 15.4.3`,
+            .`section 15.4.4`,
+            .`section 15.4.5`,
+            .`section 15.4.6`,
+            .`section 15.4.8`,
+            .`section 15.4.9`,
+            .`section 15.5.1`,
+            .`section 15.5.2`,
+            .`section 15.5.3`,
+            .`section 15.5.4`,
+            .`section 15.5.5`,
+            .`section 15.5.6`,
+            .`section 15.5.7`,
+            .`section 15.5.8`,
+            .`section 15.5.9`,
+            .`section 15.5.10`,
+            .`section 15.5.11`,
+            .`section 15.5.12`,
+            .`section 15.5.13`,
+            .`section 15.5.14`,
+            .`section 15.5.15`,
+            .`section 15.5.16`,
+            .`section 15.5.17`,
+            .`section 15.5.18`,
+            .`section 15.5.20`,
+            .`section 15.5.21`,
+            .`section 15.5.22`,
+            .`section 15.6.1`,
+            .`section 15.6.2`,
+            .`section 15.6.3`,
+            .`section 15.6.4`,
+            .`section 15.6.5`,
+            .`section 15.6.6`
+        ),
         arguments: [
             (100, "Continue"),
             (101, "Switching Protocols"),
@@ -73,7 +120,7 @@ struct `HTTP.Status.Reason Tests` {
 }
 
 extension `HTTP.Status.Reason Tests` {
-    @Test(arguments: [306, 418])
+    @Test(.tags(.`section 15.4.7`, .`section 15.5.19`), arguments: [306, 418])
     func `a status that RFC 9110 reserves and leaves unused has no reason phrase`(_ code: Int) {
         #expect(HTTP.Status.Reason.phrase(HTTP.Status(code)) == nil)
         #expect(HTTP.Status.Reason(HTTP.Status(code)) == nil)

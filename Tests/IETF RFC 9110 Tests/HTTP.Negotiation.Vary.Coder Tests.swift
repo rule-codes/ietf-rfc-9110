@@ -6,7 +6,7 @@
     @Suite
     struct `HTTP.Negotiation.Vary.Coder Tests` {
 
-        @Test(.hang)
+        @Test(.tags(.`section 12.5.5`, .`rule Vary`), .hang)
         func `Parse field names`() async throws {
             let parsed = HTTP.Negotiation.Vary.parse("Accept-Encoding, User-Agent")
 

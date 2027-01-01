@@ -4,7 +4,7 @@ import Testing
 
 @Suite
 struct `HTTP.Message.Response Tests` {
-    @Test
+    @Test(.tags(.`section 3.4`, .`section 6`, .`section 6.2`, .`section 6.4`))
     func `Response retains semantic control and content`() throws {
         let response = HTTP.Message.Response<String>(
             status: .ok,

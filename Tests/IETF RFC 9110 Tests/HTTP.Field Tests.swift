@@ -4,7 +4,7 @@ import Testing
 
 @Suite
 struct `HTTP.Field Tests` {
-    @Test
+    @Test(.tags(.`section 5.1`, .`rule field-name`))
     func `Names compare without case`() throws {
         #expect(try HTTP.Field.Name("Content-Type") == HTTP.Field.Name("content-type"))
     }
@@ -15,14 +15,14 @@ struct `HTTP.Field Tests` {
         #expect(HTTP.Field.Name(unchecked: "Set-Cookie") == HTTP.Field.Name(unchecked: "set-cookie"))
     }
 
-    @Test
+    @Test(.tags(.`section 5`))
     func `A field retains its name and value`() throws {
         let field = try HTTP.Field(name: "Content-Type", value: "text/plain")
         #expect(field.name == .contentType)
         #expect(field.value.description == "text/plain")
     }
 
-    @Test
+    @Test(.tags(.`section 5.3`, .`section 6.3`))
     func `Headers preserve field line order`() throws {
         let first = try HTTP.Field(name: "X-A", value: "1")
         let second = try HTTP.Field(name: "X-B", value: "2")
@@ -33,7 +33,7 @@ struct `HTTP.Field Tests` {
         #expect(headers[try .init("X-A")].map(\.description) == ["1", "3"])
     }
 
-    @Test
+    @Test(.tags(.`section 6.5`, .`section 6.5.2`))
     func `Trailers remain distinct from headers`() throws {
         let field = try HTTP.Field(name: "Digest", value: "value")
         let trailers: HTTP.Message.Trailers = [field]
@@ -47,7 +47,7 @@ struct `HTTP.Field Tests` {
         #expect(value.bytes.count == 4)
     }
 
-    @Test
+    @Test(.tags(.`section 8.3`, .`rule Content-Type`))
     func `A content type field is written from a media type`() throws {
         let field = try HTTP.Field(contentType: HTTP.MediaType.json.utf8)
         #expect(field.name == .contentType)
@@ -114,14 +114,14 @@ extension `HTTP.Field Tests` {
         #expect(name.description == spelling)
     }
 
-    @Test
+    @Test(.tags(.`section 5`))
     func `a field is written as its name, a colon and its value`() throws {
         #expect(try HTTP.Field(name: "Server", value: "one").description == "Server: one")
     }
 }
 
 extension `HTTP.Field Tests` {
-    @Test
+    @Test(.tags(.`section 5.1`, .`rule field-name`))
     func `a field name is a token`() {
         #expect(throws: HTTP.Field.Name.Error.empty) { try HTTP.Field.Name("") }
         #expect(throws: HTTP.Field.Name.Error.invalidCharacter(0x20)) { try HTTP.Field.Name("a b") }
@@ -134,7 +134,7 @@ extension `HTTP.Field Tests` {
         #expect(HTTP.Field.Name(unchecked: "É") != HTTP.Field.Name(unchecked: "e"))
     }
 
-    @Test
+    @Test(.tags(.`section 5.1`, .`rule field-name`))
     func `only letters are compared without case`() {
         #expect(HTTP.Field.Name(unchecked: "AZ") == HTTP.Field.Name(unchecked: "az"))
         #expect(HTTP.Field.Name(unchecked: "@") != HTTP.Field.Name(unchecked: "`"))

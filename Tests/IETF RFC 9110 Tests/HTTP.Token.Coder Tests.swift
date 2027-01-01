@@ -10,7 +10,7 @@
     @Suite
     struct `HTTP.Token.Coder Tests` {
 
-        @Test
+        @Test(.tags(.`section 5.6.2`, .`rule tchar`, .`rule token`))
         func `A token round-trips through bytes`() throws {
             let token = try HTTP.Token("chunked")
             var bytes: [Byte] = []
@@ -21,7 +21,7 @@
             #expect(input.isEmpty)
         }
 
-        @Test
+        @Test(.tags(.`section 5.6.2`, .`rule tchar`, .`rule token`))
         func `A token stops at the first delimiter`() throws {
             var input = [Byte](utf8: "text/html")[...]
             let token = try HTTP.Token.coder.parse(&input)
@@ -30,7 +30,7 @@
             #expect(input.first?.bitPattern == 0x2F)
         }
 
-        @Test
+        @Test(.tags(.`section 5.6.2`, .`rule tchar`, .`rule token`))
         func `An empty token is refused`() {
             var input = [Byte](utf8: " x")[...]
 
@@ -39,14 +39,14 @@
             }
         }
 
-        @Test
+        @Test(.tags(.`section 5.6.2`, .`rule tchar`, .`rule token`))
         func `A validating initialiser rejects delimiters`() {
             #expect(throws: HTTP.Token.Error.invalidCharacter(0x2F)) {
                 try HTTP.Token("text/html")
             }
         }
 
-        @Test
+        @Test(.tags(.`rule quoted-string`))
         func `A quoted string round-trips with escapes`() throws {
             let text = "say \"hi\" \\ there"
             var bytes: [Byte] = []
@@ -58,7 +58,7 @@
             #expect(input.isEmpty)
         }
 
-        @Test
+        @Test(.tags(.`rule quoted-string`))
         func `A quoted string must close`() {
             var input = [Byte](utf8: "\"open")[...]
 
@@ -67,7 +67,7 @@
             }
         }
 
-        @Test
+        @Test(.tags(.`section 5.6.6`, .`rule parameter`, .`rule parameter-name`, .`rule parameter-value`, .`rule parameters`))
         func `A parameter serializes as a token when it can and quotes otherwise`() throws {
             let plain = HTTP.Parameter(name: try HTTP.Token("charset"), value: "utf-8")
             var bytes: [Byte] = []
@@ -83,7 +83,7 @@
             #expect(try HTTP.Parameter.coder.parse(&input) == spaced)
         }
 
-        @Test
+        @Test(.tags(.`section 5.6.1`))
         func `A field value list tolerates empty elements and surrounding whitespace`() {
             #expect(HTTP.Field.Value.tokens(in: " gzip ,, br , ") == ["gzip", "br"])
             #expect(HTTP.Field.Value.tokens(in: "").isEmpty)
@@ -101,7 +101,7 @@
             #expect(directives[2].value == "x, y")
         }
 
-        @Test
+        @Test(.tags(.`section 5.6.1.1`))
         func `A field value list serializes with comma and space`() throws {
             let list = HTTP.Field.Value.List(HTTP.Token.coder)
             var bytes: [Byte] = []

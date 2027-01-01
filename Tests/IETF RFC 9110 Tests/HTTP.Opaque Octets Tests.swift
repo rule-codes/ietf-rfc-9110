@@ -15,7 +15,7 @@ struct `HTTP.Opaque Octets Tests` {
 }
 
 extension `HTTP.Opaque Octets Tests` {
-    @Test
+    @Test(.tags(.`section 5.6.4`, .`section 5.6.5`, .`section 8.8.3`, .`rule ctext`, .`rule etagc`, .`rule qdtext`, .`rule quoted-pair`))
     func `a quoted string of Expect and TE is read and written back with its octets`() throws {
         let field = Self.value(0x61, 0x3D, 0x22, 0xE9, 0x22, 0x3B, 0x62, 0x3D, 0x22, 0xE9, 0x22)
         let expect = try #require(HTTP.Expect(field))
@@ -45,7 +45,7 @@ extension `HTTP.Opaque Octets Tests` {
         #expect(parameter.octets == Self.octets(0x62))
     }
 
-    @Test
+    @Test(.tags(.`section 5.6.4`, .`section 5.6.5`, .`section 8.8.3`, .`rule ctext`, .`rule etagc`, .`rule qdtext`, .`rule quoted-pair`))
     func `a comment is read and written back with its octets`() throws {
         let field = Self.value(0x28, 0x61, 0xE9, 0x20, 0x28, 0xFF, 0x29, 0x29)
         let comment = try #require(HTTP.Comment(field))
@@ -62,7 +62,7 @@ extension `HTTP.Opaque Octets Tests` {
 
 #if Coder
     extension `HTTP.Opaque Octets Tests` {
-        @Test
+        @Test(.tags(.`section 5.6.4`, .`section 5.6.5`, .`section 8.8.3`, .`rule ctext`, .`rule etagc`, .`rule qdtext`, .`rule quoted-pair`))
         func `a quoted string is read and written back with its octets`() throws {
             var input = Self.octets(0x22, 0x61, 0xE9, 0x5C, 0x22, 0x22)[...]
             let octets = try HTTP.QuotedString.Octets<ArraySlice<Byte>, [Byte]>().parse(&input)
@@ -72,7 +72,7 @@ extension `HTTP.Opaque Octets Tests` {
             #expect(buffer == Self.octets(0x22, 0x61, 0xE9, 0x5C, 0x22, 0x22))
         }
 
-        @Test
+        @Test(.tags(.`section 5.6.4`, .`section 5.6.5`, .`section 8.8.3`, .`rule ctext`, .`rule etagc`, .`rule qdtext`, .`rule quoted-pair`))
         func `an entity tag is read, compared and written back with its octets`() throws {
             let bytes = Self.octets(0x57, 0x2F, 0x22, 0xE9, 0x22)
             var input = bytes[...]
@@ -119,7 +119,24 @@ extension `HTTP.Opaque Octets Tests` {
 #endif
 
 extension `HTTP.Opaque Octets Tests` {
-    @Test
+    @Test(
+        .tags(
+            .`section 7.6.3`,
+            .`section 10.1.1`,
+            .`section 10.1.5`,
+            .`section 10.2.4`,
+            .`rule Expect`,
+            .`rule Server`,
+            .`rule User-Agent`,
+            .`rule Via`,
+            .`rule expectation`,
+            .`rule product`,
+            .`rule product-version`,
+            .`rule pseudonym`,
+            .`rule received-by`,
+            .`rule received-protocol`
+        )
+    )
     func `text of a value with octets that are not UTF-8 shows the replacement character`() throws {
         let expect = try #require(HTTP.Expect(Self.value(0x61, 0x3D, 0x22, 0xE9, 0x22)))
         #expect(expect.expectations.first?.description == "a=\"\u{FFFD}\"")
@@ -129,7 +146,21 @@ extension `HTTP.Opaque Octets Tests` {
         #expect(products.description == "a (\u{FFFD})")
     }
 
-    @Test
+    @Test(
+        .tags(
+            .`section 11.3`,
+            .`section 11.5`,
+            .`section 11.6.1`,
+            .`section 11.6.3`,
+            .`section 11.7.1`,
+            .`section 11.7.3`,
+            .`rule Authentication-Info`,
+            .`rule Proxy-Authenticate`,
+            .`rule Proxy-Authentication-Info`,
+            .`rule WWW-Authenticate`,
+            .`rule challenge`
+        )
+    )
     func `the header value of authentication shows the replacement character`() throws {
         let realm = HTTP.Parameter(name: .init(unchecked: "realm"), octets: Self.octets(0xE9))
         let parameters = try HTTP.Authentication.Parameters([realm])

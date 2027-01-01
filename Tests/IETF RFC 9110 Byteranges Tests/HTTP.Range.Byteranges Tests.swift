@@ -28,7 +28,7 @@
             --THIS_STRING_SEPARATES--
             """
 
-        @Test func `15.3.7.2 the example is read and written back`() throws {
+        @Test(.tags(.`section 15.3.7.2`)) func `15.3.7.2 the example is read and written back`() throws {
             let read = try Byteranges(reading: .init(utf8: example), boundary: boundary)
             #expect(read.parts.count == 2)
             #expect(read.parts.first?.range == .init(positions: 500...999, completeLength: 8000))
@@ -40,7 +40,7 @@
             #expect(try Byteranges(reading: written, boundary: boundary) == read)
         }
 
-        @Test func `14.6 the example with another range unit keeps its Content-Range as sent`() throws {
+        @Test(.tags(.`section 14.6`)) func `14.6 the example with another range unit keeps its Content-Range as sent`() throws {
             let text = """
                 --THIS_STRING_SEPARATES\r
                 Content-Type: video/example\r
@@ -69,14 +69,14 @@
             #expect(part.contentRange.text == "bytes */8000")
         }
 
-        @Test func `14.6 the media type names the boundary`() {
+        @Test(.tags(.`section 14.6`)) func `14.6 the media type names the boundary`() {
             #expect(
                 Byteranges.mediaType(boundary: boundary).description
                     == "multipart/byteranges; boundary=THIS_STRING_SEPARATES"
             )
         }
 
-        @Test func `14.6 content that holds the boundary is not written, and a part needs a Content-Range`() throws {
+        @Test(.tags(.`section 14.6`)) func `14.6 content that holds the boundary is not written, and a part needs a Content-Range`() throws {
             let part = Byteranges.Part(
                 contentType: nil,
                 range: .init(unsatisfied: 1),

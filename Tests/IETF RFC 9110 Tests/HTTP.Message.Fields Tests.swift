@@ -3,7 +3,7 @@ import Testing
 
 @Suite
 struct `HTTP.Message.Fields Tests` {
-    @Test
+    @Test(.tags(.`section 6.5`, .`section 6.5.2`))
     func `header and trailer fields are read in order by index`() throws {
         let fields = [try HTTP.Field(name: "A", value: "1"), try HTTP.Field(name: "B", value: "2")]
         let headers = HTTP.Message.Headers(fields)

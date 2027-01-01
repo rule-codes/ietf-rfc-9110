@@ -10,14 +10,14 @@ import Testing
         IETF.RFC.`9110`.Retry(IETF.RFC.`9110`.Field.Value(unchecked: text), now: example)
     }
 
-    @Test func `a number of seconds is read, between spaces and tabs, and written back`() {
+    @Test(.tags(.`section 10.2.3`, .`rule Retry-After`, .`rule delay-seconds`)) func `a number of seconds is read, between spaces and tabs, and written back`() {
         #expect(Self.read("120") == .delay(120))
         #expect(Self.read(" \t0 \t") == .delay(0))
         #expect(IETF.RFC.`9110`.Field.Value(retry: .delay(120)).text == "120")
         #expect(Self.read(IETF.RFC.`9110`.Field.Value(retry: .delay(.max)).text) == .delay(.max))
     }
 
-    @Test func `each of the three date forms is read, and IMF-fixdate is written`() {
+    @Test(.tags(.`section 10.2.3`, .`rule Retry-After`, .`rule delay-seconds`)) func `each of the three date forms is read, and IMF-fixdate is written`() {
         for text in ["Sun, 06 Nov 1994 08:49:37 GMT", "Sunday, 06-Nov-94 08:49:37 GMT", "Sun Nov  6 08:49:37 1994"] {
             #expect(Self.read(text) == .date(Self.example))
         }
@@ -35,14 +35,14 @@ import Testing
         #expect(value?.wait(from: Self.example) == .seconds(Int64.max))
     }
 
-    @Test func `the wait of a date is counted from the moment given, and is zero when the date is not after it`() {
+    @Test(.tags(.`section 10.2.3`, .`rule Retry-After`, .`rule delay-seconds`)) func `the wait of a date is counted from the moment given, and is zero when the date is not after it`() {
         let epoch = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 0)
         #expect(Self.read("Fri, 31 Dec 9999 23:59:59 GMT")?.wait(from: epoch) == .seconds(253_402_300_799))
         #expect(IETF.RFC.`9110`.Retry.date(epoch).wait(from: Self.example) == .zero)
         #expect(IETF.RFC.`9110`.Retry.date(Self.example).wait(from: Self.example) == .zero)
     }
 
-    @Test func `a response states the moment of a date by its Date field`() {
+    @Test(.tags(.`section 6.6.1`, .`rule Date`)) func `a response states the moment of a date by its Date field`() {
         let asked = IETF.RFC.`9110`.Field(name: .retryAfter, value: .init(unchecked: "Sun, 06 Nov 1994 08:50:37 GMT"))
         let sent = IETF.RFC.`9110`.Field(dateTime: Self.example)
         #expect(IETF.RFC.`9110`.Retry.wait(in: [asked, sent]) == .seconds(60))

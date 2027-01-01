@@ -44,7 +44,7 @@
     @Suite
     struct `Coder Tests` {
 
-        @Test
+        @Test(.tags(.`section 5.6.6`, .`section 8.3.1`, .`rule media-type`, .`rule parameter`, .`rule parameter-name`, .`rule parameter-value`, .`rule parameters`, .`rule subtype`, .`rule type`))
         func `A media type with parameters round-trips as a range`() throws {
             let mediaType = try HTTP.MediaType("text/html; charset=utf-8")
             let range = HTTP.MediaRange(mediaType)
@@ -69,7 +69,7 @@
             #expect(HTTP.MediaRange.parse(mediaType.description)?.parameters == mediaType.parameters)
         }
 
-        @Test
+        @Test(.tags(.`rule ETag`, .`rule entity-tag`, .`rule opaque-tag`, .`rule weak`))
         func `An entity tag round-trips in both strengths`() throws {
             for tag in [HTTP.Representation.Validator.EntityTag.strong("abc"), HTTP.Representation.Validator.EntityTag.weak("abc")] {
                 var bytes: [Byte] = []
@@ -140,7 +140,7 @@
             #expect(try HTTP.Authentication.Challenge.coder.parse(&input) == challenge)
         }
 
-        @Test
+        @Test(.tags(.`section 11.4`, .`section 11.6.2`, .`section 11.7.2`, .`rule Authorization`, .`rule Proxy-Authorization`, .`rule credentials`))
         func `Credentials round-trip`() throws {
             let credentials = try HTTP.Authentication.Credentials.bearer("token123")
             var bytes: [Byte] = []
@@ -201,7 +201,7 @@
             #expect(String(decoding: buffer.map(\.bitPattern), as: UTF8.self) == "a, b=1, c=\"d e\"")
         }
 
-        @Test
+        @Test(.tags(.`section 5.6.3`, .`rule OWS`, .`rule RWS`))
         func `required white space is read and written as its canonical bytes`() throws {
             let coder = HTTP.RWS.Coder<ArraySlice<Byte>, [Byte]>()
             var input = [Byte](utf8: " \t x")[...]

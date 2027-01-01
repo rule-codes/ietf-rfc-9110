@@ -29,7 +29,7 @@ struct `HTTP.Negotiation Tests` {
         #expect(HTTP.Negotiation.QualityValue(-1) == nil)
     }
 
-    @Test(arguments: [(1000, "1"), (0, "0"), (500, "0.5"), (50, "0.05"), (5, "0.005"), (120, "0.12"), (999, "0.999")])
+    @Test(.tags(.`section 12.4.2`, .`rule qvalue`, .`rule weight`), arguments: [(1000, "1"), (0, "0"), (500, "0.5"), (50, "0.05"), (5, "0.005"), (120, "0.12"), (999, "0.999")])
     func `Quality value description drops trailing zeros`(_ thousandths: Int, _ expected: String) throws {
         let quality = try #require(HTTP.Negotiation.QualityValue(thousandths))
         #expect(quality.description == expected)
@@ -90,7 +90,7 @@ struct `HTTP.Negotiation Tests` {
         #expect(pref2.description.contains("q=0.9"))
     }
 
-    @Test(.hang)
+    @Test(.tags(.`section 12.1`), .hang)
     func `Select media type skips zero quality preferences`() async throws {
         let refused = HTTP.Negotiation.MediaTypePreference(
             range: .init(.json),
@@ -117,12 +117,12 @@ extension `HTTP.Negotiation Tests` {
             #expect(HTTP.Negotiation.EncodingPreference.best(of: offered, accepting: [HTTP.Negotiation.EncodingPreference(encoding: .gzip)]) == .gzip)
         }
 
-        @Test
+        @Test(.tags(.`section 12.4.3`))
         func `the wildcard accepts an encoding it does not name`() {
             #expect(HTTP.Negotiation.EncodingPreference.best(of: offered, accepting: [HTTP.Negotiation.EncodingPreference(encoding: "*")]) == .gzip)
         }
 
-        @Test
+        @Test(.tags(.`section 12.5.3`, .`rule Accept-Encoding`, .`rule codings`))
         func `an encoding weighted zero is refused and identity is left`() {
             #expect(HTTP.Negotiation.EncodingPreference.best(of: offered, accepting: [weighted(.gzip, 0)]) == .identity)
         }
@@ -137,24 +137,24 @@ extension `HTTP.Negotiation Tests` {
             #expect(HTTP.Negotiation.EncodingPreference.best(of: offered, accepting: [weighted(.brotli, 1000), weighted(.gzip, 800)]) == .gzip)
         }
 
-        @Test
+        @Test(.tags(.`section 12.1`))
         func `the higher weight wins between named encodings`() {
             let both: [HTTP.Representation.Encoding] = [.gzip, .brotli]
             #expect(HTTP.Negotiation.EncodingPreference.best(of: both, accepting: [weighted(.gzip, 500), weighted(.brotli, 900)]) == .brotli)
         }
 
-        @Test
+        @Test(.tags(.`section 12.4.3`))
         func `an encoding the request does not name is not chosen`() {
             #expect(HTTP.Negotiation.EncodingPreference.best(of: offered, accepting: [HTTP.Negotiation.EncodingPreference(encoding: .brotli)]) == .identity)
             #expect(HTTP.Negotiation.EncodingPreference.best(of: [.gzip], accepting: [HTTP.Negotiation.EncodingPreference(encoding: .brotli)]) == nil)
         }
 
-        @Test
+        @Test(.tags(.`section 12.5.3`, .`rule Accept-Encoding`, .`rule codings`))
         func `identity excluded by the wildcard leaves nothing`() {
             #expect(HTTP.Negotiation.EncodingPreference.best(of: [.identity], accepting: [weighted("*", 0)]) == nil)
         }
 
-        @Test
+        @Test(.tags(.`section 12.5.3`, .`rule Accept-Encoding`, .`rule codings`))
         func `no preferences leave identity only`() {
             #expect(HTTP.Negotiation.EncodingPreference.best(of: offered, accepting: []) == .identity)
         }
@@ -168,7 +168,7 @@ extension `HTTP.Negotiation Tests` {
             HTTP.Negotiation.LanguagePreference(language: .init(unchecked: range), quality: HTTP.Negotiation.QualityValue(thousandths) ?? .default)
         }
 
-        @Test
+        @Test(.tags(.`section 12.1`))
         func `The highest q-value wins`() {
             let preferences = [preference("fr", 500), preference("de", 900), preference("en", 100)]
             #expect(HTTP.Negotiation.LanguagePreference.best(of: ["en", "fr", "de"], accepting: preferences) == "de")
@@ -194,7 +194,7 @@ extension `HTTP.Negotiation Tests` {
             #expect(HTTP.Negotiation.LanguagePreference.best(of: ["en-GB"], accepting: [preference("EN-gb")]) == "en-GB")
         }
 
-        @Test
+        @Test(.tags(.`section 12.4.3`))
         func `The wildcard matches anything`() {
             #expect(HTTP.Negotiation.LanguagePreference.best(of: ["nl"], accepting: [preference("*", 300)]) == "nl")
         }

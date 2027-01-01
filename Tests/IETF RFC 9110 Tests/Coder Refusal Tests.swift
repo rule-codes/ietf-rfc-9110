@@ -20,6 +20,7 @@
 
     extension `Coder Refusal Tests` {
         @Test(
+            .tags(.`rule quoted-string`),
             arguments: [
                 ("a", .expectedOpenQuote),
                 ("\"a", .unexpectedEndOfInput),
@@ -57,6 +58,7 @@
         }
 
         @Test(
+            .tags(.`section 5.6.6`, .`rule parameter`, .`rule parameter-name`, .`rule parameter-value`, .`rule parameters`),
             arguments: [
                 ("=b", .expectedName(.empty)),
                 ("a", .expectedEquals),
@@ -118,7 +120,7 @@
             #expect(Self.text(buffer) == "*/*")
         }
 
-        @Test
+        @Test(.tags(.`section 12.4.2`, .`rule qvalue`, .`rule weight`))
         func `a weighted value is written with its weight, and without when that is 1`() throws {
             let weighted = HTTP.Negotiation.Weighted(HTTP.Token.coder)
             let half = try #require(HTTP.Negotiation.QualityValue(500))
@@ -142,7 +144,7 @@
             #expect(Self.text(Array(input)) == ";level=1")
         }
 
-        @Test
+        @Test(.tags(.`section 12.4.2`, .`rule qvalue`, .`rule weight`))
         func `every quality is read as it is written`() {
             for thousandths in 0...1000 {
                 let quality = HTTP.Negotiation.QualityValue(thousandths)
@@ -150,7 +152,7 @@
             }
         }
 
-        @Test(arguments: ["", "2", "x", "1.001", "1.5", "0.1234", "0.5x", ".5"])
+        @Test(.tags(.`section 12.4.2`, .`rule qvalue`, .`rule weight`), arguments: ["", "2", "x", "1.001", "1.5", "0.1234", "0.5x", ".5"])
         func `text outside the grammar is no quality`(_ text: String) {
             #expect(HTTP.Negotiation.QualityValue.parse(text) == nil)
         }
@@ -164,7 +166,7 @@
             }
         }
 
-        @Test
+        @Test(.tags(.`section 5.6.1`, .`section 5.6.1.1`))
         func `the elements of a list are written with a comma and a space between them`() throws {
             var buffer: [Byte] = []
             try HTTP.Field.Value.List(HTTP.Token.coder).serialize(["a", "b", "c"].map(HTTP.Token.init(unchecked:)), into: &buffer)
@@ -235,7 +237,7 @@
             #expect(HTTP.Authentication.Challenge.parse(list: "Basic a=b c") == nil)
         }
 
-        @Test
+        @Test(.tags(.`section 11.1`, .`rule auth-scheme`))
         func `a scheme or a parameter name that is no token is not written`() throws {
             #expect(throws: HTTP.Authentication.Error.unwritable(.invalidCharacter(0x20))) {
                 var buffer: [Byte] = []
@@ -354,7 +356,7 @@
             #expect(Self.text(Array(input)) == ", /")
         }
 
-        @Test
+        @Test(.tags(.`section 5.6.3`, .`section 12.4.2`, .`rule OWS`, .`rule RWS`, .`rule qvalue`, .`rule weight`))
         func `white space may stand before a weight and around the equals sign of a directive`() throws {
             var input = Self.bytes("gzip ;q=0.5")[...]
             #expect(try HTTP.Negotiation.Weighted(HTTP.Token.coder).parse(&input).quality.thousandths == 500)
@@ -368,7 +370,7 @@
             #expect(try coder.parse(&input).value == nil)
         }
 
-        @Test
+        @Test(.tags(.`section 5.6.3`, .`rule OWS`, .`rule RWS`))
         func `white space, a delimiter and a weight are written as their coders state`() throws {
             var buffer: [Byte] = []
             HTTP.OWS.Coder<ArraySlice<Byte>, [Byte]>(canonical: Self.bytes(" ")).serialize((), into: &buffer)

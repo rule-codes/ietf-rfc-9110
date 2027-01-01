@@ -15,7 +15,7 @@
             #expect(encodings[0] == .gzip)
         }
 
-        @Test(.hang)
+        @Test(.tags(.`section 8.4`, .`rule Content-Encoding`), .hang)
         func `Parse multiple encodings`() async throws {
             let encodings = HTTP.Representation.Encoding.parse("gzip, deflate")
 
@@ -42,7 +42,7 @@
 
     }
     extension `HTTP.Representation.Encoding.Coder Tests` {
-        @Test
+        @Test(.tags(.`section 8.5`, .`rule Content-Language`))
         func `a language list is read token by token`() {
             #expect(HTTP.Representation.Language.parse("en, ,NL") == [.english, .dutch])
             #expect(HTTP.Representation.Language.parse("@").isEmpty)

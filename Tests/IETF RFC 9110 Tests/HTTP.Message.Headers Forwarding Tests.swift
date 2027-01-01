@@ -3,7 +3,7 @@ import Testing
 
 @Suite
 struct `HTTP.Message.Headers Forwarding Tests` {
-    @Test
+    @Test(.tags(.`section 7.6`, .`section 7.6.1`, .`rule Connection`, .`rule connection-option`))
     func `Connection, what it names and the hop fields are not forwarded`() throws {
         let headers: HTTP.Message.Headers = [
             try .init(name: "Connection", value: "upgrade, X-Hop"),
@@ -25,7 +25,7 @@ struct `HTTP.Message.Headers Forwarding Tests` {
 }
 
 extension `HTTP.Message.Headers Forwarding Tests` {
-    @Test
+    @Test(.tags(.`section 7.6`, .`section 7.6.1`, .`rule Connection`, .`rule connection-option`))
     func `an empty member of Connection names nothing`() throws {
         let kept = try HTTP.Field(name: "B", value: "2")
         let headers: HTTP.Message.Headers = [

@@ -14,7 +14,7 @@ struct `HTTP.Field.Value Tests` {
 }
 
 extension `HTTP.Field.Value Tests` {
-    @Test(arguments: UInt8.min...UInt8.max)
+    @Test(.tags(.`section 5.5`, .`rule field-content`, .`rule field-value`, .`rule field-vchar`), arguments: UInt8.min...UInt8.max)
     func `each octet alone is kept, dropped as white space or refused`(_ octet: UInt8) throws {
         let bytes = Self.octets(octet)
         if Self.isForbidden(octet) {
@@ -27,7 +27,7 @@ extension `HTTP.Field.Value Tests` {
         }
     }
 
-    @Test(arguments: UInt8.min...UInt8.max)
+    @Test(.tags(.`section 5.5`, .`rule field-content`, .`rule field-value`, .`rule field-vchar`, .`rule obs-text`), arguments: UInt8.min...UInt8.max)
     func `each octet in the middle is kept or refused`(_ octet: UInt8) throws {
         let bytes = Self.octets(0x61, octet, 0x62)
         if Self.isForbidden(octet) {
@@ -60,13 +60,13 @@ extension `HTTP.Field.Value Tests` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 5.5`, .`rule field-content`, .`rule field-value`, .`rule field-vchar`))
     func `a received value has a space in the place of each forbidden octet`() {
         let value = HTTP.Field.Value(received: Self.octets(0x0A, 0x61, 0x0D, 0x0A, 0x00, 0x62, 0x00))
         #expect(value.text == "a   b")
     }
 
-    @Test
+    @Test(.tags(.`rule obs-text`))
     func `octets that are not UTF-8 come back as they came`() throws {
         let bytes = Self.octets(0x63, 0x61, 0x66, 0xE9, 0xFF)
         let value = try HTTP.Field.Value(bytes)

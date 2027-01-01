@@ -28,7 +28,7 @@ struct `HTTP.Authentication Tests` {
         #expect(HTTP.Authentication.Scheme.oauth.name == "OAuth")
     }
 
-    @Test(.hang)
+    @Test(.tags(.`section 11.1`, .`rule auth-scheme`), .hang)
     func `Scheme equality (case-insensitive)`() async throws {
         let basic1 = HTTP.Authentication.Scheme("Basic")
         let basic2 = HTTP.Authentication.Scheme("basic")

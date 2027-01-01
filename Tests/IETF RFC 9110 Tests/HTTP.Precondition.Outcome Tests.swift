@@ -30,7 +30,7 @@
             return HTTP.Precondition.evaluate(request, against: selected)
         }
 
-        @Test
+        @Test(.tags(.`section 13.1.2`, .`section 13.2.2`, .`rule If-None-Match`))
         func `If-None-Match gives 304 to GET and HEAD and 412 to other methods`() throws {
             let lines = [("If-None-Match", "W/\"a\"")]
             #expect(try Self.outcome(.get, lines) == .notModified)
@@ -45,7 +45,7 @@
             #expect(try Self.outcome(.put, [("If-Match", "\"b\""), ("If-Match", "\"a\"")]) == .proceed)
         }
 
-        @Test
+        @Test(.tags(.`section 13.1.1`, .`section 13.2.2`, .`rule If-Match`))
         func `If-Match comes first and refuses what is no list`() throws {
             #expect(try Self.outcome(.get, [("If-Match", "\"b\""), ("If-None-Match", "\"a\"")]) == .failed)
             #expect(try Self.outcome(.put, [("If-Match", "nonsense")]) == .failed)
@@ -53,14 +53,14 @@
             #expect(try Self.outcome(.put, [("If-None-Match", "nonsense")]) == .proceed)
         }
 
-        @Test
+        @Test(.tags(.`section 13.1.4`, .`section 13.2.2`, .`rule If-Unmodified-Since`))
         func `If-Unmodified-Since counts only without If-Match`() throws {
             #expect(try Self.outcome(.put, [("If-Unmodified-Since", Self.earlier)]) == .failed)
             #expect(try Self.outcome(.put, [("If-Unmodified-Since", Self.same)]) == .proceed)
             #expect(try Self.outcome(.put, [("If-Match", "\"a\""), ("If-Unmodified-Since", Self.earlier)]) == .proceed)
         }
 
-        @Test
+        @Test(.tags(.`section 13.1.3`, .`section 13.2.2`, .`rule If-Modified-Since`))
         func `If-Modified-Since counts only for GET and HEAD without If-None-Match`() throws {
             let lines = [("If-Modified-Since", Self.same)]
             #expect(try Self.outcome(.get, lines) == .notModified)
@@ -69,19 +69,19 @@
             #expect(try Self.outcome(.get, lines + [("If-None-Match", "\"b\"")]) == .proceed)
         }
 
-        @Test
+        @Test(.tags(.`section 13.1.3`, .`section 13.1.4`, .`rule If-Modified-Since`, .`rule If-Unmodified-Since`))
         func `an invalid date or a list of dates is ignored`() throws {
             #expect(try Self.outcome(.get, [("If-Modified-Since", "yesterday")]) == .proceed)
             #expect(try Self.outcome(.get, [("If-Modified-Since", Self.same), ("If-Modified-Since", Self.same)]) == .proceed)
             #expect(try Self.outcome(.put, [("If-Unmodified-Since", "\(Self.earlier), \(Self.earlier)")]) == .proceed)
         }
 
-        @Test(arguments: [HTTP.Method.connect, .options, .trace])
+        @Test(.tags(.`section 13.2.1`), arguments: [HTTP.Method.connect, .options, .trace])
         func `preconditions are ignored for methods that select no representation`(_ method: HTTP.Method) throws {
             #expect(try Self.outcome(method, [("If-Match", "\"b\""), ("If-None-Match", "*")]) == .proceed)
         }
 
-        @Test
+        @Test(.tags(.`section 13.1.5`, .`section 13.2.2`, .`rule If-Range`))
         func `If-Range ignores Range on a mismatch and counts only for GET with Range`() throws {
             let range = ("Range", "bytes=0-1")
             #expect(try Self.outcome(.get, [range, ("If-Range", "\"a\"")]) == .proceed)

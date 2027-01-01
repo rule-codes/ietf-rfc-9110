@@ -4,7 +4,7 @@ import Testing
 
 @Suite
 struct `HTTP.Content.Length Tests` {
-    @Test
+    @Test(.tags(.`section 8.6`, .`rule Content-Length`))
     func `a length is read and written`() throws {
         let length = try #require(try HTTP.Content.Length([HTTP.Field.Value(unchecked: "3495")]))
         #expect(length.count == 3495)
@@ -12,7 +12,7 @@ struct `HTTP.Content.Length Tests` {
         #expect(try HTTP.Content.Length([HTTP.Field.Value]()) == nil)
     }
 
-    @Test
+    @Test(.tags(.`section 8.6`, .`rule Content-Length`))
     func `a repeated equal value is one value`() throws {
         let headers: HTTP.Message.Headers = [
             .init(name: .contentLength, value: .init(unchecked: "42, 042")),
@@ -21,7 +21,7 @@ struct `HTTP.Content.Length Tests` {
         #expect(try HTTP.Content.Length(headers)?.count == 42)
     }
 
-    @Test
+    @Test(.tags(.`section 2.3`, .`section 8.6`, .`rule Content-Length`))
     func `differing, malformed and very large values are refused`() {
         #expect(throws: HTTP.Content.Length.Error.conflicting(["1", "2"])) {
             try HTTP.Content.Length([HTTP.Field.Value(unchecked: "1, 2")])
@@ -39,7 +39,7 @@ struct `HTTP.Content.Length Tests` {
 }
 
 extension `HTTP.Content.Length Tests` {
-    @Test(arguments: ["0", "000"])
+    @Test(.tags(.`section 8.6`, .`rule Content-Length`), arguments: ["0", "000"])
     func `zero is a length, however many digits it has`(_ text: String) throws {
         #expect(try HTTP.Content.Length([HTTP.Field.Value(unchecked: text)])?.count == 0)
     }

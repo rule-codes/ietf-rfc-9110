@@ -6,7 +6,7 @@ import Testing
 @Suite
 struct `HTTP.Host Tests` {
 
-    @Test
+    @Test(.tags(.`section 7.2`, .`rule Host`))
     func `A registered name with no port`() throws {
         let host = try HTTP.Host("Example.COM")
         #expect(host.host == .registeredName("example.com"))
@@ -15,7 +15,7 @@ struct `HTTP.Host Tests` {
         #expect(host.authority.host == host.host)
     }
 
-    @Test
+    @Test(.tags(.`section 7.2`, .`rule Host`))
     func `A registered name with a port`() throws {
         let host = try HTTP.Host("example.com:8080")
         #expect(host.host == .registeredName("example.com"))
@@ -38,7 +38,7 @@ struct `HTTP.Host Tests` {
         #expect(host.port == nil)
     }
 
-    @Test
+    @Test(.tags(.`section 7.2`, .`rule Host`))
     func `An IPv6 literal in brackets with a port`() throws {
         let host = try HTTP.Host("[2001:db8::1]:8443")
         #expect(host.host.ipv6Address != nil)
@@ -56,13 +56,13 @@ struct `HTTP.Host Tests` {
         #expect(throws: HTTP.Host.Error.empty) { try HTTP.Host("") }
     }
 
-    @Test
+    @Test(.tags(.`section 7.2`, .`rule Host`))
     func `User information is refused`() {
         #expect(throws: HTTP.Host.Error.userinfo("user@example.com")) { try HTTP.Host("user@example.com") }
         #expect(throws: HTTP.Host.Error.userinfo("u:p@example.com:80")) { try HTTP.Host("u:p@example.com:80") }
     }
 
-    @Test(arguments: ["example.com/", "example.com/a", "example.com:80/a", "example.com?q", "example.com#f"])
+    @Test(.tags(.`section 7.2`, .`rule Host`), arguments: ["example.com/", "example.com/a", "example.com:80/a", "example.com?q", "example.com#f"])
     func `A path, query or fragment is refused`(_ value: String) {
         #expect(throws: HTTP.Host.Error.path(value)) { try HTTP.Host(value) }
     }

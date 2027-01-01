@@ -11,7 +11,7 @@ struct `HTTP.MediaType Tests` {
         #expect(mediaType == .html)
     }
 
-    @Test
+    @Test(.tags(.`section 8.3.1`, .`rule media-type`, .`rule subtype`, .`rule type`))
     func `A media range contains the media types it describes`() throws {
         #expect(HTTP.MediaRange.any.contains(.json))
         #expect(HTTP.MediaRange(type: .application).contains(.json))

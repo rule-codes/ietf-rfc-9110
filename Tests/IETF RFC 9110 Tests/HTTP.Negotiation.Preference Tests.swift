@@ -26,7 +26,7 @@ struct `HTTP.Negotiation.Preference Tests` {
         #expect(HTTP.Negotiation.LanguagePreference.lookup(of: ["nl"], accepting: Array(ranges.prefix(1))) == nil)
     }
 
-    @Test
+    @Test(.tags(.`section 8.3.2`))
     func `the charset of a media range is compared without case, another parameter with it`() throws {
         func range(_ name: String, _ value: String) throws -> HTTP.MediaRange {
             HTTP.MediaRange(try media(name, value))
@@ -38,7 +38,7 @@ struct `HTTP.Negotiation.Preference Tests` {
         #expect(try !range("version", "A").contains(try media("version", "a")))
     }
 
-    @Test
+    @Test(.tags(.`section 12.1`))
     func `media types are chosen by quality, and in the order offered at the same quality`() throws {
         let names = ["a", "b", "c", "d"]
         let offered = try names.map { HTTP.MediaType(type: try .init("x"), subtype: try .init($0), parameters: []) }
@@ -66,7 +66,7 @@ extension `HTTP.Negotiation.Preference Tests` {
 }
 
 extension `HTTP.Negotiation.Preference Tests` {
-    @Test
+    @Test(.tags(.`section 8.3.2`, .`section 12.4.3`, .`section 12.5.2`, .`rule Accept-Charset`))
     func `a charset is chosen by its quality, and the wildcard stands for those not named`() {
         let preferences: [HTTP.Negotiation.CharsetPreference] = [
             .init(charset: "ISO-8859-5", quality: half), .init(charset: "ascii", quality: .zero), .init(charset: "*"),

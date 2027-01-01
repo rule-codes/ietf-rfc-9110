@@ -9,7 +9,7 @@
     @Suite
     struct `HTTP.MediaType.Coder Tests` {
 
-        @Test
+        @Test(.tags(.`section 8.3.1`, .`rule media-type`, .`rule subtype`, .`rule type`))
         func `A media type parses with its parameters`() throws {
             let mediaType = try HTTP.MediaType("text/html; charset=\"utf-8\"; level=1")
             #expect(mediaType.type == .text)
@@ -41,7 +41,7 @@
         }
     }
     extension `HTTP.MediaType.Coder Tests` {
-        @Test
+        @Test(.tags(.`section 12.5.1`, .`rule Accept`, .`rule media-range`))
         func `a media range is read, refused when a wildcard type names a subtype, and written back`() throws {
             let any = try #require(HTTP.MediaRange.parse("*/*"))
             let html = try #require(HTTP.MediaRange.parse("text/html;level=1"))

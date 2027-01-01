@@ -15,7 +15,7 @@ struct `HTTP.Negotiation.Vary Tests` {
         #expect(!vary.variesOnAllAspects)
     }
 
-    @Test(.hang)
+    @Test(.tags(.`section 12.4.3`), .hang)
     func `Vary.all - varies on all aspects`() async throws {
         let vary = HTTP.Negotiation.Vary.all
 
@@ -23,7 +23,7 @@ struct `HTTP.Negotiation.Vary Tests` {
         #expect(vary.variesOnAllAspects)
     }
 
-    @Test(.hang)
+    @Test(.tags(.`section 12.5.5`, .`rule Vary`), .hang)
     func `Header value - field names`() async throws {
         let vary = HTTP.Negotiation.Vary(fieldNames: ["Accept-Encoding", "Accept-Language"])
 
@@ -87,7 +87,7 @@ struct `HTTP.Negotiation.Vary Tests` {
         #expect(result == false)
     }
 
-    @Test(.hang)
+    @Test(.tags(.`section 12.5.5`, .`rule Vary`), .hang)
     func `matches - all aspects never matches`() async throws {
         let vary = HTTP.Negotiation.Vary.all
 
@@ -168,7 +168,7 @@ struct `HTTP.Negotiation.Vary Tests` {
 }
 
 extension `HTTP.Negotiation.Vary Tests` {
-    @Test
+    @Test(.tags(.`section 12.5.5`, .`rule Vary`))
     func `matches - field names are compared without case`() {
         let vary: HTTP.Negotiation.Vary = ["Accept-Encoding"]
         #expect(!vary.matches(requestHeaders: ["Accept-Encoding": "br"], cachedRequestHeaders: ["Accept-Encoding": "gzip"]))

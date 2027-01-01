@@ -3,7 +3,7 @@ import Testing
 
 @Suite
 struct `HTTP.Method Tests` {
-    @Test
+    @Test(.tags(.`section 9.2.1`, .`section 9.2.2`, .`section 9.2.3`))
     func `Standard methods retain their semantics`() {
         #expect(HTTP.Method.get.isSafe)
         #expect(HTTP.Method.get.isIdempotent)
@@ -14,6 +14,21 @@ struct `HTTP.Method Tests` {
 
 extension `HTTP.Method Tests` {
     @Test(
+        .tags(
+            .`section 9.1`,
+            .`section 9.2.1`,
+            .`section 9.2.2`,
+            .`section 9.2.3`,
+            .`section 9.3.1`,
+            .`section 9.3.2`,
+            .`section 9.3.3`,
+            .`section 9.3.4`,
+            .`section 9.3.5`,
+            .`section 9.3.6`,
+            .`section 9.3.7`,
+            .`section 9.3.8`,
+            .`rule method`
+        ),
         arguments: [
             (.get, "GET", true, true, true),
             (.head, "HEAD", true, true, true),
@@ -43,7 +58,7 @@ extension `HTTP.Method Tests` {
         #expect(HTTP.Method.allCases.contains(method))
     }
 
-    @Test(arguments: ["", "GE T", "GET\r\n", "a/b", "é"])
+    @Test(.tags(.`section 9.1`, .`rule method`), arguments: ["", "GE T", "GET\r\n", "a/b", "é"])
     func `text that is no token makes no method`(_ text: String) {
         #expect(HTTP.Method(rawValue: text) == nil)
     }
@@ -79,7 +94,7 @@ extension `HTTP.Method Tests` {
 }
 
 extension `HTTP.Method Tests` {
-    @Test
+    @Test(.tags(.`section 9.1`, .`rule method`))
     func `a method that is not registered promises nothing`() {
         let purge = HTTP.Method(rawValue: "PURGE")
         #expect(purge?.rawValue == "PURGE")

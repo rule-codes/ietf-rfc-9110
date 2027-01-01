@@ -6,7 +6,23 @@ import Testing
 struct `HTTP.Date Tests` {
     static let now = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 1_798_000_000)
 
-    @Test
+    @Test(
+        .tags(
+            .`section 5.6.7`,
+            .`rule GMT`,
+            .`rule HTTP-date`,
+            .`rule IMF-fixdate`,
+            .`rule day`,
+            .`rule day-name`,
+            .`rule hour`,
+            .`rule minute`,
+            .`rule month`,
+            .`rule obs-date`,
+            .`rule second`,
+            .`rule time-of-day`,
+            .`rule year`
+        )
+    )
     func `Header value format - IMF-fixdate`() async throws {
         let httpDate = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 784_111_777)
 
@@ -19,7 +35,23 @@ struct `HTTP.Date Tests` {
         #expect(!headerValue.contains("+0000"))
     }
 
-    @Test
+    @Test(
+        .tags(
+            .`section 5.6.7`,
+            .`rule GMT`,
+            .`rule HTTP-date`,
+            .`rule IMF-fixdate`,
+            .`rule day`,
+            .`rule day-name`,
+            .`rule hour`,
+            .`rule minute`,
+            .`rule month`,
+            .`rule obs-date`,
+            .`rule second`,
+            .`rule time-of-day`,
+            .`rule year`
+        )
+    )
     func `Parse IMF-fixdate format`() async throws {
         let field = try HTTP.Field(name: "Date", value: "Sun, 06 Nov 1994 08:49:37 GMT")
         let parsed = field.dateTime(now: Self.now)
@@ -31,7 +63,7 @@ struct `HTTP.Date Tests` {
         #expect(diff < 1)
     }
 
-    @Test
+    @Test(.tags(.`section 5.6.7`, .`rule HTTP-date`, .`rule date2`, .`rule day-name-l`, .`rule obs-date`, .`rule rfc850-date`))
     func `Parse RFC 850 format (obsolete)`() async throws {
 
         let field = try HTTP.Field(name: "Date", value: "Sunday, 06-Nov-94 08:49:37 GMT")
@@ -43,7 +75,7 @@ struct `HTTP.Date Tests` {
         #expect(abs(parsed!.secondsSinceEpoch - expectedTimestamp) < 1)
     }
 
-    @Test
+    @Test(.tags(.`section 5.6.7`, .`rule HTTP-date`, .`rule date3`, .`rule obs-date`))
     func `Parse asctime format (obsolete)`() async throws {
 
         let field = try HTTP.Field(name: "Date", value: "Sun Nov  6 08:49:37 1994")
@@ -64,7 +96,7 @@ struct `HTTP.Date Tests` {
         )
     }
 
-    @Test
+    @Test(.tags(.`section 6.6.1`, .`section 8.8.2`, .`section 8.8.2.1`, .`rule Date`, .`rule Last-Modified`))
     func `Round trip - format and parse`() async throws {
         let original = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 784_111_777)
 
@@ -80,13 +112,16 @@ struct `HTTP.Date Tests` {
         HTTP.Field.Value(unchecked: text).dateTime(now: now)
     }
 
-    @Test(arguments: [
-        ("Monday, 24-Dec-76 12:00:00 GMT", 2076),
-        ("Friday, 31-Dec-76 12:00:00 GMT", 1976),
-        ("Saturday, 01-Jan-77 00:00:00 GMT", 1977),
-        ("Saturday, 01-Jan-00 00:00:00 GMT", 2000),
-        ("Thursday, 24-Dec-26 00:00:00 GMT", 2026),
-    ])
+    @Test(
+        .tags(.`section 5.6.7`, .`rule HTTP-date`, .`rule date2`, .`rule day-name-l`, .`rule obs-date`, .`rule rfc850-date`),
+        arguments: [
+            ("Monday, 24-Dec-76 12:00:00 GMT", 2076),
+            ("Friday, 31-Dec-76 12:00:00 GMT", 1976),
+            ("Saturday, 01-Jan-77 00:00:00 GMT", 1977),
+            ("Saturday, 01-Jan-00 00:00:00 GMT", 2000),
+            ("Thursday, 24-Dec-26 00:00:00 GMT", 2026),
+        ]
+    )
     func `a two-digit year more than 50 years ahead is the most recent past year with those digits`(_ text: String, year: Int) throws {
         let now = try #require(Self.read("Thu, 24 Dec 2026 12:00:00 GMT"))
         #expect(Self.read(text, now: now)?.components.year == year)
@@ -99,7 +134,7 @@ struct `HTTP.Date Tests` {
         #expect(Self.read("Friday, 06-Nov-20 08:49:37 GMT", now: early)?.components.year == 1920)
     }
 
-    @Test
+    @Test(.tags(.`rule GMT`, .`rule IMF-fixdate`, .`rule day`, .`rule day-name`, .`rule hour`, .`rule minute`, .`rule month`, .`rule second`, .`rule time-of-day`, .`rule year`))
     func `a leap second is the second after 59`() throws {
         let before = try #require(Self.read("Sat, 31 Dec 2016 23:59:59 GMT"))
         let leap = try #require(Self.read("Sat, 31 Dec 2016 23:59:60 GMT"))
@@ -109,18 +144,21 @@ struct `HTTP.Date Tests` {
 }
 
 extension `HTTP.Date Tests` {
-    @Test(arguments: [
-        (0, "Thu, 01 Jan 1970 00:00:00 GMT"),
-        (-1, "Wed, 31 Dec 1969 23:59:59 GMT"),
-        (-62_135_596_800, "Mon, 01 Jan 0001 00:00:00 GMT"),
-        (253_402_300_799, "Fri, 31 Dec 9999 23:59:59 GMT"),
-    ])
+    @Test(
+        .tags(.`rule GMT`, .`rule IMF-fixdate`, .`rule day`, .`rule day-name`, .`rule hour`, .`rule minute`, .`rule month`, .`rule second`, .`rule time-of-day`, .`rule year`),
+        arguments: [
+            (0, "Thu, 01 Jan 1970 00:00:00 GMT"),
+            (-1, "Wed, 31 Dec 1969 23:59:59 GMT"),
+            (-62_135_596_800, "Mon, 01 Jan 0001 00:00:00 GMT"),
+            (253_402_300_799, "Fri, 31 Dec 9999 23:59:59 GMT"),
+        ]
+    )
     func `a moment is written with two digits a part and four for the year`(_ seconds: Int64, _ text: String) {
         let moment = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: seconds)
         #expect(HTTP.Field.Value(dateTime: moment).text == text)
     }
 
-    @Test
+    @Test(.tags(.`rule GMT`, .`rule IMF-fixdate`, .`rule day`, .`rule day-name`, .`rule hour`, .`rule minute`, .`rule month`, .`rule second`, .`rule time-of-day`, .`rule year`))
     func `a moment in another zone is written in GMT`() {
         let moment = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 784_111_777, timezoneOffsetSeconds: -5 * 3600)
         #expect(HTTP.Field.Value(dateTime: moment).text == "Sun, 06 Nov 1994 08:49:37 GMT")
@@ -128,11 +166,28 @@ extension `HTTP.Date Tests` {
 }
 
 extension `HTTP.Date Tests` {
-    @Test(arguments: [
-        "Sun, 06 Nov 1994 08:49:37 UTC", "Sun, 06 Nov 94 08:49:37 GMT", "Sun, 06 Abc 1994 08:49:37 GMT", "Sun, 32 Jan 1994 08:49:37 GMT",
-        "Sunday, 06-Nov-94 08:49:37 UTC", "Sunday, 06-Nov-1994 08:49:37 GMT", "Sunday, 06-Nov 08:49:37 GMT", "Sunday, 06-Nov-94 08:49:37",
-        "Sun Nov 6 08:49:37 94", "Sun Nov 6 08:49:37", "Sun Nov 6 08:49:xx 1994", "Sun Nov 6 08:49 1994",
-    ])
+    @Test(
+        .tags(
+            .`section 5.6.7`,
+            .`rule GMT`,
+            .`rule HTTP-date`,
+            .`rule IMF-fixdate`,
+            .`rule day`,
+            .`rule day-name`,
+            .`rule hour`,
+            .`rule minute`,
+            .`rule month`,
+            .`rule obs-date`,
+            .`rule second`,
+            .`rule time-of-day`,
+            .`rule year`
+        ),
+        arguments: [
+            "Sun, 06 Nov 1994 08:49:37 UTC", "Sun, 06 Nov 94 08:49:37 GMT", "Sun, 06 Abc 1994 08:49:37 GMT", "Sun, 32 Jan 1994 08:49:37 GMT",
+            "Sunday, 06-Nov-94 08:49:37 UTC", "Sunday, 06-Nov-1994 08:49:37 GMT", "Sunday, 06-Nov 08:49:37 GMT", "Sunday, 06-Nov-94 08:49:37",
+            "Sun Nov 6 08:49:37 94", "Sun Nov 6 08:49:37", "Sun Nov 6 08:49:xx 1994", "Sun Nov 6 08:49 1994",
+        ]
+    )
     func `a date outside the three forms is not read`(_ text: String) {
         #expect(Self.read(text) == nil)
     }
@@ -145,7 +200,7 @@ extension `HTTP.Date Tests` {
         #expect(Self.read("Sunday, 06-Nov-94 08:49:37 GMT", now: now) == nil)
     }
 
-    @Test
+    @Test(.tags(.`rule GMT`, .`rule IMF-fixdate`, .`rule day`, .`rule day-name`, .`rule hour`, .`rule minute`, .`rule month`, .`rule second`, .`rule time-of-day`, .`rule year`))
     func `a year is four digits, without a sign`() {
         #expect(Self.read("Sun, 06 Nov -994 08:49:37 GMT") == nil)
         #expect(Self.read("Sat, 01 Jan 0000 00:00:00 GMT")?.components.year == 0)
@@ -163,7 +218,7 @@ extension `HTTP.Date Tests` {
 }
 
 extension `HTTP.Date Tests` {
-    @Test
+    @Test(.tags(.`section 8.8.2`, .`section 8.8.2.1`, .`rule Last-Modified`))
     func `Last-Modified is never written later than the Date`() {
         let date = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 784_111_777)
         let later = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 784_111_778)

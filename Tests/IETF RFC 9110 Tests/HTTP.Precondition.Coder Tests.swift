@@ -9,28 +9,28 @@
 
         static let now = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 1_798_000_000)
 
-        @Test(.hang)
+        @Test(.tags(.`section 13.1.3`, .`rule If-Modified-Since`), .hang)
         func `Parse If-Modified-Since as an HTTP-date`() async throws {
             let precondition = HTTP.Precondition.parseIfModifiedSince("Sun, 06 Nov 1994 08:49:37 GMT", now: Self.now)
 
             #expect(precondition == .ifModifiedSince(IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 784_111_777)))
         }
 
-        @Test(.hang)
+        @Test(.tags(.`section 13.1.4`, .`rule If-Unmodified-Since`), .hang)
         func `Parse If-Unmodified-Since as an HTTP-date`() async throws {
             let precondition = HTTP.Precondition.parseIfUnmodifiedSince("Sun, 06 Nov 1994 08:49:37 GMT", now: Self.now)
 
             #expect(precondition == .ifUnmodifiedSince(IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 784_111_777)))
         }
 
-        @Test(.hang)
+        @Test(.tags(.`section 13.1.5`, .`rule If-Range`), .hang)
         func `Parse If-Range as an HTTP-date`() async throws {
             let precondition = HTTP.Precondition.parseIfRange("Sun, 06 Nov 1994 08:49:37 GMT", now: Self.now)
 
             #expect(precondition == .ifRange(.lastModified(IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 784_111_777))))
         }
 
-        @Test(.hang)
+        @Test(.tags(.`section 13.1.5`, .`rule If-Range`), .hang)
         func `Parse If-Range as an entity tag`() async throws {
             let precondition = HTTP.Precondition.parseIfRange("\"xyzzy\"", now: Self.now)
 
@@ -59,7 +59,7 @@
         }
     }
     extension `HTTP.Precondition.Coder Tests` {
-        @Test
+        @Test(.tags(.`section 8.8.1`, .`section 13`, .`section 13.1`, .`section 13.1.1`, .`section 13.1.2`, .`rule If-Match`, .`rule If-None-Match`))
         func `entity tag preconditions compare the listed tags with the current one`() {
             let current = HTTP.Representation.Validator.EntityTag.strong("a")
             let other = HTTP.Representation.Validator.EntityTag.strong("b")
@@ -77,7 +77,7 @@
             #expect(!HTTP.Precondition.ifRange(.entityTag(current)).evaluate(against: nil))
         }
 
-        @Test
+        @Test(.tags(.`section 13.1.1`, .`section 13.1.2`, .`rule If-Match`, .`rule If-None-Match`))
         func `a wildcard asks whether a current representation exists`() {
             let untagged = HTTP.Precondition.Selected()
             #expect(HTTP.Precondition.ifMatch(.any).evaluate(against: untagged))
@@ -95,7 +95,7 @@
             #expect(!HTTP.Precondition.ifMatch(.listed([.strong("*")])).evaluate(against: HTTP.Precondition.Selected(entityTag: .strong("a"))))
         }
 
-        @Test
+        @Test(.tags(.`section 13.1.1`, .`section 13.1.2`, .`rule If-Match`, .`rule If-None-Match`))
         func `the list examples of RFC 9110 are read`() {
             #expect(
                 HTTP.Precondition.parseIfMatch("\"xyzzy\", \"r2d2xxxx\", \"c3piozzzz\"")
@@ -110,7 +110,7 @@
             #expect(HTTP.Precondition.parseIfMatch("\"a\", junk") == nil)
         }
 
-        @Test
+        @Test(.tags(.`section 13`, .`section 13.1`, .`section 13.1.3`, .`section 13.1.4`, .`rule If-Modified-Since`, .`rule If-Unmodified-Since`))
         func `date preconditions compare the date with the last change`() throws {
             let text = "Sat, 29 Oct 1994 19:43:31 GMT"
             let condition = try #require(HTTP.Precondition.parseIfModifiedSince(text, now: Self.now))
@@ -125,7 +125,7 @@
             #expect(HTTP.Precondition.ifUnmodifiedSince(moment).evaluate(against: HTTP.Precondition.Selected()))
         }
 
-        @Test
+        @Test(.tags(.`section 8.8.2.2`, .`section 13.1.5`, .`rule If-Range`))
         func `an If-Range date must equal a strong Last-Modified exactly`() {
             let moment = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 784_111_777)
             func selected(_ strength: HTTP.Representation.Validator.Strength) -> HTTP.Precondition.Selected {
@@ -137,14 +137,14 @@
             #expect(!HTTP.Precondition.ifRange(.lastModified(moment)).evaluate(against: HTTP.Precondition.Selected()))
         }
 
-        @Test
+        @Test(.tags(.`section 8.8.2.2`))
         func `a Last-Modified date is strong one second or more before the Date`() {
             let modified = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 784_111_777)
             #expect(HTTP.Representation.Validator.Strength(lastModified: modified, date: modified) == .weak)
             #expect(HTTP.Representation.Validator.Strength(lastModified: modified, date: .init(secondsSinceEpoch: 784_111_778)) == .strong)
         }
 
-        @Test
+        @Test(.tags(.`section 13`, .`section 13.1`))
         func `each precondition is written as its header line`() throws {
             let text = "Sun, 06 Nov 1994 08:49:37 GMT"
             let lines = [
@@ -173,7 +173,7 @@
             #expect(HTTP.Precondition.parseIfRange("nonsense", now: Self.now) == nil)
         }
 
-        @Test
+        @Test(.tags(.`section 8.8`))
         func `a validator is written as its tag or its date`() throws {
             #expect(HTTP.Representation.Validator.entityTag(.strong("a")).description == "\"a\"")
             let text = "Sun, 06 Nov 1994 08:49:37 GMT"

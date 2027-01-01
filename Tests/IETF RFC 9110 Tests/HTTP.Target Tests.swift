@@ -5,6 +5,7 @@ import Testing
 @Suite
 struct `HTTP.Target Tests` {
     @Test(
+        .tags(.`section 4.1`, .`rule absolute-path`),
         arguments: [
             ("/apps", ["apps"], nil),
             ("//apps", ["", "apps"], nil),
@@ -65,7 +66,7 @@ struct `HTTP.Target Tests` {
         #expect(HTTP.Target.asterisk.query == nil)
     }
 
-    @Test
+    @Test(.tags(.`rule absolute-path`))
     func `a target gives its path, whichever form holds it`() throws {
         #expect(HTTP.Target(unchecked: "//apps?x").path?.segments == ["", "apps"])
         #expect(HTTP.Target(unchecked: "https://example.com/a/b?c").path?.segments == ["a", "b"])
@@ -74,7 +75,7 @@ struct `HTTP.Target Tests` {
         #expect(HTTP.Target(unchecked: "https://example.com?c").path == nil)
     }
 
-    @Test
+    @Test(.tags(.`section 9.3.7`, .`rule absolute-path`))
     func `a checked target reads origin-form, absolute-form and an asterisk`() throws {
         #expect(try HTTP.Target("/apps?price=free") == HTTP.Target(unchecked: "/apps?price=free"))
         #expect(try HTTP.Target("/") == .origin(path: try IETF.RFC.`3986`.URI.Path("/"), query: nil))
@@ -121,12 +122,15 @@ extension `HTTP.Target Tests` {
 }
 
 extension `HTTP.Target Tests` {
-    @Test(arguments: ["http://user@example.com/", "https://user:secret@example.com/", "http:///a", "https://:443/a", "http:/a"])
+    @Test(
+        .tags(.`section 4.2.1`, .`section 4.2.2`, .`section 4.2.4`, .`rule http-URI`, .`rule https-URI`),
+        arguments: ["http://user@example.com/", "https://user:secret@example.com/", "http:///a", "https://:443/a", "http:/a"]
+    )
     func `an http target with user information or without a host is refused`(_ text: String) {
         #expect(throws: HTTP.Target.Error.resource(.invalidURI(text))) { try HTTP.Target(text) }
     }
 
-    @Test(arguments: ["http://example.com", "https://EXAMPLE.com:/a@b?c@d", "ftp://user@example.com/a", "urn:a:b"])
+    @Test(.tags(.`section 4.2.1`, .`section 4.2.2`, .`rule http-URI`, .`rule https-URI`), arguments: ["http://example.com", "https://EXAMPLE.com:/a@b?c@d", "ftp://user@example.com/a", "urn:a:b"])
     func `an absolute target that names its host, or of another scheme, is read`(_ text: String) throws {
         #expect(try HTTP.Target(text) == .resource(try IETF.RFC.`3986`.URI(text)))
     }

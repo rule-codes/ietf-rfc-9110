@@ -8,7 +8,7 @@ extension HTTP.Message.Headers {
             try HTTP.Field(name: name, value: value)
         }
 
-        @Test
+        @Test(.tags(.`section 5.3`))
         func `Section 5.2: field lines of one name keep their order, first side before later`() throws {
             let first: HTTP.Message.Headers = [try field("Accept", "a"), try field("Accept", "b")]
             let later: HTTP.Message.Headers = [try field("Accept", "c")]
@@ -36,7 +36,7 @@ extension HTTP.Message.Headers {
             #expect(merged.values(.vary).map(\.description) == ["v"])
         }
 
-        @Test
+        @Test(.tags(.`section 5.3`))
         func `Section 5.3: a field that may occur once keeps the named side`() throws {
             let first: HTTP.Message.Headers = [try field("Content-Type", "text/plain")]
             let later: HTTP.Message.Headers = [try field("content-type", "text/html")]

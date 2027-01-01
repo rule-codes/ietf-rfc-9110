@@ -103,7 +103,7 @@
             #expect(selected == .json)
         }
 
-        @Test(.hang)
+        @Test(.tags(.`section 12.5.1`, .`rule Accept`, .`rule media-range`), .hang)
         func `Select media type - quality preference`() async throws {
             let available = [HTTP.MediaType.json, HTTP.MediaType.xml]
             let selected = HTTP.Negotiation.selectMediaType(
@@ -186,12 +186,12 @@
             #expect(selected[0] == .json)
         }
 
-        @Test
+        @Test(.tags(.`section 12.5.4`, .`rule Accept-Language`, .`rule language-range`))
         func `A field with q-values picks the highest`() {
             #expect(HTTP.Negotiation.LanguagePreference.best(of: ["en", "nl", "de"], accepting: "nl;q=0.8, de, en;q=0.5") == "de")
         }
 
-        @Test
+        @Test(.tags(.`section 12.5.4`, .`rule Accept-Language`, .`rule language-range`))
         func `A field range matches a regional tag`() {
             #expect(HTTP.Negotiation.LanguagePreference.best(of: ["fr", "en-GB"], accepting: "en-US, en;q=0.9") == "en-GB")
         }
@@ -212,7 +212,7 @@
             #expect(HTTP.Negotiation.LanguagePreference.best(of: ["en", "fr"], accepting: "fr, en") == "fr")
         }
 
-        @Test
+        @Test(.tags(.`section 12.5.4`, .`rule Accept-Language`, .`rule language-range`))
         func `A field with a regional range falls back to its language in lookup`() {
             #expect(HTTP.Negotiation.LanguagePreference.lookup(of: ["en", "nl"], accepting: "nl-BE") == "nl")
             #expect(HTTP.Negotiation.LanguagePreference.lookup(of: ["en", "nl"], accepting: "nl-BE, en;q=0.5") == "nl")
@@ -228,7 +228,7 @@
         }
     }
     extension `HTTP.Negotiation.Coder Tests` {
-        @Test
+        @Test(.tags(.`section 12.3`, .`section 12.5.2`, .`section 12.5.4`, .`rule Accept-Charset`, .`rule Accept-Language`, .`rule language-range`))
         func `preferences are read in order of quality and written back`() throws {
             let charsets = HTTP.Negotiation.CharsetPreference.parse("latin1;q=0.5, utf-8")
             #expect(charsets.map(\.charset) == ["utf-8", "latin1"])

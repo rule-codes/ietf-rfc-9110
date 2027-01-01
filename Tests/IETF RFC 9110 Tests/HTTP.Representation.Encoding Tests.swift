@@ -10,7 +10,7 @@ struct `HTTP.Representation.Encoding Tests` {
     @Suite struct `Edge Case` {}
     @Suite struct Integration {}
 
-    @Test(.hang)
+    @Test(.tags(.`section 8.4.1`, .`rule content-coding`), .hang)
     func `Standard encodings`() async throws {
         #expect(HTTP.Representation.Encoding.gzip.value == "gzip")
         #expect(HTTP.Representation.Encoding.deflate.value == "deflate")
@@ -26,7 +26,7 @@ struct `HTTP.Representation.Encoding Tests` {
         #expect(custom.value == "custom-encoding")
     }
 
-    @Test(.hang)
+    @Test(.tags(.`section 8.4.1`, .`rule content-coding`), .hang)
     func `Case insensitive`() async throws {
         let upper = HTTP.Representation.Encoding("GZIP")
         let lower = HTTP.Representation.Encoding("gzip")
@@ -43,7 +43,7 @@ struct `HTTP.Representation.Encoding Tests` {
         #expect(header == "gzip")
     }
 
-    @Test(.hang)
+    @Test(.tags(.`section 8.4`, .`rule Content-Encoding`), .hang)
     func `Format header - multiple`() async throws {
         let header = HTTP.Representation.Encoding.formatHeader([.gzip, .deflate, .brotli])
 

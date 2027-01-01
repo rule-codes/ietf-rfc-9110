@@ -3,7 +3,7 @@ import Testing
 
 @Suite
 struct `HTTP.Via Tests` {
-    @Test
+    @Test(.tags(.`section 7.6.3`, .`rule Via`, .`rule pseudonym`, .`rule received-by`, .`rule received-protocol`))
     func `the example of section 7.6.3 is read and written`() throws {
         let text = "1.0 fred, 1.1 p.example.net"
         let via = try #require(HTTP.Via(HTTP.Field.Value(unchecked: text)))
@@ -13,7 +13,7 @@ struct `HTTP.Via Tests` {
         #expect(HTTP.Field.Name.via.rawValue == "Via")
     }
 
-    @Test
+    @Test(.tags(.`section 7.6.3`, .`rule Via`, .`rule pseudonym`, .`rule received-by`, .`rule received-protocol`))
     func `a protocol name, a port and a comment with a comma are held`() throws {
         let text = "HTTP/1.1 proxy:8080 (a, b), 1.0 lucy"
         let via = try #require(HTTP.Via(HTTP.Field.Value(unchecked: text)))
@@ -22,7 +22,7 @@ struct `HTTP.Via Tests` {
         #expect(HTTP.Field.Value(via: via).text == text)
     }
 
-    @Test(arguments: ["1.1", "1.1 a:99999", "1.1 a b"])
+    @Test(.tags(.`section 7.6.3`, .`rule Via`, .`rule pseudonym`, .`rule received-by`, .`rule received-protocol`), arguments: ["1.1", "1.1 a:99999", "1.1 a b"])
     func `a member outside the grammar is refused`(_ text: String) {
         #expect(HTTP.Via(HTTP.Field.Value(unchecked: text)) == nil)
     }

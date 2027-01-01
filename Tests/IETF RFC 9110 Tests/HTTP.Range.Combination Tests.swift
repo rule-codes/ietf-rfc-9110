@@ -19,7 +19,7 @@ private typealias Ranges = IETF.RFC.`9110`.Range
         return Ranges.Transfer(validator: validator ?? tag, range: range, bytes: .init(utf8: text))
     }
 
-    @Test func `15.3.7.3 ranges that cover the representation become the whole`() throws {
+    @Test(.tags(.`section 15.3.7.3`)) func `15.3.7.3 ranges that cover the representation become the whole`() throws {
         let transfers = [try transfer(6...9, "6789"), try transfer(0...3, "0123"), try transfer(2...7, "234567")]
         let headers: HTTP.Message.Headers = [.init(name: .contentLength, value: .init(unchecked: "10"))]
         #expect(Ranges.Combination(transfers) == .complete(.init(utf8: "0123456789"), headers: headers))
@@ -102,13 +102,13 @@ extension `HTTP.Range.Combination Tests` {
         }
     }
 
-    @Test func `15.3.7.3 an incomplete 200 that is newest gives its fields`() throws {
+    @Test(.tags(.`section 15.3.7.3`)) func `15.3.7.3 an incomplete 200 that is newest gives its fields`() throws {
         let stored = try response(2...3, .partialContent, [try field("A", "old"), try field("Content-Range", "bytes 2-3/4")])
         let newest = try response(0...0, .ok, [try field("A", "new"), try field("Content-Length", "4")])
         #expect(try headers(Ranges.Combination([stored, newest])) == .init([try field("A", "new"), try field("Content-Length", "4")]))
     }
 
-    @Test func `15.3.7.3 a 206 that is newest keeps the fields of the newest stored 200`() throws {
+    @Test(.tags(.`section 15.3.7.3`)) func `15.3.7.3 a 206 that is newest keeps the fields of the newest stored 200`() throws {
         let older = try response(0...0, .ok, [try field("A", "older")])
         let stored = try response(0...0, .ok, [try field("A", "stored"), try field("Content-Length", "4")])
         let partial = try response(1...1, .partialContent, [try field("A", "partial")])
@@ -119,7 +119,7 @@ extension `HTTP.Range.Combination Tests` {
         )
     }
 
-    @Test func `15.3.7.3 a 206 over stored 206 responses replaces their fields, but not by Content-Range`() throws {
+    @Test(.tags(.`section 15.3.7.3`)) func `15.3.7.3 a 206 over stored 206 responses replaces their fields, but not by Content-Range`() throws {
         let older = try response(0...0, .partialContent, [try field("A", "older")])
         let stored = try response(
             1...1,
@@ -133,7 +133,7 @@ extension `HTTP.Range.Combination Tests` {
         )
     }
 
-    @Test func `15.3.7.3 a whole representation has its complete length and no Content-Range`() throws {
+    @Test(.tags(.`section 15.3.7.3`)) func `15.3.7.3 a whole representation has its complete length and no Content-Range`() throws {
         let stored = try response(0...1, .partialContent, [try field("Content-Length", "2"), try field("Content-Range", "bytes 0-1/4")])
         let newest = try response(2...3, .partialContent, [try field("Content-Length", "2"), try field("Content-Range", "bytes 2-3/4")])
         #expect(
