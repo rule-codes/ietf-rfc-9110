@@ -1,5 +1,6 @@
 import Foundation
 import IANA_Media_Types
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import IETF_RFC_9110
@@ -10,7 +11,7 @@ struct `HTTP.Negotiation Tests` {
     @Suite struct `Edge Case` {}
     @Suite struct Integration {}
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Quality value creation`() async throws {
         let q1 = try #require(HTTP.Negotiation.QualityValue(1000))
         #expect(q1.thousandths == 1000)
@@ -22,7 +23,7 @@ struct `HTTP.Negotiation Tests` {
         #expect(q05.thousandths == 500)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Quality value rejects values outside the closed range`() async throws {
         #expect(HTTP.Negotiation.QualityValue(1001) == nil)
         #expect(HTTP.Negotiation.QualityValue(-1) == nil)
@@ -34,7 +35,7 @@ struct `HTTP.Negotiation Tests` {
         #expect(quality.description == expected)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Quality value comparison`() async throws {
         let q1 = try #require(HTTP.Negotiation.QualityValue(1000))
         let q05 = try #require(HTTP.Negotiation.QualityValue(500))
@@ -45,7 +46,7 @@ struct `HTTP.Negotiation Tests` {
         #expect(q0 < q1)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Media type preference creation`() async throws {
         let pref = HTTP.Negotiation.MediaTypePreference(
             range: .init(.json),
@@ -56,7 +57,7 @@ struct `HTTP.Negotiation Tests` {
         #expect(pref.quality.thousandths == 900)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Media type preference default quality`() async throws {
         let pref = HTTP.Negotiation.MediaTypePreference(range: .init(.json))
 
@@ -64,7 +65,7 @@ struct `HTTP.Negotiation Tests` {
         #expect(pref.quality.thousandths == 1000)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Quality value description`() async throws {
         let q1 = try #require(HTTP.Negotiation.QualityValue(1000))
         #expect(q1.description == "1")
@@ -76,7 +77,7 @@ struct `HTTP.Negotiation Tests` {
         #expect(q0.description == "0")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Media type preference description`() async throws {
         let pref1 = HTTP.Negotiation.MediaTypePreference(range: .init(.json))
         #expect(pref1.description == "application/json")
@@ -89,7 +90,7 @@ struct `HTTP.Negotiation Tests` {
         #expect(pref2.description.contains("q=0.9"))
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Select media type skips zero quality preferences`() async throws {
         let refused = HTTP.Negotiation.MediaTypePreference(
             range: .init(.json),

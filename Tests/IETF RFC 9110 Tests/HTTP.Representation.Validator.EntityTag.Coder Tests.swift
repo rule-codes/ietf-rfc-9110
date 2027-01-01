@@ -2,12 +2,13 @@
     import Byte
     import Foundation
     import IETF_RFC_9110
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @Suite
     struct `HTTP.Representation.Validator.EntityTag.Coder Tests` {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Parse strong ETag`() async throws {
             let parsed = HTTP.Representation.Validator.EntityTag.parse("\"abc123\"")
 
@@ -15,7 +16,7 @@
             #expect(parsed?.isWeak == false)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Parse weak ETag`() async throws {
             let parsed = HTTP.Representation.Validator.EntityTag.parse("W/\"abc123\"")
 
@@ -23,7 +24,7 @@
             #expect(parsed?.isWeak == true)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Parse invalid ETag`() async throws {
             #expect(HTTP.Representation.Validator.EntityTag.parse("invalid") == nil)
             #expect(HTTP.Representation.Validator.EntityTag.parse("") == nil)
@@ -51,7 +52,7 @@
             #expect(HTTP.Representation.Validator.EntityTag.parse("\"\"") == .strong(""))
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Codable - strong`() async throws {
             let encoder = JSONEncoder()
             let decoder = JSONDecoder()
@@ -63,7 +64,7 @@
             #expect(decoded == etag)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Codable - weak`() async throws {
             let encoder = JSONEncoder()
             let decoder = JSONDecoder()
@@ -75,7 +76,7 @@
             #expect(decoded == etag)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `String literal`() async throws {
             let strong = try #require(HTTP.Representation.Validator.EntityTag("\"abc\""))
             #expect(strong.value == "abc")

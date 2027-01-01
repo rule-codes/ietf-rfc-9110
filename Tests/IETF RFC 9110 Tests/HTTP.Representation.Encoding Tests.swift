@@ -1,4 +1,5 @@
 import Foundation
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import IETF_RFC_9110
@@ -9,7 +10,7 @@ struct `HTTP.Representation.Encoding Tests` {
     @Suite struct `Edge Case` {}
     @Suite struct Integration {}
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Standard encodings`() async throws {
         #expect(HTTP.Representation.Encoding.gzip.value == "gzip")
         #expect(HTTP.Representation.Encoding.deflate.value == "deflate")
@@ -18,14 +19,14 @@ struct `HTTP.Representation.Encoding Tests` {
         #expect(HTTP.Representation.Encoding.identity.value == "identity")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Custom encoding`() async throws {
         let custom = HTTP.Representation.Encoding("custom-encoding")
 
         #expect(custom.value == "custom-encoding")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Case insensitive`() async throws {
         let upper = HTTP.Representation.Encoding("GZIP")
         let lower = HTTP.Representation.Encoding("gzip")
@@ -35,28 +36,28 @@ struct `HTTP.Representation.Encoding Tests` {
         #expect(upper == lower)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Format header - single`() async throws {
         let header = HTTP.Representation.Encoding.formatHeader([.gzip])
 
         #expect(header == "gzip")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Format header - multiple`() async throws {
         let header = HTTP.Representation.Encoding.formatHeader([.gzip, .deflate, .brotli])
 
         #expect(header == "gzip, deflate, br")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Format header - empty`() async throws {
         let header = HTTP.Representation.Encoding.formatHeader([])
 
         #expect(header.isEmpty)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Equality`() async throws {
         let gzip1 = HTTP.Representation.Encoding.gzip
         let gzip2 = HTTP.Representation.Encoding("gzip")
@@ -66,7 +67,7 @@ struct `HTTP.Representation.Encoding Tests` {
         #expect(gzip1 != br)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Hashable`() async throws {
         var set: Set<HTTP.Representation.Encoding> = []
         set.insert(.gzip)
@@ -76,7 +77,7 @@ struct `HTTP.Representation.Encoding Tests` {
         #expect(set.count == 2)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Codable`() async throws {
         let encoder = JSONEncoder()
         let decoder = JSONDecoder()
@@ -88,13 +89,13 @@ struct `HTTP.Representation.Encoding Tests` {
         #expect(decoded == encoding)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Description`() async throws {
         #expect(HTTP.Representation.Encoding.gzip.description == "gzip")
         #expect(HTTP.Representation.Encoding.brotli.description == "br")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `String literal`() async throws {
         let gzip: HTTP.Representation.Encoding = "gzip"
         let custom: HTTP.Representation.Encoding = "custom"

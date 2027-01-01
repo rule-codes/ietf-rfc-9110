@@ -1,12 +1,13 @@
 #if Coder
     import Foundation
     import IETF_RFC_9110
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @Suite
     struct `HTTP.Representation.Encoding.Coder Tests` {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Parse single encoding`() async throws {
             let encodings = HTTP.Representation.Encoding.parse("gzip")
 
@@ -14,7 +15,7 @@
             #expect(encodings[0] == .gzip)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Parse multiple encodings`() async throws {
             let encodings = HTTP.Representation.Encoding.parse("gzip, deflate")
 
@@ -23,7 +24,7 @@
             #expect(encodings[1] == .deflate)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Parse with whitespace`() async throws {
             let encodings = HTTP.Representation.Encoding.parse(" gzip ,  br  ")
 
@@ -32,7 +33,7 @@
             #expect(encodings[1] == .brotli)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Parse empty string`() async throws {
             let encodings = HTTP.Representation.Encoding.parse("")
 

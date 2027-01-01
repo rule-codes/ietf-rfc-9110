@@ -4,12 +4,13 @@
     import IETF_RFC_9110
     import Parser
     import Serializer
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @Suite
     struct `HTTP.Authentication.Coder Tests` {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Challenge parsing - scheme only`() async throws {
             let challenge = HTTP.Authentication.Challenge.parse("Basic")
 
@@ -17,7 +18,7 @@
             #expect(challenge?.parameters.isEmpty == true)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Challenge parsing - with parameters`() async throws {
             let challenge = HTTP.Authentication.Challenge.parse("Basic realm=\"API Access\"")
 
@@ -25,7 +26,7 @@
             #expect(challenge?.parameters["realm"] == "API Access")
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Challenge parsing - multiple parameters`() async throws {
             let challenge = HTTP.Authentication.Challenge.parse(
                 "Bearer realm=\"example\", scope=\"read write\""
@@ -36,7 +37,7 @@
             #expect(challenge?.parameters["scope"] == "read write")
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Credentials parsing`() async throws {
             let creds = HTTP.Authentication.Credentials.parse("Bearer abc123")
 
@@ -44,7 +45,7 @@
             #expect(creds?.token68?.rawValue == "abc123")
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Credentials parsing - with whitespace`() async throws {
             let creds = HTTP.Authentication.Credentials.parse("  Bearer   abc123  ")
 
@@ -52,7 +53,7 @@
             #expect(creds?.token68?.rawValue == "abc123")
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Credentials parsing - invalid`() async throws {
             let invalid = HTTP.Authentication.Credentials.parse("Invalid/Format")
 

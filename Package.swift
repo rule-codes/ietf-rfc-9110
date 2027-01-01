@@ -131,6 +131,7 @@ let package = Package(
                 .product(name: "Parser", package: "parser", condition: .when(traits: ["Coder"])),
                 .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "Serializer", package: "serializer", condition: .when(traits: ["Coder"])),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
         .target(

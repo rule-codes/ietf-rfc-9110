@@ -1,4 +1,5 @@
 import Foundation
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import IETF_RFC_9110
@@ -9,7 +10,7 @@ struct `HTTP.Representation.Validator.EntityTag Tests` {
     @Suite struct `Edge Case` {}
     @Suite struct Integration {}
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Strong ETag creation`() async throws {
         let etag = HTTP.Representation.Validator.EntityTag.strong("686897696a7c876b7e")
 
@@ -17,7 +18,7 @@ struct `HTTP.Representation.Validator.EntityTag Tests` {
         #expect(etag.isWeak == false)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Weak ETag creation`() async throws {
         let etag = HTTP.Representation.Validator.EntityTag.weak("686897696a7c876b7e")
 
@@ -25,21 +26,21 @@ struct `HTTP.Representation.Validator.EntityTag Tests` {
         #expect(etag.isWeak == true)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Strong ETag header value`() async throws {
         let etag = HTTP.Representation.Validator.EntityTag.strong("abc123")
 
         #expect(etag.headerValue == "\"abc123\"")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Weak ETag header value`() async throws {
         let etag = HTTP.Representation.Validator.EntityTag.weak("abc123")
 
         #expect(etag.headerValue == "W/\"abc123\"")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Strong comparison - both strong and equal`() async throws {
         let etag1 = HTTP.Representation.Validator.EntityTag.strong("abc")
         let etag2 = HTTP.Representation.Validator.EntityTag.strong("abc")
@@ -47,7 +48,7 @@ struct `HTTP.Representation.Validator.EntityTag Tests` {
         #expect(HTTP.Representation.Validator.EntityTag.strongCompare(etag1, etag2) == true)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Strong comparison - both strong but different`() async throws {
         let etag1 = HTTP.Representation.Validator.EntityTag.strong("abc")
         let etag2 = HTTP.Representation.Validator.EntityTag.strong("xyz")
@@ -55,7 +56,7 @@ struct `HTTP.Representation.Validator.EntityTag Tests` {
         #expect(HTTP.Representation.Validator.EntityTag.strongCompare(etag1, etag2) == false)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Strong comparison - one weak`() async throws {
         let strong = HTTP.Representation.Validator.EntityTag.strong("abc")
         let weak = HTTP.Representation.Validator.EntityTag.weak("abc")
@@ -64,7 +65,7 @@ struct `HTTP.Representation.Validator.EntityTag Tests` {
         #expect(HTTP.Representation.Validator.EntityTag.strongCompare(weak, strong) == false)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Strong comparison - both weak`() async throws {
         let weak1 = HTTP.Representation.Validator.EntityTag.weak("abc")
         let weak2 = HTTP.Representation.Validator.EntityTag.weak("abc")
@@ -72,7 +73,7 @@ struct `HTTP.Representation.Validator.EntityTag Tests` {
         #expect(HTTP.Representation.Validator.EntityTag.strongCompare(weak1, weak2) == false)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Weak comparison - values match`() async throws {
         let strong = HTTP.Representation.Validator.EntityTag.strong("abc")
         let weak = HTTP.Representation.Validator.EntityTag.weak("abc")
@@ -81,7 +82,7 @@ struct `HTTP.Representation.Validator.EntityTag Tests` {
         #expect(HTTP.Representation.Validator.EntityTag.weakCompare(weak, strong) == true)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Weak comparison - values differ`() async throws {
         let etag1 = HTTP.Representation.Validator.EntityTag.strong("abc")
         let etag2 = HTTP.Representation.Validator.EntityTag.weak("xyz")
@@ -89,7 +90,7 @@ struct `HTTP.Representation.Validator.EntityTag Tests` {
         #expect(HTTP.Representation.Validator.EntityTag.weakCompare(etag1, etag2) == false)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Equality`() async throws {
         let strong1 = HTTP.Representation.Validator.EntityTag.strong("abc")
         let strong2 = HTTP.Representation.Validator.EntityTag.strong("abc")
@@ -103,7 +104,7 @@ struct `HTTP.Representation.Validator.EntityTag Tests` {
         #expect(strong1 != different)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Hashable`() async throws {
         var set: Set<HTTP.Representation.Validator.EntityTag> = []
         set.insert(.strong("abc"))
@@ -114,7 +115,7 @@ struct `HTTP.Representation.Validator.EntityTag Tests` {
         #expect(set.count == 3)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Description`() async throws {
         let strong = HTTP.Representation.Validator.EntityTag.strong("abc")
         #expect(strong.description == "\"abc\"")
