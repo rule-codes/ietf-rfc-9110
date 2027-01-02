@@ -75,7 +75,7 @@ struct `HTTP.Date Tests` {
         #expect(abs(parsed!.secondsSinceEpoch - expectedTimestamp) < 1)
     }
 
-    @Test(.tags(.`section 5.6.7`, .`rule HTTP-date`, .`rule date3`, .`rule obs-date`))
+    @Test(.tags(.`section 5.6.7`, .`rule HTTP-date`, .`rule asctime-date`, .`rule date3`, .`rule obs-date`))
     func `Parse asctime format (obsolete)`() async throws {
 
         let field = try HTTP.Field(name: "Date", value: "Sun Nov  6 08:49:37 1994")
@@ -134,7 +134,7 @@ struct `HTTP.Date Tests` {
         #expect(Self.read("Friday, 06-Nov-20 08:49:37 GMT", now: early)?.components.year == 1920)
     }
 
-    @Test(.tags(.`rule GMT`, .`rule IMF-fixdate`, .`rule day`, .`rule day-name`, .`rule hour`, .`rule minute`, .`rule month`, .`rule second`, .`rule time-of-day`, .`rule year`))
+    @Test(.tags(.`rule GMT`, .`rule IMF-fixdate`, .`rule date1`, .`rule day`, .`rule day-name`, .`rule hour`, .`rule minute`, .`rule month`, .`rule second`, .`rule time-of-day`, .`rule year`))
     func `a leap second is the second after 59`() throws {
         let before = try #require(Self.read("Sat, 31 Dec 2016 23:59:59 GMT"))
         let leap = try #require(Self.read("Sat, 31 Dec 2016 23:59:60 GMT"))
@@ -145,7 +145,7 @@ struct `HTTP.Date Tests` {
 
 extension `HTTP.Date Tests` {
     @Test(
-        .tags(.`rule GMT`, .`rule IMF-fixdate`, .`rule day`, .`rule day-name`, .`rule hour`, .`rule minute`, .`rule month`, .`rule second`, .`rule time-of-day`, .`rule year`),
+        .tags(.`rule GMT`, .`rule IMF-fixdate`, .`rule date1`, .`rule day`, .`rule day-name`, .`rule hour`, .`rule minute`, .`rule month`, .`rule second`, .`rule time-of-day`, .`rule year`),
         arguments: [
             (0, "Thu, 01 Jan 1970 00:00:00 GMT"),
             (-1, "Wed, 31 Dec 1969 23:59:59 GMT"),

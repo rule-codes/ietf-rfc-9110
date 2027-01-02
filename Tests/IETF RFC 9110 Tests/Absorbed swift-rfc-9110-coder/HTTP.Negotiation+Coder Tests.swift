@@ -106,7 +106,7 @@
         }
 
         @Test(
-            .tags(.`section 5.6.1.2`, .`rule example-list-elmt`),
+            .tags(.`section 5.6.1.2`, .`rule example-list`, .`rule example-list-elmt`),
             arguments: [
                 ("foo,bar", ["foo", "bar"]),
                 ("foo ,bar,", ["foo", "bar"]),

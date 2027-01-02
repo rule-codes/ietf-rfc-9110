@@ -228,6 +228,8 @@ extension Tag {
     @Tag static var `rule content-coding`: Self
     @Tag static var `rule credentials`: Self
     @Tag static var `rule ctext`: Self
+    @Tag static var `rule asctime-date`: Self
+    @Tag static var `rule date1`: Self
     @Tag static var `rule date2`: Self
     @Tag static var `rule date3`: Self
     @Tag static var `rule day`: Self
@@ -236,6 +238,7 @@ extension Tag {
     @Tag static var `rule delay-seconds`: Self
     @Tag static var `rule entity-tag`: Self
     @Tag static var `rule etagc`: Self
+    @Tag static var `rule example-list`: Self
     @Tag static var `rule example-list-elmt`: Self
     @Tag static var `rule expectation`: Self
     @Tag static var `rule field-content`: Self

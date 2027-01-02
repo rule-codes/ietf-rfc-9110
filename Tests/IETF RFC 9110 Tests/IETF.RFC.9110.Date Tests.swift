@@ -4,7 +4,7 @@ import Testing
 
 @Suite struct `IETF.RFC.9110.Date Tests` {
 
-    @Test(.tags(.`section 5.6.7`, .`rule HTTP-date`, .`rule IMF-fixdate`, .`rule obs-date`))
+    @Test(.tags(.`section 5.6.7`, .`rule HTTP-date`, .`rule IMF-fixdate`, .`rule date1`, .`rule asctime-date`, .`rule obs-date`))
     func `a date is read from each of the three forms and written in the preferred one`() throws {
         let now = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 1_798_000_000)
         for text in ["Sun, 06 Nov 1994 08:49:37 GMT", "Sunday, 06-Nov-94 08:49:37 GMT", "Sun Nov  6 08:49:37 1994"] {
