@@ -30,7 +30,7 @@ extension IETF.RFC.`9110`.Field {
     }
 }
 
-private func imfFixdate(_ dateTime: IETF.RFC.`5322`.DateTime) -> String {
+func imfFixdate(_ dateTime: IETF.RFC.`5322`.DateTime) -> String {
     let components = dateTime.withTimezone(offsetSeconds: 0).components
     var text = ""
     text.reserveCapacity(29)
@@ -61,7 +61,7 @@ private func append(_ value: Int, width: Int, to text: inout String) {
     text += digits
 }
 
-private func parseHTTPDate(_ string: String, now: IETF.RFC.`5322`.DateTime?) -> IETF.RFC.`5322`.DateTime? {
+func parseHTTPDate(_ string: String, now: IETF.RFC.`5322`.DateTime?) -> IETF.RFC.`5322`.DateTime? {
     if let comma = string.firstIndex(of: ",") {
 
         let fields = string[string.index(after: comma)...]
