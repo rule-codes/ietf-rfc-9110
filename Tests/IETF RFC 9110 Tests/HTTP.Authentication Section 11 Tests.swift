@@ -103,7 +103,7 @@ struct `HTTP.Authentication Section 11 Tests` {
             )
             var buffer: [Byte] = []
             try HTTP.Authentication.Challenge.List.coder.serialize(challenges, into: &buffer)
-            #expect(String(decoding: buffer.map(\.bitPattern), as: UTF8.self) == Self.example)
+            #expect(String(decoding: buffer, as: UTF8.self) == Self.example)
         }
 
         @Test(

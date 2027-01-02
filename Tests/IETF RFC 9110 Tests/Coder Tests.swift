@@ -25,7 +25,7 @@
         var position = 0
 
         init(_ text: String) {
-            bytes = text.utf8.map(Byte.init(bitPattern:))
+            bytes = [Byte](utf8: text)
         }
 
         var checkpoint: Checkpoint { .init(position: position) }
@@ -50,7 +50,7 @@
             let range = HTTP.MediaRange(mediaType)
             var bytes: [Byte] = []
             try HTTP.MediaRange.coder.serialize(range, into: &bytes)
-            #expect(bytes == "text/html; charset=utf-8".utf8.map(Byte.init(bitPattern:)))
+            #expect(bytes == [Byte](utf8: "text/html; charset=utf-8"))
 
             var input = bytes[...]
             let decoded = try HTTP.MediaRange.coder.parse(&input)
@@ -65,7 +65,7 @@
             let range = HTTP.MediaRange(mediaType)
             var bytes: [Byte] = []
             try HTTP.MediaRange.coder.serialize(range, into: &bytes)
-            #expect(bytes == mediaType.description.utf8.map(Byte.init(bitPattern:)))
+            #expect(bytes == [Byte](bitPatterns: mediaType.description.utf8))
             #expect(HTTP.MediaRange.parse(mediaType.description)?.parameters == mediaType.parameters)
         }
 
@@ -74,7 +74,7 @@
             for tag in [HTTP.Representation.Validator.EntityTag.strong("abc"), HTTP.Representation.Validator.EntityTag.weak("abc")] {
                 var bytes: [Byte] = []
                 try HTTP.Representation.Validator.EntityTag.coder.serialize(tag, into: &bytes)
-                #expect(bytes == tag.headerValue.utf8.map(Byte.init(bitPattern:)))
+                #expect(bytes == [Byte](bitPatterns: tag.headerValue.utf8))
 
                 var input = bytes[...]
                 #expect(try HTTP.Representation.Validator.EntityTag.coder.parse(&input) == tag)
@@ -99,7 +99,7 @@
             let plain = HTTP.Negotiation.MediaTypePreference(range: .init(.json))
             var bytes: [Byte] = []
             try HTTP.Negotiation.MediaTypePreference.coder.serialize(plain, into: &bytes)
-            #expect(bytes == "application/json".utf8.map(Byte.init(bitPattern:)))
+            #expect(bytes == [Byte](utf8: "application/json"))
 
             let weighted = HTTP.Negotiation.MediaTypePreference(
                 range: .init(.json),
@@ -107,7 +107,7 @@
             )
             bytes = []
             try HTTP.Negotiation.MediaTypePreference.coder.serialize(weighted, into: &bytes)
-            #expect(bytes == "application/json;q=0.9".utf8.map(Byte.init(bitPattern:)))
+            #expect(bytes == [Byte](utf8: "application/json;q=0.9"))
 
             var input = bytes[...]
             let decoded = try HTTP.Negotiation.MediaTypePreference.coder.parse(&input)
@@ -123,7 +123,7 @@
 
             var bytes: [Byte] = []
             try HTTP.Negotiation.CharsetPreference.coder.serialize(preference, into: &bytes)
-            #expect(bytes == "utf-8;q=0.5".utf8.map(Byte.init(bitPattern:)))
+            #expect(bytes == [Byte](utf8: "utf-8;q=0.5"))
         }
 
         @Test
@@ -134,7 +134,7 @@
             )
             var bytes: [Byte] = []
             try HTTP.Authentication.Challenge.coder.serialize(challenge, into: &bytes)
-            #expect(bytes == "Bearer realm=\"example\", scope=\"read write\"".utf8.map(Byte.init(bitPattern:)))
+            #expect(bytes == [Byte](utf8: "Bearer realm=\"example\", scope=\"read write\""))
 
             var input = bytes[...]
             #expect(try HTTP.Authentication.Challenge.coder.parse(&input) == challenge)
@@ -145,7 +145,7 @@
             let credentials = try HTTP.Authentication.Credentials.bearer("token123")
             var bytes: [Byte] = []
             try HTTP.Authentication.Credentials.coder.serialize(credentials, into: &bytes)
-            #expect(bytes == "Bearer token123".utf8.map(Byte.init(bitPattern:)))
+            #expect(bytes == [Byte](utf8: "Bearer token123"))
 
             var input = bytes[...]
             #expect(try HTTP.Authentication.Credentials.coder.parse(&input) == credentials)
@@ -198,7 +198,7 @@
             let list = HTTP.Field.Value.List(HTTP.Field.Value.Directive.Coder<ArraySlice<Byte>, [Byte]>())
             var buffer: [Byte] = []
             try list.serialize([(name: "a", value: nil), (name: "b", value: "1"), (name: "c", value: "d e")], into: &buffer)
-            #expect(String(decoding: buffer.map(\.bitPattern), as: UTF8.self) == "a, b=1, c=\"d e\"")
+            #expect(String(decoding: buffer, as: UTF8.self) == "a, b=1, c=\"d e\"")
         }
 
         @Test(.tags(.`section 5.6.3`, .`rule OWS`, .`rule RWS`))

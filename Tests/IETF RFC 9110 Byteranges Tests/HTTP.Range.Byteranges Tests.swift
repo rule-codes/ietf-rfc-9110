@@ -36,7 +36,7 @@
             #expect(read.parts.first?.contentType?.text == "application/pdf")
             #expect(read.parts.last?.content == .init(utf8: "...the second range"))
             let written = try read.content(boundary: boundary)
-            #expect(String(decoding: written.map(\.bitPattern), as: UTF8.self).hasPrefix(example))
+            #expect(String(decoding: written, as: UTF8.self).hasPrefix(example))
             #expect(try Byteranges(reading: written, boundary: boundary) == read)
         }
 

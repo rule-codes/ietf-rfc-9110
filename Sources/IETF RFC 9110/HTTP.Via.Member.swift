@@ -36,7 +36,7 @@ extension IETF.RFC.`9110`.Via.Member {
             let digits = scanner.digits()
             if !digits.isEmpty {
                 do throws(IETF.RFC.`3986`.URI.Port.Error) {
-                    port = try IETF.RFC.`3986`.URI.Port(ascii: digits.utf8.map { Byte(bitPattern: $0) })
+                    port = try IETF.RFC.`3986`.URI.Port(ascii: [Byte](bitPatterns: digits.utf8))
                 } catch {
                     return nil
                 }

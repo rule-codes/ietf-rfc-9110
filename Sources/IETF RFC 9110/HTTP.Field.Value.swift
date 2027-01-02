@@ -109,7 +109,7 @@ extension IETF.RFC.`9110`.Field.Value {
     @inlinable
     public func serialize(into buffer: inout some RangeReplaceableCollection<Byte>) {
         switch storage {
-        case .text(let text): buffer.append(contentsOf: text.utf8.lazy.map(Byte.init(bitPattern:)))
+        case .text(let text): buffer.append(bitPatterns: text.utf8)
         case .octets(let octets): buffer.append(contentsOf: octets)
         }
     }

@@ -153,7 +153,7 @@
         func `a quoted string keeps tabs and refuses octets that are not UTF-8`() throws {
             var tabbed = ArraySlice([Byte](utf8: "\"a\tb\""))
             #expect(try HTTP.QuotedString.coder.parse(&tabbed) == "a\tb")
-            var input = ArraySlice([0x22, 0x61, 0xFF, 0x22].map { Byte(bitPattern: $0) })
+            var input = ArraySlice([Byte](bitPatterns: [0x22, 0x61, 0xFF, 0x22]))
             #expect(throws: HTTP.QuotedString.Error.self) {
                 try HTTP.QuotedString.coder.parse(&input)
             }

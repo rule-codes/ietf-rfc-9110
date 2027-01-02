@@ -58,7 +58,7 @@ extension IETF.RFC.`9110`.Host {
         let port: IETF.RFC.`3986`.URI.Port?
         if let portText, !portText.isEmpty {
             do throws(IETF.RFC.`3986`.URI.Port.Error) {
-                port = try IETF.RFC.`3986`.URI.Port(ascii: portText.utf8.map { Byte(bitPattern: $0) })
+                port = try IETF.RFC.`3986`.URI.Port(ascii: [Byte](bitPatterns: portText.utf8))
             } catch {
                 throw .port(value)
             }

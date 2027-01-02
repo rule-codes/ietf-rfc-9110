@@ -56,7 +56,7 @@ extension `HTTP.Field.Value Tests` {
         let text = String(decoding: octets, as: UTF8.self)
         #expect(throws: HTTP.Field.Error.invalidFieldValue(value: text, reason: reason)) { try HTTP.Field.Value(text) }
         #expect(throws: HTTP.Field.Error.invalidFieldValue(value: text, reason: reason)) {
-            try HTTP.Field.Value(octets.map(Byte.init(bitPattern:)))
+            try HTTP.Field.Value([Byte](bitPatterns: octets))
         }
     }
 
@@ -120,16 +120,16 @@ extension `HTTP.Field.Value Tests` {
 
     @Test(arguments: [[0x61, 0x62], [0x61, 0xFF], []] as [[UInt8]])
     func `a value is written as its octets after what the buffer holds`(octets: [UInt8]) throws {
-        let value = try HTTP.Field.Value(octets.map(Byte.init(bitPattern:)))
+        let value = try HTTP.Field.Value([Byte](bitPatterns: octets))
         var buffer = Self.octets(0x3A)
         value.serialize(into: &buffer)
         #expect(buffer == Self.octets(0x3A) + value.bytes)
-        #expect(value.bytes == octets.map(Byte.init(bitPattern:)))
+        #expect(value.bytes == [Byte](bitPatterns: octets))
     }
 
     @Test(arguments: [[0x20, 0x61, 0x09], [0x20, 0xFF, 0x20], [0x00, 0xC0, 0x0A], []] as [[UInt8]])
     func `unchecked octets are kept as they came, white space at the ends included`(octets: [UInt8]) {
-        let bytes = octets.map(Byte.init(bitPattern:))
+        let bytes = [Byte](bitPatterns: octets)
         let value = HTTP.Field.Value(unchecked: bytes)
         #expect(value.bytes == bytes)
         #expect(value.isText == !octets.contains { $0 > 0x7F })

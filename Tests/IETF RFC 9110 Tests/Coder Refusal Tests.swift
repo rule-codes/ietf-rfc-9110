@@ -13,7 +13,7 @@
     struct `Coder Refusal Tests` {
         static func bytes(_ text: String) -> [Byte] { .init(utf8: text) }
 
-        static func text(_ bytes: [Byte]) -> String { String(decoding: bytes.map(\.bitPattern), as: UTF8.self) }
+        static func text(_ bytes: [Byte]) -> String { String(decoding: bytes, as: UTF8.self) }
 
         static func byte(_ octet: UInt8) -> Byte { .init(bitPattern: octet) }
     }

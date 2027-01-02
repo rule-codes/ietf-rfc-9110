@@ -235,21 +235,21 @@
             #expect(HTTP.Negotiation.CharsetPreference.parse("@").isEmpty)
             var buffer: [Byte] = []
             try HTTP.Negotiation.CharsetPreference.coder.serialize(charsets[1], into: &buffer)
-            #expect(String(decoding: buffer.map(\.bitPattern), as: UTF8.self) == "latin1;q=0.5")
+            #expect(String(decoding: buffer, as: UTF8.self) == "latin1;q=0.5")
 
             let encodings = HTTP.Negotiation.EncodingPreference.parse("br;Q=0.5, gzip")
             #expect(encodings.map(\.encoding.value) == ["gzip", "br"])
             #expect(HTTP.Negotiation.EncodingPreference.parse("@").isEmpty)
             buffer = []
             try HTTP.Negotiation.EncodingPreference.coder.serialize(encodings[1], into: &buffer)
-            #expect(String(decoding: buffer.map(\.bitPattern), as: UTF8.self) == "br;q=0.5")
+            #expect(String(decoding: buffer, as: UTF8.self) == "br;q=0.5")
 
             let languages = HTTP.Negotiation.LanguagePreference.parse("nl;q=0.5, en, en-GB")
             #expect(languages.map(\.language.value) == ["en-GB", "en", "nl"])
             #expect(HTTP.Negotiation.LanguagePreference.parse("@").isEmpty)
             buffer = []
             try HTTP.Negotiation.LanguagePreference.coder.serialize(languages[2], into: &buffer)
-            #expect(String(decoding: buffer.map(\.bitPattern), as: UTF8.self) == "nl;q=0.5")
+            #expect(String(decoding: buffer, as: UTF8.self) == "nl;q=0.5")
 
             #expect(HTTP.Negotiation.MediaTypePreference.parse("@").isEmpty)
             #expect(HTTP.Negotiation.QualityValue.parse("0.5") != nil)

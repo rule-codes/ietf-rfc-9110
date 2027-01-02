@@ -15,7 +15,7 @@ extension `IETF.RFC.6585 Tests` {
     typealias Status = IETF.RFC.`9110`.Status
 
     static func phrase(_ reason: Status.Reason?) -> String? {
-        reason.map { String(decoding: $0.bytes.map(\.bitPattern), as: UTF8.self) }
+        reason.map { String(decoding: $0.bytes, as: UTF8.self) }
     }
 }
 

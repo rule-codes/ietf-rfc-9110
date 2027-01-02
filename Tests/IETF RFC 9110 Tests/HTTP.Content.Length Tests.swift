@@ -47,7 +47,7 @@ extension `HTTP.Content.Length Tests` {
     @Test
     func `the largest length is read, and one more is refused, whatever zeros stand before it`() throws {
         let largest = String(UInt.max)
-        #expect(try HTTP.Content.Length([HTTP.Field.Value(unchecked: "00" + largest)])?.count == Cardinal(UInt.max))
+        #expect(try HTTP.Content.Length([HTTP.Field.Value(unchecked: "00" + largest)])?.count == Cardinal.max)
         #expect(throws: HTTP.Content.Length.Error.excessive("0" + largest + "0")) {
             try HTTP.Content.Length([HTTP.Field.Value(unchecked: "0" + largest + "0")])
         }

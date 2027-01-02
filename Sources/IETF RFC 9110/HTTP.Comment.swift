@@ -28,7 +28,7 @@ extension IETF.RFC.`9110`.Comment {
             guard !text.isEmpty else { return }
             let decoded = String(decoding: text, as: UTF8.self)
             let isText = decoded.utf8.elementsEqual(text)
-            contents.append(isText ? .text(decoded) : .octets(text.map(Byte.init(bitPattern:))))
+            contents.append(isText ? .text(decoded) : .octets([Byte](bitPatterns: text)))
             text = []
         }
         while let byte = scanner.peek() {
@@ -76,7 +76,7 @@ extension IETF.RFC.`9110`.Comment {
             }
         }
         result.append(0x29)
-        return result.map(Byte.init(bitPattern:))
+        return [Byte](bitPatterns: result)
     }
 }
 

@@ -65,7 +65,7 @@ extension IETF.RFC.`9110`.Field.Scanner {
         while let byte = next() {
             switch byte {
             case 0x22:
-                return text.map(Byte.init(bitPattern:))
+                return [Byte](bitPatterns: text)
 
             case 0x5C:
                 guard let escaped = next(), Self.isText(escaped) else { return nil }
@@ -127,7 +127,7 @@ extension IETF.RFC.`9110`.Field.Scanner {
             escaped.append(isText(byte) ? byte : 0x20)
         }
         escaped.append(0x22)
-        return escaped.map(Byte.init(bitPattern:))
+        return [Byte](bitPatterns: escaped)
     }
 
     static func written(_ parameter: IETF.RFC.`9110`.Parameter) -> [Byte] {

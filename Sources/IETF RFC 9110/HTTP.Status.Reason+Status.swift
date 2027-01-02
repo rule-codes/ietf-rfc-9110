@@ -4,7 +4,7 @@ extension IETF.RFC.`9110`.Status.Reason {
 
     public init?(_ status: IETF.RFC.`9110`.Status) {
         guard let phrase = Self.phrase(status) else { return nil }
-        self.init(phrase.utf8.map(Byte.init(bitPattern:)))
+        self.init([Byte](bitPatterns: phrase.utf8))
     }
 
     public static func phrase(_ status: IETF.RFC.`9110`.Status) -> String? {

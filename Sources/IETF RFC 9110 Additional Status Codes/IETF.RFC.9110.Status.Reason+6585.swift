@@ -14,6 +14,6 @@ extension IETF.RFC.`9110`.Status.Reason {
 
 extension IETF.RFC.`9110`.Status.Reason {
     init(ascii phrase: String) {
-        self.init(phrase.utf8.map(Byte.init(bitPattern:)))
+        self.init([Byte](utf8: phrase))
     }
 }

@@ -51,7 +51,7 @@
             let text = "say \"hi\" \\ there"
             var bytes: [Byte] = []
             try HTTP.QuotedString.coder.serialize(text, into: &bytes)
-            #expect(bytes == "\"say \\\"hi\\\" \\\\ there\"".utf8.map(Byte.init(bitPattern:)))
+            #expect(bytes == [Byte](utf8: "\"say \\\"hi\\\" \\\\ there\""))
 
             var input = bytes[...]
             #expect(try HTTP.QuotedString.coder.parse(&input) == text)
@@ -72,12 +72,12 @@
             let plain = HTTP.Parameter(name: try HTTP.Token("charset"), value: "utf-8")
             var bytes: [Byte] = []
             try HTTP.Parameter.coder.serialize(plain, into: &bytes)
-            #expect(bytes == "charset=utf-8".utf8.map(Byte.init(bitPattern:)))
+            #expect(bytes == [Byte](utf8: "charset=utf-8"))
 
             let spaced = HTTP.Parameter(name: try HTTP.Token("realm"), value: "API Access")
             bytes = []
             try HTTP.Parameter.coder.serialize(spaced, into: &bytes)
-            #expect(bytes == "realm=\"API Access\"".utf8.map(Byte.init(bitPattern:)))
+            #expect(bytes == [Byte](utf8: "realm=\"API Access\""))
 
             var input = bytes[...]
             #expect(try HTTP.Parameter.coder.parse(&input) == spaced)
@@ -107,7 +107,7 @@
             var bytes: [Byte] = []
             try list.serialize([try HTTP.Token("gzip"), try HTTP.Token("br")], into: &bytes)
 
-            #expect(bytes == "gzip, br".utf8.map(Byte.init(bitPattern:)))
+            #expect(bytes == [Byte](utf8: "gzip, br"))
         }
     }
 
