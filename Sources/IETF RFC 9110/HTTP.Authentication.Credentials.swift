@@ -1,4 +1,5 @@
 import Byte
+import CPU
 import IETF_RFC_4648
 
 extension IETF.RFC.`9110`.Authentication {
@@ -61,7 +62,8 @@ extension IETF.RFC.`9110`.Authentication.Credentials {
     ) throws(Error) -> IETF.RFC.`9110`.Authentication.Credentials {
         guard !username.contains(":") else { throw .usernameContainsColon }
         let combined = "\(username):\(password)"
-        let bytes: [Byte] = combined.utf8.map(Byte.init(bitPattern:))
+        let bytes: [Byte] = [Byte](utf8: combined)
+        unsafe CPU.Secret.mark(bytes.span.bytes)
         let encoded = bytes.base64.encoded()
         return Self(scheme: .basic, token68: .init(unchecked: encoded))
     }
